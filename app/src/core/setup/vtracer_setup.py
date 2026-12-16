@@ -24,6 +24,7 @@ import zipfile
 import requests
 
 from core.logger.logger_manager import logger
+from core.utils.github_releases import github_get_json
 from core.utils.http_download import download_file
 from core.utils.paths import get_bin_root_dir
 
@@ -95,9 +96,7 @@ def download_vtracer(progress_callback=None) -> tuple[bool, str]:
     try:
         asset_name, binary_name = get_platform_info()
         logger.info(f"Fetching latest vtracer release info from {VTRACER_API_URL} for {asset_name}")
-        response = requests.get(VTRACER_API_URL, timeout=15)
-        response.raise_for_status()
-        data = response.json()
+        data = github_get_json(VTRACER_API_URL, timeout=15)
 
         download_url = None
         for asset in data.get("assets", []):
@@ -193,9 +192,7 @@ def get_local_version(force_check=False):
 def get_latest_remote_version():
     """Última versión (tag) publicada, consultada a la API de GitHub."""
     try:
-        response = requests.get(VTRACER_API_URL, timeout=10)
-        response.raise_for_status()
-        data = response.json()
+        data = github_get_json(VTRACER_API_URL, timeout=10)
         return data.get("tag_name", "").lstrip("v")
     except Exception as e:
         logger.error(f"Error getting remote vtracer version: {e}")

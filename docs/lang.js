@@ -2,6 +2,8 @@ const translations = {
     en: {
         "dl_untested": "Untested: it may have bugs or not open at all.",
         "dl_linux": "Linux <span>.tar.gz</span>",
+        "temas_like": "Like",
+        "temas_like_error": "Could not save your like. Try again later.",
         "temas_error_limit": "You have sent several themes. Try again in a while.",
         "temas_error_busy": "There are many themes awaiting review. Try again later.",
         "temas_step_received": "Received",
@@ -190,6 +192,8 @@ const translations = {
     pt: {
         "dl_untested": "Não testada: pode ter falhas ou nem abrir.",
         "dl_linux": "Linux <span>.tar.gz</span>",
+        "temas_like": "Curtir",
+        "temas_like_error": "Não foi possível salvar sua curtida. Tente mais tarde.",
         "temas_error_limit": "Você enviou vários temas. Tente de novo mais tarde.",
         "temas_error_busy": "Há muitos temas aguardando revisão. Tente mais tarde.",
         "temas_step_received": "Recebido",
@@ -378,6 +382,8 @@ const translations = {
     es: {
         "dl_untested": "Sin probar: puede tener fallas o directamente no abrir.",
         "dl_linux": "Linux <span>.tar.gz</span>",
+        "temas_like": "Me gusta",
+        "temas_like_error": "No se pudo guardar tu me gusta. Inténtalo más tarde.",
         "temas_error_limit": "Has enviado varios temas. Inténtalo de nuevo en un rato.",
         "temas_error_busy": "Hay muchos temas esperando revisión. Inténtalo más tarde.",
         "temas_remove": "Quitar",

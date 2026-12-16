@@ -1,4 +1,26 @@
 # src/core/tabs/editing_media/web_sources/base.py
+from PySide6.QtCore import QCoreApplication
+
+
+def service_error_message(service_name: str, error) -> str | None:
+    """Mensaje claro para los errores que NO son de la conexión del usuario: el
+    servicio limitó las peticiones (429) o está caído (5xx). Sin esto se mostraba
+    "Error de red al conectar con X: 429 Client Error...", que suena a que el usuario
+    no tiene internet. None para cualquier otro error (cada origen usa su mensaje)."""
+    response = getattr(error, "response", None)
+    status = getattr(response, "status_code", None)
+    if status == 429:
+        return QCoreApplication.translate(
+            "WebSourceProvider",
+            "{0} limitó las búsquedas por ahora (demasiadas peticiones seguidas). "
+            "Prueba de nuevo en unos minutos.").format(service_name)
+    if status is not None and 500 <= status < 600:
+        return QCoreApplication.translate(
+            "WebSourceProvider",
+            "{0} no está respondiendo en este momento (error {1} de su servidor). "
+            "Prueba de nuevo más tarde.").format(service_name, status)
+    return None
+
 
 class WebSourceProvider:
     """Interfaz común para un origen de medios web (Freesound, Wikimedia Commons, ...).

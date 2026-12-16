@@ -5,6 +5,7 @@ import sys
 import requests
 from core.logger.logger_manager import logger
 from core.utils.http_download import download_file
+from core.utils.github_releases import github_get_json
 from core.utils.config_manager import get_config, save_config
 from core.utils.paths import get_bin_root_dir
 
@@ -110,9 +111,7 @@ def download_ytdlp(channel=None, progress_callback=None):
         logger.info(f"Fetching {channel.upper()} release info from {release_url}")
         
         headers = {"User-Agent": "DowP2"}
-        response = requests.get(release_url, headers=headers, timeout=15)
-        response.raise_for_status()
-        data = response.json()
+        data = github_get_json(release_url, timeout=15, headers=headers)
         
         download_url = None
         for asset in data.get("assets", []):
@@ -212,9 +211,7 @@ def get_latest_remote_version(channel=None):
     try:
         release_url = get_release_url(channel)
         headers = {"User-Agent": "DowP2"}
-        response = requests.get(release_url, headers=headers, timeout=10)
-        response.raise_for_status()
-        data = response.json()
+        data = github_get_json(release_url, timeout=10, headers=headers)
         return data.get("tag_name", "").lstrip("v")
     except Exception as e:
         logger.error(f"Error getting remote yt-dlp version ({channel}): {e}")

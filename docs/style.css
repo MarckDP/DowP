@@ -470,6 +470,13 @@ pre {
 .tema-tarjeta p { margin: 2px 0 10px; font-size: 18px; overflow-wrap: anywhere; }
 .temas-boton { align-self: flex-start; justify-content: center; padding: 6px 14px; font-size: 14px; box-shadow: 3px 3px 0 #03280f; cursor: pointer; }
 .temas-boton:disabled { opacity: .6; cursor: wait; }
+.tema-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: auto; }
+.tema-detalle .tema-acciones { margin-top: 6px; }
+.tema-detalle .tema-acciones .temas-boton { margin-top: 0; }
+.tema-gusta { font-family: "VT323", monospace; font-size: 20px; line-height: 1; padding: 5px 10px; color: var(--muted); background: #000; border: 1px solid var(--deep); cursor: pointer; }
+.tema-gusta[hidden] { display: none; }
+.tema-gusta:hover, .tema-gusta:focus-visible { color: var(--lime); border-color: var(--lime); }
+.tema-gusta.activo { color: var(--ink); background: var(--lime); border-color: var(--lime); }
 .temas-form { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .temas-form label { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 420px; }
 .temas-form input:not(#temas-archivo) { font: inherit; width: 100%; max-width: 420px; padding: 4px 8px; color: var(--text); background: #000; border: 1px solid var(--deep); }

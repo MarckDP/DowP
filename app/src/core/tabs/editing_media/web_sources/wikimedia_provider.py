@@ -3,7 +3,7 @@ import os
 import re
 import requests
 from core.logger.logger_manager import logger
-from core.tabs.editing_media.web_sources.base import WebSourceProvider
+from core.tabs.editing_media.web_sources.base import WebSourceProvider, service_error_message
 from PySide6.QtCore import QCoreApplication
 
 BASE_URL = "https://commons.wikimedia.org/w/api.php"
@@ -83,7 +83,7 @@ class WikimediaProvider(WebSourceProvider):
             data = response.json()
         except requests.exceptions.RequestException as e:
             logger.error(f"WikimediaProvider: Error en la petición de búsqueda: {e}")
-            raise IOError(QCoreApplication.translate("WikimediaProvider", "Error de red al conectar con Wikimedia: {0}").format(e))
+            raise IOError(service_error_message("Wikimedia", e) or QCoreApplication.translate("WikimediaProvider", "Error de red al conectar con Wikimedia: {0}").format(e))
 
         pages = (data.get("query") or {}).get("pages") or {}
         results = []

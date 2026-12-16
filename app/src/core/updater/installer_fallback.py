@@ -15,6 +15,7 @@ import subprocess
 import requests
 
 from core.logger.logger_manager import logger
+from core.utils.github_releases import asset_size, github_get_json, github_release_assets
 
 API_BASE = "https://api.github.com"
 TIMEOUT = 30
@@ -40,11 +41,16 @@ def select_installer(assets: list, platform_key: str) -> dict | None:
 
 
 def find_installer(repo: str, version: str, platform_key: str) -> dict:
-    res = requests.get(f"{API_BASE}/repos/{repo}/releases/tags/v{version}", timeout=TIMEOUT)
-    res.raise_for_status()
-    asset = select_installer(res.json().get("assets", []), platform_key)
+    """Asset del instalador de `version` para esta plataforma, con "size" siempre
+    presente (_is_valid lo exige). Si la API no responde por limite o caida, la
+    release se lee de la pagina publica (ver core/utils/github_releases.py): de ahi
+    sale el SHA-256 ("digest"), y el tamaño se pide con un HEAD a la descarga."""
+    release = github_get_json(f"{API_BASE}/repos/{repo}/releases/tags/v{version}", timeout=TIMEOUT)
+    asset = select_installer(github_release_assets(repo, release, timeout=TIMEOUT), platform_key)
     if asset is None:
         raise InstallerError(f"La version {version} no trae instalador para {platform_key}.")
+    asset = dict(asset)
+    asset["size"] = asset_size(asset, timeout=TIMEOUT)
     return asset
 
 

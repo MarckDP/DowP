@@ -165,7 +165,7 @@ class ImageToolsTab(QWidget):
         # correctamente (incluye carpetas vía _start_scan) sin necesitar esto.
         from gui.widgets.drop_forwarder import WholeAreaDropForwarder
         self._drop_forwarder = WholeAreaDropForwarder(
-            self, lambda paths: self.image_queue._start_scan(paths), exclude=[self.image_queue]
+            self, lambda paths, outside: self.image_queue._start_scan(paths, outside), exclude=[self.image_queue]
         )
 
     def _build_ui(self):
@@ -2483,6 +2483,9 @@ class ImageToolsTab(QWidget):
         else:
             self.progress_bar.setFormat(self.tr("Iniciando 0/{0}...").format(self._convert_total))
 
+        # Lo que se agregue mientras corre queda para el próximo lote, y los temporales
+        # de páginas que se quiten no se borran hasta que termine (ver set_processing).
+        self.image_queue.set_processing(True)
         self._convert_worker.start()
 
     def _on_convert_cancel_clicked(self):
@@ -2614,6 +2617,7 @@ class ImageToolsTab(QWidget):
             self._flatten_temp_dir = None
         self._convert_worker = None
         self._convert_running = False
+        self.image_queue.set_processing(False)
         self.btn_convert.setText(self.tr("Iniciar Proceso"))
         self.btn_convert.setProperty("variant", "primary")
         self.btn_convert.style().unpolish(self.btn_convert)

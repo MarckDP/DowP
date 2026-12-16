@@ -23,6 +23,10 @@ from PySide6.QtCore import Qt, Signal, QSize, QUrl, QThread, QAbstractTableModel
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
 
 from gui.styles import get_theme_token, create_colored_circle_icon
+from gui.widgets.reorderable_queue import (
+    ReorderableQueueTree, ReorderableRowsMixin, add_sort_menu, drop_comes_from_outside,
+    order_incoming, queue_row_flags, scan_paths,
+)
 from gui.tabs.editing_media.editing_media_icons import get_colored_svg_icon
 from core.tabs.editing_media.thumbnail_cache_manager import ThumbnailCacheManager
 from core.tabs.editing_media.editing_media_logic import VALID_IMAGE_EXTS, VALID_VECTOR_EXTS, format_size
@@ -116,12 +120,13 @@ _HEADERS = (QCoreApplication.translate("image_queue_widget", "Nombre"),
             QCoreApplication.translate("image_queue_widget", "Estado"))
 
 
-class _QueueTableModel(QAbstractTableModel):
+class _QueueTableModel(ReorderableRowsMixin, QAbstractTableModel):
     """Lista de paths (strings) -- nunca un widget por fila. `data()` es perezoso
     (miniatura/tamaño se calculan/cachean recién la primera vez que Qt pinta esa
     fila -- Qt solo llama a data() para las filas visibles en el viewport, no hace
     falta ninguna lógica propia de "qué fila está visible"). `set_rows()` es un
     solo reset para todo el lote en vez de insertar de a una fila."""
+    rows_reordered = Signal(list)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -145,28 +150,10 @@ class _QueueTableModel(QAbstractTableModel):
         return 0 if parent.isValid() else len(_HEADERS)
 
     def flags(self, index):
-        base = super().flags(index)
-        if not index.isValid():
-            return base
-        path = self._paths[index.row()]
-        if self._output_lookup and self._output_lookup(path):
-            base |= Qt.ItemIsDragEnabled
-        return base
+        return queue_row_flags(super().flags(index), index)
 
     def mimeData(self, indexes):
-        if not self._output_lookup:
-            return None
-        rows = {idx.row() for idx in indexes}
-        urls = []
-        for row in rows:
-            output_path = self._output_lookup(self._paths[row])
-            if output_path:
-                urls.append(QUrl.fromLocalFile(output_path))
-        if not urls:
-            return None
-        mime = QMimeData()
-        mime.setUrls(urls)
-        return mime
+        return self.build_drag_mime(indexes, self._output_lookup)
 
     def headerData(self, section, orientation, role=Qt.DisplayRole):
         if orientation == Qt.Horizontal and role == Qt.DisplayRole and 0 <= section < len(_HEADERS):
@@ -252,6 +239,10 @@ class _QueueTableModel(QAbstractTableModel):
         return None
 
 
+def _is_supported_image(path: str) -> bool:
+    return os.path.splitext(path)[1].lower() in SUPPORTED_EXTENSIONS
+
+
 class _PathScanThread(QThread):
     """Escanea en un hilo de fondo una lista de rutas (archivos y/o carpetas) --
     evita que os.walk() de una carpeta enorme bloquee la UI al arrastrarla o
@@ -260,24 +251,14 @@ class _PathScanThread(QThread):
     único por importación)."""
     finished_scan = Signal(list)
 
-    def __init__(self, paths: list[str], parent=None):
+    def __init__(self, paths: list[str], sort_incoming: bool = True, parent=None):
         super().__init__(parent)
         self._paths = paths
+        self._sort_incoming = sort_incoming
 
     def run(self):
-        valid_paths = []
-        for p in self._paths:
-            if os.path.isdir(p):
-                for root, _, files in os.walk(p):
-                    for f in files:
-                        ext = os.path.splitext(f)[1].lower()
-                        if ext in SUPPORTED_EXTENSIONS:
-                            valid_paths.append(os.path.join(root, f))
-            else:
-                ext = os.path.splitext(p)[1].lower()
-                if ext in SUPPORTED_EXTENSIONS:
-                    valid_paths.append(p)
-        self.finished_scan.emit(valid_paths)
+        # Orden: ver gui/widgets/reorderable_queue.py::scan_paths.
+        self.finished_scan.emit(scan_paths(self._paths, _is_supported_image, self._sort_incoming))
 
 
 class ImageQueueWidget(QFrame):
@@ -312,6 +293,13 @@ class ImageQueueWidget(QFrame):
         # conversión, a diferencia de _flatten_temp_dir en image_tools_view.py).
         self._pdf_pages_temp_dir: str | None = None
         self._pdf_page_dirs: set[str] = set()
+        # Mientras se procesa un lote (ver set_processing): lo que se agrega no entra en
+        # él, y los temporales de páginas que se quiten de la lista se borran recién al
+        # terminar, porque el lote puede seguir necesitándolos.
+        self._processing = False
+        self._next_batch_keys: set[str] = set()
+        self._deferred_page_files: list[str] = []
+        self._deferred_temp_dirs: list[str] = []
         self._init_ui()
         self._model.set_output_lookup(self.get_output_path)
 
@@ -392,8 +380,9 @@ class ImageQueueWidget(QFrame):
         layout.addLayout(btn_layout)
 
         self._model = _QueueTableModel(self)
+        self._model.rows_reordered.connect(self._on_rows_reordered)
 
-        self.tree = QTreeView()
+        self.tree = ReorderableQueueTree(self._start_scan)
         self.tree.setObjectName("imageQueueTree")
         self.tree.setModel(self._model)
         self.tree.setRootIsDecorated(False)
@@ -403,13 +392,8 @@ class ImageQueueWidget(QFrame):
         self.tree.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.tree.setAlternatingRowColors(True)
         self.tree.setIconSize(QSize(18, 18))
-        # Arrastrar un resultado ya completado fuera de la app (Explorador/
-        # Finder/otra app) o soltarlo dentro (otra cola, la misma lista) -- ver
-        # _QueueTableModel.flags/mimeData, solo las filas con salida quedan
-        # habilitadas para arrastrar. DragOnly (no DragDrop): no hace falta
-        # reordenar la lista arrastrando dentro de sí misma.
-        self.tree.setDragEnabled(True)
-        self.tree.setDragDropMode(QAbstractItemView.DragOnly)
+        # Arrastrar dentro de la lista la reordena; fuera, lleva los resultados ya
+        # convertidos (ver ReorderableQueueTree).
         self.tree.setContextMenuPolicy(Qt.CustomContextMenu)
         self.tree.customContextMenuRequested.connect(self._show_context_menu)
         self.tree.selectionModel().selectionChanged.connect(self._on_selection_changed)
@@ -512,18 +496,19 @@ class ImageQueueWidget(QFrame):
         layout.addWidget(self.lbl_drop_hint)
 
     def dragEnterEvent(self, event: QDragEnterEvent):
-        if event.mimeData().hasUrls():
+        # Una fila propia soltada fuera de las filas no debe volver a la cola como archivo.
+        if event.mimeData().hasUrls() and event.source() is not self.tree:
             event.acceptProposedAction()
 
     def dragMoveEvent(self, event):
-        if event.mimeData().hasUrls():
+        if event.mimeData().hasUrls() and event.source() is not self.tree:
             event.acceptProposedAction()
 
     def dropEvent(self, event: QDropEvent):
         urls = event.mimeData().urls()
         paths = [url.toLocalFile() for url in urls if url.isLocalFile()]
         if paths:
-            self._start_scan(paths)
+            self._start_scan(paths, drop_comes_from_outside(event))
             event.acceptProposedAction()
 
     def _on_add_files_clicked(self):
@@ -532,7 +517,8 @@ class ImageQueueWidget(QFrame):
         filter_str = self.tr("Archivos de Imagen ({0});;Todos los archivos (*.*)").format(exts_pattern)
         files, _ = QFileDialog.getOpenFileNames(self, self.tr("Seleccionar Archivos de Imagen"), "", filter_str)
         if files:
-            self.add_files(files)
+            # El diálogo tampoco devuelve el orden de la carpeta.
+            self.add_files(order_incoming(files))
 
     def _on_add_folder_clicked(self):
         from PySide6.QtWidgets import QFileDialog
@@ -647,10 +633,11 @@ class ImageQueueWidget(QFrame):
                     "el explorador de archivos, y vuelve a intentarlo."),
         )
 
-    def _start_scan(self, paths: list[str]):
+    def _start_scan(self, paths: list[str], sort_incoming: bool = True):
         """Enumera archivos/carpetas en un hilo de fondo (ver _PathScanThread) --
-        ni siquiera el os.walk() de una carpeta enorme debe bloquear la UI."""
-        self._scan_thread = _PathScanThread(paths, self)
+        ni siquiera el os.walk() de una carpeta enorme debe bloquear la UI.
+        sort_incoming=False para lo que llega de otra lista de DowP (ver scan_paths)."""
+        self._scan_thread = _PathScanThread(paths, sort_incoming, self)
         self._scan_thread.finished_scan.connect(self._on_scan_finished)
         self._scan_thread.start()
 
@@ -688,6 +675,10 @@ class ImageQueueWidget(QFrame):
         # archivo (ver _QueueTableModel, esto es lo que evita el colgado con
         # miles de archivos).
         self._model.set_rows(self.files_list)
+        if self._processing:
+            for path in new_paths:
+                self._model.update_status(path, self._next_batch_text())
+            self._next_batch_keys.update(new_paths)
         self._update_counter()
         if self.files_list and not self.tree.selectionModel().hasSelection():
             self.tree.setCurrentIndex(self._model.index(0, 0))
@@ -745,7 +736,38 @@ class ImageQueueWidget(QFrame):
         self._pdf_page_dirs.add(sub_dir)
         return extracted
 
+    def _next_batch_text(self) -> str:
+        return self.tr("En espera (próximo lote)")
+
+    def set_processing(self, running: bool):
+        """La pestaña avisa cuándo empieza y termina un lote. El lote trabaja sobre una
+        copia de la lista tomada al iniciar, así que mover, ordenar o quitar filas no lo
+        afecta; lo que se agrega mientras tanto queda para el siguiente."""
+        running = bool(running)
+        if running == self._processing:
+            return
+        self._processing = running
+        if running:
+            return
+        waiting = self._next_batch_text()
+        for path in self._next_batch_keys:
+            if self._model._statuses.get(path) == waiting:
+                self._model.update_status(path, "")
+        self._next_batch_keys.clear()
+        # Lo que se quitó durante el lote ya se puede borrar, salvo que haya vuelto a
+        # la lista.
+        pending_files, self._deferred_page_files = self._deferred_page_files, []
+        for path in pending_files:
+            if path not in self._path_set:
+                self._cleanup_pdf_page_file(path)
+        pending_dirs, self._deferred_temp_dirs = self._deferred_temp_dirs, []
+        for temp_dir in pending_dirs:
+            shutil.rmtree(temp_dir, ignore_errors=True)
+
     def _cleanup_pdf_page_file(self, path: str):
+        if self._processing:
+            self._deferred_page_files.append(path)
+            return
         parent_dir = os.path.dirname(path)
         if parent_dir not in self._pdf_page_dirs:
             return
@@ -765,9 +787,17 @@ class ImageQueueWidget(QFrame):
         self._output_paths.clear()
         self._titles.clear()
         if self._pdf_pages_temp_dir is not None:
-            shutil.rmtree(self._pdf_pages_temp_dir, ignore_errors=True)
+            if self._processing:
+                # El lote en curso puede seguir leyendo páginas de aquí: se borra al
+                # terminar (ver set_processing). Lo que se agregue ahora va a otra carpeta.
+                self._deferred_temp_dirs.append(self._pdf_pages_temp_dir)
+            else:
+                shutil.rmtree(self._pdf_pages_temp_dir, ignore_errors=True)
             self._pdf_pages_temp_dir = None
         self._pdf_page_dirs.clear()
+        # Sus carpetas ya van enteras en _deferred_temp_dirs.
+        self._deferred_page_files.clear()
+        self._next_batch_keys.clear()
         self._update_counter()
         self.file_selected.emit("")
 
@@ -796,6 +826,9 @@ class ImageQueueWidget(QFrame):
     def get_all_filepaths(self):
         return list(self.files_list)
 
+    def _on_rows_reordered(self, paths: list):
+        self.files_list[:] = paths
+
     def _update_counter(self):
         count = len(self.files_list)
         self.lbl_count.setText(self.tr("{0} archivos").format(count))
@@ -817,6 +850,8 @@ class ImageQueueWidget(QFrame):
         menu = QMenu(self)
         action_remove = menu.addAction(self.tr("Eliminar de la cola"))
         action_open_loc = menu.addAction(self.tr("Abrir ubicación del archivo"))
+        menu.addSeparator()
+        add_sort_menu(menu, self._model, [idx.row() for idx in self.tree.selectionModel().selectedRows()])
 
         action = menu.exec(self.tree.viewport().mapToGlobal(pos))
         if action == action_remove:

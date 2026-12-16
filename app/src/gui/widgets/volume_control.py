@@ -1,10 +1,40 @@
 # src/gui/widgets/volume_control.py
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QFrame, QPushButton, QSlider, QStyle, QStyleOptionSlider, QSizePolicy
-from PySide6.QtCore import Qt, Signal, QSize, QPoint, QEvent, QTimer
+from PySide6.QtCore import Qt, Signal, QSize, QPoint, QEvent, QTimer, QCoreApplication
 from gui.styles import apply_volume_control_style
 from gui.tabs.editing_media.editing_media_icons import get_colored_svg_icon
 from gui.styles import get_theme_token
 from gui.styles import set_themed_style
+from core.utils.config_manager import get_config, save_config
+
+
+# Guardado diferido del volumen recordado (ver VolumeControlWidget, parámetro config_key).
+# save_config() reescribe todo config.json y arrastrar el slider dispara decenas de cambios
+# por segundo, así que el valor se actualiza en memoria al instante y se escribe al disco
+# 500 ms después del último cambio. El temporizador es de módulo, NO del widget: los
+# diálogos (Fragmento, Subclip, buscador) se destruyen al cerrarse, y un temporizador hijo
+# del widget moriría con él antes de guardar si se cierra justo después de mover el slider.
+_volume_save_timer = None
+
+
+def _schedule_volume_save():
+    global _volume_save_timer
+    if _volume_save_timer is None:
+        app = QCoreApplication.instance()
+        _volume_save_timer = QTimer(app)
+        _volume_save_timer.setSingleShot(True)
+        _volume_save_timer.setInterval(500)
+        _volume_save_timer.timeout.connect(lambda: save_config(get_config()))
+        if app is not None:
+            # Cerrar la app con un guardado pendiente: escribirlo antes de salir.
+            app.aboutToQuit.connect(_flush_volume_save)
+    _volume_save_timer.start()
+
+
+def _flush_volume_save():
+    if _volume_save_timer is not None and _volume_save_timer.isActive():
+        _volume_save_timer.stop()
+        save_config(get_config())
 
 
 class ClickJumpSlider(QSlider):
@@ -72,12 +102,28 @@ class VolumeControlWidget(QWidget):
     """
     Widget unificado para el control de volumen en reproductores.
     Incluye un botón de Mute con íconos dinámicos y un QSlider horizontal.
+
+    config_key: si se indica, el volumen y el silencio se recuerdan en config.json bajo
+    esa clave ({"volume": 0-100, "muted": bool}) y se restauran al crear el widget;
+    initial_volume queda como valor para quien todavía no lo cambió nunca. Las señales
+    solo se emiten al CAMBIAR el valor, no al crearse: quien conecte el widget a un
+    QAudioOutput debe aplicarle get_volume() una vez después de crear ambos.
     """
     volume_changed = Signal(float)       # Emite valor flotante (0.0 a 1.0)
     volume_value_changed = Signal(int)   # Emite valor entero (0 a 100)
 
-    def __init__(self, parent=None, initial_volume=70, slider_width=75):
+    def __init__(self, parent=None, initial_volume=70, slider_width=75, config_key=None):
         super().__init__(parent)
+        self._config_key = config_key
+        start_muted = False
+        if config_key:
+            saved = get_config().get(config_key)
+            if isinstance(saved, dict):
+                try:
+                    initial_volume = max(0, min(100, int(saved.get("volume", initial_volume))))
+                except (TypeError, ValueError):
+                    pass
+                start_muted = bool(saved.get("muted", False))
         self._last_non_zero_volume = initial_volume if initial_volume > 0 else 70
         self._is_muted = False
         self._compact_mode = False  # True cuando el slider horizontal está oculto (ancho angosto)
@@ -104,7 +150,10 @@ class VolumeControlWidget(QWidget):
         self.slider = ClickJumpSlider(Qt.Horizontal, self)
         self.slider.setRange(0, 100)
         self.slider.setFixedWidth(slider_width)
-        self.slider.setValue(initial_volume)
+        # Silenciado al guardar: arranca en 0 pero recuerda el volumen anterior
+        # (_last_non_zero_volume) para que el botón de mute lo devuelva.
+        self._is_muted = start_muted or initial_volume == 0
+        self.slider.setValue(0 if start_muted else initial_volume)
         self.slider.valueChanged.connect(self._on_slider_value_changed)
         layout.addWidget(self.slider)
 
@@ -198,8 +247,22 @@ class VolumeControlWidget(QWidget):
             self.popup_slider.blockSignals(False)
 
         self._update_ui()
+        self._remember_volume()
         self.volume_changed.emit(value / 100.0)
         self.volume_value_changed.emit(value)
+
+    def _remember_volume(self):
+        """Guarda el volumen en config.json (ver config_key en el docstring de la clase).
+        Se guarda el último volumen audible + la marca de silencio, no el 0 del slider:
+        así, al volver a abrir silenciado, el botón de mute devuelve el volumen de antes."""
+        if not self._config_key:
+            return
+        state = {"volume": int(self._last_non_zero_volume), "muted": bool(self._is_muted)}
+        config = get_config()
+        if config.get(self._config_key) == state:
+            return
+        config[self._config_key] = state
+        _schedule_volume_save()
 
     def eventFilter(self, obj, event):
         if obj is self.btn_mute and self._compact_mode:

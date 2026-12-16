@@ -34,6 +34,7 @@ import zipfile
 import requests
 
 from core.logger.logger_manager import logger
+from core.utils.github_releases import github_get_json
 from core.utils.http_download import download_file
 from core.utils.paths import get_bin_root_dir
 from PySide6.QtCore import QCoreApplication
@@ -218,12 +219,10 @@ def get_remote_release() -> tuple[str, str] | None:
     tiene excepciones (el release gs926 publica gs926aw64.exe), asi que es mas
     seguro leer lo que la API informa que deducirlo."""
     try:
-        response = requests.get(
+        data = github_get_json(
             _GS_LATEST_RELEASE_API, timeout=15,
             headers={"Accept": "application/vnd.github+json"},
         )
-        response.raise_for_status()
-        data = response.json()
     except Exception as e:
         logger.error(f"Ghostscript: no se pudo consultar la ultima version en GitHub: {e}")
         return None

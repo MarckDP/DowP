@@ -39,6 +39,7 @@ import tarfile
 import zipfile
 import requests
 from core.logger.logger_manager import logger
+from core.utils.github_releases import github_get_json
 from core.utils.http_download import download_bytes
 from core.setup.potprovider_setup import get_plugin_dir
 from PySide6.QtCore import QCoreApplication
@@ -107,9 +108,7 @@ def get_local_version(force_check: bool = False) -> str | None:
 def get_latest_remote_version() -> str | None:
     """Consulta la API de GitHub para obtener la última versión disponible de WPC."""
     try:
-        response = requests.get(WPC_API_URL, timeout=10)
-        response.raise_for_status()
-        data = response.json()
+        data = github_get_json(WPC_API_URL, timeout=10)
         return data.get("tag_name", "").lstrip("v")
     except Exception as e:
         logger.debug(f"WPC: Error obteniendo versión remota de GitHub: {e}")
@@ -276,9 +275,7 @@ def install_wpc(progress_callback=None) -> tuple:
 
         # ── Paso 1: plugin WPC desde GitHub Releases ──
         logger.info(f"WPC: consultando release desde {WPC_API_URL}")
-        response = requests.get(WPC_API_URL, timeout=15)
-        response.raise_for_status()
-        data = response.json()
+        data = github_get_json(WPC_API_URL, timeout=15)
 
         wheel_url = next(
             (a["browser_download_url"] for a in data.get("assets", []) if a["name"].endswith(".whl")),

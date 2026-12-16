@@ -211,7 +211,6 @@ class PreviewContainerWidget(QFrame):
         self.media_player = None
         self.audio_output = None
         self._is_dragging_slider = False
-        self._last_volume = 10
         
         if MULTIMEDIA_AVAILABLE:
             try:
@@ -231,8 +230,8 @@ class PreviewContainerWidget(QFrame):
                 self.media_player.setAudioOutput(self.audio_output)
                 self.media_player.setVideoOutput(self.video_item)
                 
-                # Bajar el volumen por defecto a un nivel agradable (10%) para evitar sustos
-                self.audio_output.setVolume(0.1)
+                # El volumen real lo aplica el VolumeControlWidget más abajo (recordado
+                # en config.json; 10% la primera vez para evitar sustos).
                 
                 # Desactivar bucle de video por defecto
                 self.media_player.setLoops(1)
@@ -298,9 +297,11 @@ class PreviewContainerWidget(QFrame):
         btn_layout.addStretch(1)
 
         # Control de Volumen Unificado
-        self.volume_control = VolumeControlWidget(initial_volume=10, slider_width=50)
+        self.volume_control = VolumeControlWidget(initial_volume=10, slider_width=50,
+                                                  config_key="player_volume_preview")
         self.volume_control.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         self.volume_control.volume_changed.connect(self._on_volume_changed)
+        self._on_volume_changed(self.volume_control.get_volume())
         btn_layout.addWidget(self.volume_control)
 
         controls_v.addLayout(btn_layout)

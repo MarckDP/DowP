@@ -266,9 +266,11 @@ class _PreviewPanel(QWidget):
         # sobra lugar para un slider horizontal permanente -- pasar el mouse sobre el
         # botón muestra el popup vertical (ver VolumeControlWidget.set_slider_visible).
         from gui.widgets.volume_control import VolumeControlWidget
-        self.volume_control = VolumeControlWidget(initial_volume=100, slider_width=50)
+        self.volume_control = VolumeControlWidget(initial_volume=70, slider_width=50,
+                                                  config_key="player_volume_search")
         self.volume_control.set_slider_visible(False)
         self.volume_control.volume_changed.connect(self._audio_output.setVolume)
+        self._audio_output.setVolume(self.volume_control.get_volume() / 100.0)
         controls.addWidget(self.volume_control)
 
         block_layout.addLayout(controls)

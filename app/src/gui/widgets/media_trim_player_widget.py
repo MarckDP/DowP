@@ -1730,7 +1730,10 @@ class MediaTrimPlayerWidget(QWidget):
         self.ctrl_bar.addSpacing(10)
 
         # Volume control
-        self.volume_control = VolumeControlWidget(initial_volume=100, slider_width=60)
+        # Clave compartida por Fragmento, Subclip y las tarjetas de Video Tools: es el
+        # mismo reproductor, y el volumen elegido en uno vale para los demás.
+        self.volume_control = VolumeControlWidget(initial_volume=70, slider_width=60,
+                                                  config_key="player_volume_trim")
         self.volume_control.volume_changed.connect(self._on_volume_changed)
         self.ctrl_bar.addWidget(self.volume_control)
 
@@ -1875,6 +1878,9 @@ class MediaTrimPlayerWidget(QWidget):
     def _init_media_player(self):
         self.media_player = QMediaPlayer(self)
         self.audio_output = QAudioOutput(self)
+        # _init_ui() ya creó el control de volumen (con el valor recordado): aplicarlo,
+        # porque el widget solo avisa cuando el valor cambia, no al crearse.
+        self.audio_output.setVolume(self.volume_control.get_volume() / 100.0)
         self.media_player.setAudioOutput(self.audio_output)
         self.media_player.setVideoOutput(self.video_item)
 

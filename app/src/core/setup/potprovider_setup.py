@@ -13,6 +13,7 @@ import subprocess
 import requests
 from core.logger.logger_manager import logger
 from core.utils.http_download import download_file
+from core.utils.github_releases import github_get_json
 from core.utils.config_manager import get_config, save_config
 from core.utils.paths import get_bin_root_dir
 from PySide6.QtCore import QCoreApplication
@@ -130,9 +131,7 @@ def download_potprovider(progress_callback=None):
         asset_name, binary_name = get_platform_info()
         logger.info(f"PotProvider: consultando release desde {POTPROVIDER_API_URL} (asset: {asset_name})")
 
-        response = requests.get(POTPROVIDER_API_URL, timeout=15)
-        response.raise_for_status()
-        data = response.json()
+        data = github_get_json(POTPROVIDER_API_URL, timeout=15)
 
         # ── Localizar URLs de descarga ─────────────────────────────────────
         binary_url = None
@@ -236,9 +235,7 @@ def get_local_version(force_check=False):
 def get_latest_remote_version():
     """Consulta la API de GitHub para obtener la versión más reciente disponible."""
     try:
-        response = requests.get(POTPROVIDER_API_URL, timeout=10)
-        response.raise_for_status()
-        data = response.json()
+        data = github_get_json(POTPROVIDER_API_URL, timeout=10)
         return data.get("tag_name", "").lstrip("v")
     except Exception as e:
         logger.error(f"PotProvider: error obteniendo versión remota: {e}")

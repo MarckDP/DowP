@@ -15,6 +15,7 @@ import requests
 
 from core.utils.paths import get_bin_root_dir, get_models_dir
 from core.utils.http_download import download_file
+from core.utils.github_releases import asset_size, github_get_json
 from core.whisper_catalog import WHISPER_MODELS, VAD_MODEL
 
 VERSION = "v1.9.5"
@@ -256,7 +257,9 @@ def _verified_asset(asset, url_prefix):
     digest = asset.get("digest") or ""
     url = asset.get("browser_download_url", "")
     if re.fullmatch(r"sha256:[0-9a-fA-F]{64}", digest) and url.startswith(url_prefix):
-        return {"name": asset["name"], "size": int(asset["size"]), "sha256": digest[7:].lower(), "url": url}
+        # Sin "size" si la release se leyó de la página web (API limitada): se pide
+        # con un HEAD a la descarga, que no cuenta contra el límite.
+        return {"name": asset["name"], "size": asset_size(asset), "sha256": digest[7:].lower(), "url": url}
     return None
 
 
@@ -264,9 +267,7 @@ def _latest_runtimes():
     """Los paquetes de la última publicación de dowp-runtimes: {(sistema, arq, backend): asset}
     y su versión de whisper.cpp. Solo cuentan los que figuran en manifest.json con el MISMO
     SHA-256 que publica GitHub para el archivo."""
-    response = requests.get(f"https://api.github.com/repos/{RUNTIMES_REPO}/releases/latest", timeout=20)
-    response.raise_for_status()
-    release = response.json()
+    release = github_get_json(f"https://api.github.com/repos/{RUNTIMES_REPO}/releases/latest", timeout=20)
     assets = {a.get("name"): a for a in release.get("assets", [])}
     manifest_asset = assets.get("manifest.json")
     if not manifest_asset:
@@ -308,9 +309,8 @@ def get_latest_release():
 
     base = "https://api.github.com/repos/ggml-org/whisper.cpp/releases"
     def fetch(endpoint):
-        response = requests.get(base + endpoint, timeout=20)
-        response.raise_for_status()
-        return response.json()
+        # Con alternativa web si la API responde por límite (ver core/utils/github_releases.py).
+        return github_get_json(base + endpoint, timeout=20)
     release = fetch("/latest")
     version = release["tag_name"]
     if not re.fullmatch(r"v?\d+\.\d+\.\d+", version):
@@ -321,7 +321,10 @@ def get_latest_release():
         return result
     assets = release.get("assets", [])
     if not any(a.get("name") == native["name"] for a in assets):
-        match = re.search(r"https://github\.com/ggml-org/whisper\.cpp/releases/tag/(b\d+)\b", release.get("body", ""))
+        # "body_html": la release vino de la página web (sin el markdown de la API);
+        # el enlace a la publicación con los binarios aparece igual en su HTML.
+        notes = release.get("body") or release.get("body_html", "")
+        match = re.search(r"https://github\.com/ggml-org/whisper\.cpp/releases/tag/(b\d+)\b", notes)
         if match:
             assets = fetch("/tags/" + match.group(1)).get("assets", [])
     prefix = "https://github.com/ggml-org/whisper.cpp/releases/download/"

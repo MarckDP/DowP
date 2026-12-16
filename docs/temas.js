@@ -35,6 +35,85 @@
         return `${stem || "tema"}${tema.archivo.endsWith(".json") ? ".json" : ".dthmp"}`;
     }
 
+    // ── Me gusta. El Worker lleva la cuenta (un voto por tema y dirección); el navegador
+    // solo recuerda cuáles marcaste. Sin respuesta del Worker, el corazón no se muestra.
+    const CLAVE_GUSTA = "dowp_temas_gusta";
+    let conteos = null;
+    const enviando = new Set();
+    const gustados = new Set(readLiked());
+
+    function readLiked() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(CLAVE_GUSTA));
+            return Array.isArray(saved) ? saved : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveLiked() {
+        try {
+            localStorage.setItem(CLAVE_GUSTA, JSON.stringify([...gustados]));
+        } catch (e) {}
+    }
+
+    function drawLikes(errorText) {
+        document.querySelectorAll(".tema-gusta").forEach((button) => {
+            const id = button.dataset.tema;
+            const liked = gustados.has(id);
+            button.hidden = conteos === null;
+            button.classList.toggle("activo", liked);
+            button.setAttribute("aria-pressed", String(liked));
+            button.setAttribute("aria-label", t("temas_like"));
+            button.title = errorText || t("temas_like");
+            button.textContent = `♥︎ ${conteos ? conteos[id] || 0 : 0}`;
+        });
+    }
+
+    async function toggleLike(id) {
+        if (enviando.has(id) || conteos === null) return;
+        enviando.add(id);
+        const wanted = !gustados.has(id);
+        const before = conteos[id] || 0;
+        const apply = (liked, total) => {
+            if (liked) gustados.add(id);
+            else gustados.delete(id);
+            conteos[id] = Math.max(total, 0);
+        };
+        apply(wanted, before + (wanted ? 1 : -1));
+        drawLikes();
+        let errorText = "";
+        try {
+            const res = await fetch(`${WORKER}likes/${encodeURIComponent(id)}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ megusta: wanted }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error);
+            apply(wanted, data.total);
+            saveLiked();
+        } catch (e) {
+            apply(!wanted, before);
+            errorText = t("temas_like_error");
+        }
+        enviando.delete(id);
+        drawLikes(errorText);
+    }
+
+    function likeButton(tema) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "tema-gusta";
+        button.dataset.tema = tema.id;
+        button.hidden = true;
+        button.addEventListener("click", (event) => {
+            event.stopPropagation();
+            toggleLike(tema.id);
+        });
+        return button;
+    }
+
     function card(tema) {
         const ruta = `${GALERIA}temas/${encodeURIComponent(tema.id)}/`;
         const article = document.createElement("article");
@@ -62,7 +141,10 @@
         link.download = downloadName(tema);
         link.textContent = t("temas_download");
         link.addEventListener("click", (event) => event.stopPropagation());
-        article.append(img, name, details, link);
+        const actions = document.createElement("div");
+        actions.className = "tema-acciones";
+        actions.append(link, likeButton(tema));
+        article.append(img, name, details, actions);
         return article;
     }
 
@@ -74,6 +156,7 @@
             return true;
         });
         lista.replaceChildren(...visibles.map(card));
+        drawLikes();
         aviso.hidden = visibles.length > 0;
         aviso.removeAttribute("data-i18n");
         aviso.textContent = t(temas.length ? "temas_empty_filter" : "temas_empty");
@@ -182,6 +265,8 @@
         descargar.href = `${ruta}${encodeURIComponent(tema.archivo)}`;
         descargar.download = downloadName(tema);
         descargar.textContent = t("temas_download");
+        document.getElementById("tema-detalle-gusta").replaceChildren(likeButton(tema));
+        drawLikes();
         showPhoto(0);
         if (!detalle.open) detalle.showModal();
     }
@@ -367,6 +452,16 @@
     });
 
     if (lastCode()) checkProgress(lastCode());
+
+    fetch(`${WORKER}likes`)
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null)
+        .then((data) => {
+            if (data && data.conteos) {
+                conteos = data.conteos;
+                drawLikes();
+            }
+        });
 
     fetch(`${GALERIA}temas.json`, { cache: "no-cache" })
         .then((res) => (res.ok ? res.json() : []))

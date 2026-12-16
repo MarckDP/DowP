@@ -10,6 +10,7 @@ import subprocess
 import re
 from core.logger.logger_manager import logger
 from core.utils.http_download import download_file
+from core.utils.github_releases import github_get_json
 from core.utils.config_manager import get_config, save_config
 from core.utils.paths import get_bin_root_dir
 from PySide6.QtCore import QCoreApplication
@@ -196,9 +197,7 @@ def _resolve_windows_download_url(variant: str, channel: str, version: str = Non
     if version and version != "latest":
         tag_url = f"{GYAND_RELEASES_API}/tags/{version}"
         logger.info(f"Buscando release FFmpeg en {tag_url}")
-        res = requests.get(tag_url, timeout=12)
-        res.raise_for_status()
-        data = res.json()
+        data = github_get_json(tag_url, timeout=12)
         for asset in data.get("assets", []):
             name = asset.get("name", "").lower()
             if target_suffix in name and "-shared" not in name:
@@ -207,9 +206,7 @@ def _resolve_windows_download_url(variant: str, channel: str, version: str = Non
     # 2. Última release oficial (Stable latest)
     if channel == "latest":
         logger.info("Buscando última release oficial de FFmpeg en GyanD...")
-        res = requests.get(GYAND_RELEASES_API, timeout=12)
-        res.raise_for_status()
-        releases = res.json()
+        releases = github_get_json(GYAND_RELEASES_API, timeout=12)
         for rel in releases:
             tag = rel.get("tag_name", "")
             # Las releases estables son números de versión (ej. 9.0.1, 8.1.2) sin 'git'
@@ -222,9 +219,7 @@ def _resolve_windows_download_url(variant: str, channel: str, version: str = Non
     # 3. Nightly (Git master)
     if channel == "nightly":
         logger.info("Buscando compilación Nightly (Git) de FFmpeg en GyanD...")
-        res = requests.get(GYAND_RELEASES_API, timeout=12)
-        res.raise_for_status()
-        releases = res.json()
+        releases = github_get_json(GYAND_RELEASES_API, timeout=12)
         for rel in releases:
             tag = rel.get("tag_name", "")
             if "git" in tag.lower():
@@ -236,9 +231,7 @@ def _resolve_windows_download_url(variant: str, channel: str, version: str = Non
     # Fallback a release recomendada 8.0.1
     fallback_url = f"{GYAND_RELEASES_API}/tags/{FFMPEG_RECOMMENDED_VERSION}"
     logger.info(f"Fallback a release recomendada {FFMPEG_RECOMMENDED_VERSION}...")
-    res = requests.get(fallback_url, timeout=12)
-    res.raise_for_status()
-    for asset in res.json().get("assets", []):
+    for asset in github_get_json(fallback_url, timeout=12).get("assets", []):
         name = asset.get("name", "").lower()
         if target_suffix in name and "-shared" not in name:
             return asset.get("browser_download_url")
@@ -543,9 +536,7 @@ def get_latest_remote_version(channel="recommended", variant="essentials"):
             if channel == "recommended":
                 return FFMPEG_RECOMMENDED_VERSION
 
-            res = requests.get(GYAND_RELEASES_API, timeout=10)
-            res.raise_for_status()
-            releases = res.json()
+            releases = github_get_json(GYAND_RELEASES_API, timeout=10)
 
             if channel == "nightly":
                 for rel in releases:
@@ -564,9 +555,7 @@ def get_latest_remote_version(channel="recommended", variant="essentials"):
             return _resolve_mac_download("ffmpeg", channel)[1]
         else:
             url = "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest"
-            response = requests.get(url, timeout=10)
-            response.raise_for_status()
-            return response.json().get("name", "latest")
+            return github_get_json(url, timeout=10).get("name", "latest")
     except Exception as e:
         logger.error(f"Error obteniendo la versión remota de FFmpeg: {e}")
         return None

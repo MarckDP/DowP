@@ -7060,7 +7060,7 @@ Nenhum arquivo baixado é apagado, apenas os cartões do histórico. Não é pos
         <location filename="../../gui/tabs/image_tools/image_convert_worker.py" line="212"/>
         <location filename="../../gui/tabs/image_tools/image_convert_worker.py" line="511"/>
         <location filename="../../gui/tabs/image_tools/image_convert_worker.py" line="528"/>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="86"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="90"/>
         <source>Cancelado</source>
         <translation>Cancelado</translation>
     </message>
@@ -7070,7 +7070,7 @@ Nenhum arquivo baixado é apagado, apenas os cartões do histórico. Não é pos
         <location filename="../../gui/tabs/image_tools/image_convert_worker.py" line="471"/>
         <location filename="../../gui/tabs/image_tools/image_convert_worker.py" line="508"/>
         <location filename="../../gui/tabs/image_tools/image_convert_worker.py" line="573"/>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="77"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="81"/>
         <source>Error: {0}</source>
         <translation>Erro: {0}</translation>
     </message>
@@ -7083,14 +7083,14 @@ Nenhum arquivo baixado é apagado, apenas os cartões do histórico. Não é pos
     <message>
         <location filename="../../gui/tabs/image_tools/image_convert_worker.py" line="229"/>
         <location filename="../../gui/tabs/image_tools/image_convert_worker.py" line="502"/>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="76"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="80"/>
         <source>Procesando...</source>
         <translation>Processando...</translation>
     </message>
     <message>
         <location filename="../../gui/tabs/image_tools/image_convert_worker.py" line="164"/>
         <location filename="../../gui/tabs/image_tools/image_convert_worker.py" line="520"/>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="75"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="79"/>
         <source>Completado</source>
         <translation>Concluído</translation>
     </message>
@@ -7158,92 +7158,92 @@ Nenhum arquivo baixado é apagado, apenas os cartões do histórico. Não é pos
 <context>
     <name>ImageQueueWidget</name>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="336"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="324"/>
         <source>Lista de Imágenes</source>
         <translation>Lista de Imagens</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="340"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="328"/>
         <source>0 archivos</source>
         <translation>0 arquivos</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="357"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="345"/>
         <source>Archivos</source>
         <translation>Arquivos</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="360"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="348"/>
         <source>Agregar archivos de imagen</source>
         <translation>Adicionar arquivos de imagem</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="363"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="351"/>
         <source>Carpetas</source>
         <translation>Pastas</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="366"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="354"/>
         <source>Agregar todas las imágenes de una carpeta</source>
         <translation>Adicionar todas as imagens de uma pasta</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="369"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="357"/>
         <source>Limpiar</source>
         <translation>Limpar</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="372"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="360"/>
         <source>Limpiar toda la lista</source>
         <translation>Limpar a lista inteira</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="375"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="363"/>
         <source>Pegar</source>
         <translation>Colar</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="383"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="371"/>
         <source>Pegar una imagen del portapapeles (captura de pantalla, &quot;copiar imagen&quot; del navegador, o archivos copiados en el explorador)</source>
         <translation>Colar uma imagem da área de transferência (captura de tela, &quot;copiar imagem&quot; do navegador, ou arquivos copiados no explorador)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="499"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="483"/>
         <source>Arrastra archivos de imagen aquí</source>
         <translation>Arraste arquivos de imagem para cá</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="532"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="517"/>
         <source>Archivos de Imagen ({0});;Todos los archivos (*.*)</source>
         <translation>Arquivos de Imagem ({0});;Todos os arquivos (*.*)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="533"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="518"/>
         <source>Seleccionar Archivos de Imagen</source>
         <translation>Selecionar Arquivos de Imagem</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="539"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="525"/>
         <source>Seleccionar Carpeta con Imágenes</source>
         <translation>Selecionar Pasta com Imagens</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="579"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="565"/>
         <source>No se pudo pegar</source>
         <translation>Não foi possível colar</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="580"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="566"/>
         <source>Había una imagen en el portapapeles, pero no se pudo guardar en disco. Revisa el espacio libre y los permisos.</source>
         <translation>Havia uma imagem na área de transferência, mas não deu para salvá-la em disco. Verifique o espaço livre e as permissões.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="643"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="629"/>
         <source>Nada que pegar</source>
         <translation>Nada para colar</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="644"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="630"/>
         <source>No hay ninguna imagen en el portapapeles.
 
 Copia una imagen (por ejemplo con una captura de pantalla, o con &quot;Copiar imagen&quot; en el navegador) o copia archivos de imagen desde el explorador de archivos, y vuelve a intentarlo.</source>
@@ -7252,43 +7252,48 @@ Copia una imagen (por ejemplo con una captura de pantalla, o con &quot;Copiar im
 Copie uma imagem (por exemplo com uma captura de tela, ou com &quot;Copiar imagem&quot; no navegador) ou copie arquivos de imagem pelo explorador de arquivos, e tente de novo.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="720"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="711"/>
         <source>PDF inválido</source>
         <translation>PDF inválido</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="721"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="712"/>
         <source>No se pudo abrir &quot;{0}&quot; como PDF: {1}</source>
         <translation>Não foi possível abrir &quot;{0}&quot; como PDF: {1}</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="741"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="732"/>
         <source>Error al extraer páginas</source>
         <translation>Erro ao extrair páginas</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="742"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="733"/>
         <source>No se pudieron extraer las páginas de &quot;{0}&quot;: {1}</source>
         <translation>Não foi possível extrair as páginas de &quot;{0}&quot;: {1}</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="801"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="740"/>
+        <source>En espera (próximo lote)</source>
+        <translation>Aguardando (próximo lote)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="834"/>
         <source>{0} archivos</source>
         <translation>{0} arquivos</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="818"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="851"/>
         <source>Eliminar de la cola</source>
         <translation>Remover da fila</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="819"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="852"/>
         <source>Abrir ubicación del archivo</source>
         <translation>Abrir o local do arquivo</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="87"/>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="849"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="91"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="884"/>
         <source>Resultado eliminado</source>
         <translation>Resultado removido</translation>
     </message>
@@ -7412,7 +7417,7 @@ Copie uma imagem (por exemplo com uma captura de tela, ou com &quot;Copiar image
         <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="550"/>
         <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="650"/>
         <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="1329"/>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2768"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2772"/>
         <source>Redimensionar</source>
         <translation>Redimensionar</translation>
     </message>
@@ -7710,7 +7715,7 @@ Copie uma imagem (por exemplo com uma captura de tela, ou com &quot;Copiar image
     </message>
     <message>
         <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2098"/>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2617"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2621"/>
         <source>Iniciar Proceso</source>
         <translation>Iniciar Processo</translation>
     </message>
@@ -7812,146 +7817,146 @@ Copie uma imagem (por exemplo com uma captura de tela, ou com &quot;Copiar image
         <translation>Iniciando 0/{0}...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2492"/>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2493"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2495"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2496"/>
         <source>Cancelando...</source>
         <translation>Cancelando...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2497"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2500"/>
         <source>Cargando</source>
         <translation>Carregando</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2498"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2501"/>
         <source>Redimensionando</source>
         <translation>Redimensionando</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2499"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2502"/>
         <source>Eliminando fondo</source>
         <translation>Removendo o fundo</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2500"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2503"/>
         <source>Calculando profundidad</source>
         <translation>Calculando profundidade</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2501"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2504"/>
         <source>Calculando normales</source>
         <translation>Calculando normais</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2502"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2505"/>
         <source>Reescalando con IA</source>
         <translation>Ampliando com IA</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2503"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2506"/>
         <source>Ajustando canvas</source>
         <translation>Ajustando o canvas</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2504"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2507"/>
         <source>Guardando</source>
         <translation>Salvando</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2505"/>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2509"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2508"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2512"/>
         <source>Procesando</source>
         <translation>Processando</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2506"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2509"/>
         <source>Fusionando PDF</source>
         <translation>Mesclando PDF</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2507"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2510"/>
         <source>Comprimiendo PDF</source>
         <translation>Comprimindo PDF</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2550"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2553"/>
         <source>Procesando...</source>
         <translation>Processando...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2627"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2631"/>
         <source>Completado: {0}/{1} archivos</source>
         <translation>Concluído: {0}/{1} arquivos</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2744"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2748"/>
         <source>Reescalado con Inteligencia Artificial</source>
         <translation>Ampliação com Inteligência Artificial</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2745"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2749"/>
         <source>Aumenta la resolución y calidad de tus imágenes utilizando modelos de IA ncnn.</source>
         <translation>Aumente a resolução e a qualidade das suas imagens usando modelos de IA ncnn.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2750"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2754"/>
         <source>Quitar Fondo</source>
         <translation>Remover Fundo</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2751"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2755"/>
         <source>Elimina automáticamente el fondo de cualquier imagen. Tienes diferentes modelos IA pesados para objetos, ropa o siluetas.</source>
         <translation>Remove automaticamente o fundo de qualquer imagem. Você tem vários modelos de IA pesados para objetos, roupas ou silhuetas.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2756"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2760"/>
         <source>Mapa de Profundidad</source>
         <translation>Mapa de Profundidade</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2757"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2761"/>
         <source>Genera un mapa en escala de grises con la distancia de cada zona de la imagen (lo cercano en blanco). Sirve para efectos de desenfoque, niebla o desplazamiento en DaVinci Resolve o Blender.</source>
         <translation>Gera um mapa em escala de cinza com a distância de cada área da imagem (o que está perto em branco). Serve para efeitos de desfoque, névoa ou deslocamento no DaVinci Resolve ou no Blender.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2762"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2766"/>
         <source>Mapa de Normales</source>
         <translation>Mapa de Normais</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2763"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2767"/>
         <source>Genera un normal map: de una foto o escena con MoGe-2, o de una textura plana para materiales 3D con DeepBump. Sirve para relighting en DaVinci Resolve o para texturas en Blender. Si activas esta herramienta se apaga el Mapa de Profundidad.</source>
         <translation>Gera um normal map: de uma foto ou cena com MoGe-2, ou de uma textura plana para materiais 3D com DeepBump. Serve para relighting no DaVinci Resolve ou para texturas no Blender. Ao ativar esta ferramenta, o Mapa de Profundidade é desligado.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2769"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2773"/>
         <source>Cambia el tamaño de la imagen por porcentaje o píxeles. ¡Especialmente bueno y sin pérdida al trabajar con imágenes vectoriales!</source>
         <translation>Muda o tamanho da imagem por porcentagem ou pixels. Especialmente bom e sem perdas ao trabalhar com imagens vetoriais!</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2774"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2778"/>
         <source>Control de Lienzo</source>
         <translation>Controle de Tela</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2775"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2779"/>
         <source>Ajusta los márgenes o recorta la imagen libremente para adaptarla al formato que necesites.</source>
         <translation>Ajuste as margens ou recorte a imagem livremente para adaptá-la ao formato que precisar.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2780"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2784"/>
         <source>Panel de Capas y Dibujo</source>
         <translation>Painel de Camadas e Desenho</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2781"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2785"/>
         <source>Aquí puedes gestionar todas las formas, dibujos y fondos que añadas a tu imagen. Veamos sus opciones.</source>
         <translation>Aqui você gerencia todas as formas, desenhos e fundos que adicionar à sua imagem. Vamos ver as opções.</translation>
     </message>
     <message>
         <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="1168"/>
         <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="1299"/>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2786"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2790"/>
         <source>Borrador</source>
         <translation>Borracha</translation>
     </message>
@@ -7976,77 +7981,77 @@ Copie uma imagem (por exemplo com uma captura de tela, ou com &quot;Copiar image
         <translation>Refazer</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2787"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2791"/>
         <source>Marca en Capas la capa que quieres borrar y pasa el borrador por encima. Las formas y los fondos se convierten en píxeles para poder borrarlos. La imagen original nunca se modifica.</source>
         <translation>Marque em Camadas a camada que deseja apagar e passe a borracha por cima. Formas e fundos são convertidos em pixels para poderem ser apagados. A imagem original nunca é modificada.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2791"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2795"/>
         <source>Opciones de Dibujo</source>
         <translation>Opções de Desenho</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2792"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2796"/>
         <source>Haz clic derecho en Rectángulo, Elipse, Línea o Pincel para elegir colores, quitar el relleno o el borde y ajustar el grosor. Si tienes una forma seleccionada, los cambios también se aplican a ella.</source>
         <translation>Clique com o botão direito em Retângulo, Elipse, Linha ou Pincel para escolher cores, remover o preenchimento ou a borda e ajustar a espessura. Se houver uma forma selecionada, as alterações também se aplicam a ela.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2796"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2800"/>
         <source>Añadir Fondo</source>
         <translation>Adicionar Fundo</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2797"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2801"/>
         <source>Si eliminaste el fondo original o tienes una imagen transparente, usa este botón para colocar un fondo de color sólido detrás de todo.</source>
         <translation>Se você removeu o fundo original ou tem uma imagem transparente, use este botão para colocar um fundo de cor sólida atrás de tudo.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2801"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2805"/>
         <source>Vista Previa y Título</source>
         <translation>Pré-visualização e Título</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2802"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2806"/>
         <source>Aquí puedes ver los cambios en tiempo real y renombrar el archivo final. Puedes usar el botón &apos;Comparar&apos; para ver el antes y el después.</source>
         <translation>Aqui você vê as mudanças em tempo real e renomeia o arquivo final. Pode usar o botão &apos;Comparar&apos; para ver o antes e o depois.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2807"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2811"/>
         <source>Copiar Resultado</source>
         <translation>Copiar Resultado</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2808"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2812"/>
         <source>¡Si necesitas la imagen ya procesada para usarla rápido en otro programa, simplemente cópiala desde aquí!</source>
         <translation>Se você precisa da imagem já processada para usar rápido em outro programa, é só copiá-la daqui!</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2812"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2816"/>
         <source>Cola de Procesamiento y Pegado</source>
         <translation>Fila de Processamento e Colagem</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2813"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2817"/>
         <source>Arrastra varias imágenes para procesarlas en lote. También puedes usar el botón &apos;Pegar&apos; para importar directamente imágenes desde tu portapapeles.</source>
         <translation>Arraste várias imagens para processá-las em lote. Você também pode usar o botão &apos;Colar&apos; para importar imagens direto da área de transferência.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2818"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2822"/>
         <source>Formato y Calidad</source>
         <translation>Formato e Qualidade</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2819"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2823"/>
         <source>Define en qué formato quieres guardar tus resultados, su calidad y cualquier otro ajuste final.</source>
         <translation>Defina em que formato quer salvar seus resultados, a qualidade e qualquer outro ajuste final.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2824"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2828"/>
         <source>Exportación</source>
         <translation>Exportação</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2825"/>
+        <location filename="../../gui/tabs/image_tools/image_tools_view.py" line="2829"/>
         <source>Elige la carpeta de destino, la regla para archivos duplicados y haz clic en &apos;Convertir&apos; para procesar todo el lote.</source>
         <translation>Escolha a pasta de destino, a regra para arquivos duplicados e clique em &apos;Converter&apos; para processar o lote inteiro.</translation>
     </message>
@@ -8632,87 +8637,92 @@ Continuar?</translation>
 <context>
     <name>MediaQueueWidget</name>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="389"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="374"/>
         <source>Lista de Medios</source>
         <translation>Lista de Mídias</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="393"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="378"/>
         <source>0 archivos</source>
         <translation>0 arquivos</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="405"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="390"/>
         <source>Archivos</source>
         <translation>Arquivos</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="408"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="393"/>
         <source>Agregar archivos multimedia</source>
         <translation>Adicionar arquivos de mídia</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="411"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="396"/>
         <source>Carpetas</source>
         <translation>Pastas</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="414"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="399"/>
         <source>Agregar todos los medios de una carpeta</source>
         <translation>Adicionar todas as mídias de uma pasta</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="417"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="402"/>
         <source>Limpiar</source>
         <translation>Limpar</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="420"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="405"/>
         <source>Quitar todos los medios de la lista</source>
         <translation>Remover todas as mídias da lista</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="533"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="514"/>
         <source>Arrastra archivos de vídeo o audio aquí</source>
         <translation>Arraste arquivos de vídeo ou áudio para cá</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="562"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="544"/>
         <source>Archivos Multimedia</source>
         <translation>Arquivos Multimídia</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="563"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="545"/>
         <source>Todos los archivos</source>
         <translation>Todos os arquivos</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="565"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="547"/>
         <source>Seleccionar Archivos Multimedia</source>
         <translation>Selecionar Arquivos de Mídia</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="571"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="554"/>
         <source>Seleccionar Carpeta con Medios</source>
         <translation>Selecionar Pasta com Mídias</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="710"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="621"/>
+        <source>En espera (próximo lote)</source>
+        <translation>Aguardando (próximo lote)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="716"/>
         <source>Resultado eliminado</source>
         <translation>Resultado excluído</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="716"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="725"/>
         <source>{0} archivos</source>
         <translation>{0} arquivos</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="733"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="742"/>
         <source>Eliminar de la cola</source>
         <translation>Remover da fila</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="734"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="743"/>
         <source>Abrir ubicación del archivo</source>
         <translation>Abrir o local do arquivo</translation>
     </message>
@@ -8970,67 +8980,67 @@ Continuar?</translation>
     <name>MediaTableModel</name>
     <message>
         <location filename="../../gui/tabs/editing_media/media_model.py" line="48"/>
-        <location filename="../../gui/tabs/editing_media/media_model.py" line="141"/>
-        <location filename="../../gui/tabs/editing_media/media_model.py" line="153"/>
+        <location filename="../../gui/tabs/editing_media/media_model.py" line="143"/>
+        <location filename="../../gui/tabs/editing_media/media_model.py" line="155"/>
         <source>Estado</source>
         <translation>Status</translation>
     </message>
     <message>
         <location filename="../../gui/tabs/editing_media/media_model.py" line="49"/>
-        <location filename="../../gui/tabs/editing_media/media_model.py" line="143"/>
-        <location filename="../../gui/tabs/editing_media/media_model.py" line="154"/>
+        <location filename="../../gui/tabs/editing_media/media_model.py" line="145"/>
+        <location filename="../../gui/tabs/editing_media/media_model.py" line="156"/>
         <source>Nombre de Archivo</source>
         <translation>Nome do Arquivo</translation>
     </message>
     <message>
         <location filename="../../gui/tabs/editing_media/media_model.py" line="50"/>
-        <location filename="../../gui/tabs/editing_media/media_model.py" line="155"/>
+        <location filename="../../gui/tabs/editing_media/media_model.py" line="157"/>
         <source>Descripción</source>
         <translation>Descrição</translation>
     </message>
     <message>
         <location filename="../../gui/tabs/editing_media/media_model.py" line="51"/>
-        <location filename="../../gui/tabs/editing_media/media_model.py" line="156"/>
+        <location filename="../../gui/tabs/editing_media/media_model.py" line="158"/>
         <source>Licencia</source>
         <translation>Licença</translation>
     </message>
     <message>
         <location filename="../../gui/tabs/editing_media/media_model.py" line="52"/>
-        <location filename="../../gui/tabs/editing_media/media_model.py" line="157"/>
+        <location filename="../../gui/tabs/editing_media/media_model.py" line="159"/>
         <source>Duración</source>
         <translation>Duração</translation>
     </message>
     <message>
         <location filename="../../gui/tabs/editing_media/media_model.py" line="53"/>
-        <location filename="../../gui/tabs/editing_media/media_model.py" line="158"/>
+        <location filename="../../gui/tabs/editing_media/media_model.py" line="160"/>
         <source>Origen</source>
         <translation>Origem</translation>
     </message>
     <message>
         <location filename="../../gui/tabs/editing_media/media_model.py" line="54"/>
-        <location filename="../../gui/tabs/editing_media/media_model.py" line="147"/>
-        <location filename="../../gui/tabs/editing_media/media_model.py" line="159"/>
+        <location filename="../../gui/tabs/editing_media/media_model.py" line="149"/>
+        <location filename="../../gui/tabs/editing_media/media_model.py" line="161"/>
         <source>Tipo de Archivo</source>
         <translation>Tipo de Arquivo</translation>
     </message>
     <message>
         <location filename="../../gui/tabs/editing_media/media_model.py" line="55"/>
-        <location filename="../../gui/tabs/editing_media/media_model.py" line="160"/>
+        <location filename="../../gui/tabs/editing_media/media_model.py" line="162"/>
         <source>Detalles</source>
         <translation>Detalhes</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/media_model.py" line="145"/>
+        <location filename="../../gui/tabs/editing_media/media_model.py" line="147"/>
         <source>Tamaño</source>
         <translation>Tamanho</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/media_model.py" line="149"/>
+        <location filename="../../gui/tabs/editing_media/media_model.py" line="151"/>
         <source>Fecha Modificación</source>
         <translation>Data de Modificação</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/media_model.py" line="151"/>
+        <location filename="../../gui/tabs/editing_media/media_model.py" line="153"/>
         <source>Ruta Completa</source>
         <translation>Caminho Completo</translation>
     </message>
@@ -12169,6 +12179,44 @@ Você pode baixá-lo de novo quando quiser.</translation>
         <location filename="../../core/utils/cache_manager.py" line="385"/>
         <source>Miniaturas de imagen/video de orígenes web (ej. Wikimedia) cacheadas localmente (máx {0} archivos).</source>
         <translation>Miniaturas de imagem/vídeo de origens da web (ex.: Wikimedia) em cache local (máx. {0} arquivos).</translation>
+    </message>
+</context>
+<context>
+    <name>ReorderableQueue</name>
+    <message>
+        <location filename="../../gui/widgets/reorderable_queue.py" line="217"/>
+        <source>Ordenar la selección</source>
+        <translation>Ordenar seleção</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/reorderable_queue.py" line="218"/>
+        <source>Ordenar la lista</source>
+        <translation>Ordenar lista</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/reorderable_queue.py" line="222"/>
+        <source>Por nombre</source>
+        <translation>Por nome</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/reorderable_queue.py" line="223"/>
+        <source>Por fecha de modificación</source>
+        <translation>Por data de modificação</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/reorderable_queue.py" line="224"/>
+        <source>Por tamaño</source>
+        <translation>Por tamanho</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/reorderable_queue.py" line="225"/>
+        <source>Por tipo</source>
+        <translation>Por tipo</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/reorderable_queue.py" line="230"/>
+        <source>Invertir orden</source>
+        <translation>Inverter ordem</translation>
     </message>
 </context>
 <context>
@@ -15869,13 +15917,13 @@ O motor inteiro é apagado, com todos os modelos dele. Você pode baixá-lo de n
         <translation>Selecionar Pasta de Saída</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1008"/>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1367"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1010"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1369"/>
         <source>Cancelar</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1056"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1058"/>
         <source>Transcripción: {0}</source>
         <translation>Transcrição: {0}</translation>
     </message>
@@ -15915,8 +15963,8 @@ O motor inteiro é apagado, com todos os modelos dele. Você pode baixá-lo de n
         <translation>Selecione um preset ou uma configuração válida.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1188"/>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1288"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1190"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1290"/>
         <location filename="../../gui/tabs/video_tools/video_tools_view.py" line="281"/>
         <source>Omitido</source>
         <translation>Ignorado</translation>
@@ -15927,131 +15975,131 @@ O motor inteiro é apagado, com todos os modelos dele. Você pode baixá-lo de n
         <translation>foi usada só {0} — o formato de saída não aceita várias faixas de áudio</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1208"/>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1325"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1210"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1327"/>
         <location filename="../../gui/tabs/video_tools/video_tools_view.py" line="350"/>
         <source>En cola</source>
         <translation>Na fila</translation>
     </message>
     <message>
         <location filename="../../core/tabs/video_tools/upscale_chain.py" line="74"/>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1058"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1060"/>
         <source>Mapa de profundidad: {0}</source>
         <translation>Mapa de profundidade: {0}</translation>
     </message>
     <message>
         <location filename="../../core/tabs/video_tools/upscale_chain.py" line="76"/>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1060"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1062"/>
         <source>Mapa de normales: {0}</source>
         <translation>Mapa de normais: {0}</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1137"/>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1256"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1139"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1258"/>
         <source>Omitido (sin video)</source>
         <translation>Ignorado (sem vídeo)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1155"/>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1271"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1157"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1273"/>
         <source>Sin espacio en disco</source>
         <translation>Espaço em disco insuficiente</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1352"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1354"/>
         <source>Motor no instalado</source>
         <translation>Mecanismo não instalado</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1353"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1355"/>
         <source>&apos;{0}&apos; no está instalado. ¿Descargarlo ahora o cancelar el proceso?</source>
         <translation>&apos;{0}&apos; não está instalado. Deseja baixá-lo agora ou cancelar o processo?</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1367"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1369"/>
         <source>Descargando {0}...</source>
         <translation>Baixando {0}...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1402"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1404"/>
         <source>No se pudo descargar &apos;{0}&apos;:
 {1}</source>
         <translation>Não foi possível baixar &apos;{0}&apos;:
 {1}</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1414"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1416"/>
         <source>Cancelando...</source>
         <translation>Cancelando...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1431"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1433"/>
         <source>Modo Rápido</source>
         <translation>Modo Rápido</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1432"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1434"/>
         <source>Proceso Avanzado</source>
         <translation>Processo Avançado</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1433"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1435"/>
         <source>Herramientas Multimedia</source>
         <translation>Ferramentas de Mídia</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1434"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1436"/>
         <source>Herramientas IA</source>
         <translation>Ferramentas IA</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1436"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1438"/>
         <source>En espera: proceso en curso en {0}</source>
         <translation>Aguardando: processo em andamento em {0}</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1437"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1439"/>
         <source>En espera de su turno</source>
         <translation>Aguardando a sua vez</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1461"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1463"/>
         <source>Recodificando...</source>
         <translation>Recodificando...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="75"/>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1453"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="79"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1455"/>
         <source>Procesando...</source>
         <translation>Processando...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1477"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1479"/>
         <source>Completado ({0})</source>
         <translation>Concluído ({0})</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="70"/>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1477"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="74"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1479"/>
         <source>Completado</source>
         <translation>Concluído</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="78"/>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1401"/>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1499"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="82"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1403"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1501"/>
         <source>Error</source>
         <translation>Erro</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="79"/>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1507"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="83"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1509"/>
         <source>Cancelado</source>
         <translation>Cancelado</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="77"/>
-        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1544"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="81"/>
+        <location filename="../../gui/tabs/video_tools/media_workbench.py" line="1546"/>
         <source>Finalizado</source>
         <translation>Finalizado</translation>
     </message>
@@ -17667,10 +17715,10 @@ Clique em &apos;...&apos; para selecionar o executável manualmente.</translatio
 <context>
     <name>_QueueTableModel</name>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="80"/>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="247"/>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="73"/>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="304"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="84"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="234"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="77"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="294"/>
         <source>Pendiente</source>
         <translation>Pendente</translation>
     </message>
@@ -20178,22 +20226,22 @@ Clique em &apos;...&apos; para selecionar o executável manualmente.</translatio
 <context>
     <name>image_queue_widget</name>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="113"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="117"/>
         <source>Nombre</source>
         <translation>Nome</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="114"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="118"/>
         <source>Tipo</source>
         <translation>Tipo</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="115"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="119"/>
         <source>Tamaño</source>
         <translation>Tamanho</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="116"/>
+        <location filename="../../gui/tabs/image_tools/image_queue_widget.py" line="120"/>
         <source>Estado</source>
         <translation>Status</translation>
     </message>
@@ -20291,22 +20339,22 @@ Clique em &apos;...&apos; para selecionar o executável manualmente.</translatio
 <context>
     <name>media_queue_widget</name>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="114"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="118"/>
         <source>Nombre</source>
         <translation>Nome</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="114"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="118"/>
         <source>Tipo</source>
         <translation>Tipo</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="114"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="118"/>
         <source>Tamaño</source>
         <translation>Tamanho</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="114"/>
+        <location filename="../../gui/tabs/video_tools/media_queue_widget.py" line="118"/>
         <source>Estado</source>
         <translation>Status</translation>
     </message>

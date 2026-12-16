@@ -2,7 +2,7 @@
 import os
 import requests
 from core.logger.logger_manager import logger
-from core.tabs.editing_media.web_sources.base import WebSourceProvider
+from core.tabs.editing_media.web_sources.base import WebSourceProvider, service_error_message
 from core.utils.config_manager import get_config, save_config
 from PySide6.QtCore import QCoreApplication
 
@@ -97,7 +97,7 @@ class PexelsProvider(WebSourceProvider):
             data = resp.json()
         except requests.exceptions.RequestException as e:
             logger.error(f"PexelsProvider: Error buscando fotos: {e}")
-            raise IOError(QCoreApplication.translate("PexelsProvider", "Error de red al conectar con Pexels: {0}").format(e))
+            raise IOError(service_error_message("Pexels", e) or QCoreApplication.translate("PexelsProvider", "Error de red al conectar con Pexels: {0}").format(e))
         return [item for item in (self._map_photo(p) for p in data.get("photos", [])) if item]
 
     def _search_videos(self, key, query, page, full):
@@ -109,7 +109,7 @@ class PexelsProvider(WebSourceProvider):
             data = resp.json()
         except requests.exceptions.RequestException as e:
             logger.error(f"PexelsProvider: Error buscando videos: {e}")
-            raise IOError(QCoreApplication.translate("PexelsProvider", "Error de red al conectar con Pexels: {0}").format(e))
+            raise IOError(service_error_message("Pexels", e) or QCoreApplication.translate("PexelsProvider", "Error de red al conectar con Pexels: {0}").format(e))
         return [item for item in (self._map_video(v) for v in data.get("videos", [])) if item]
 
     def _map_photo(self, p: dict):

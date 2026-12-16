@@ -16,7 +16,8 @@ class WholeAreaDropForwarder(QObject):
     de forma recursiva en root_widget y en todos sus descendientes (findChildren),
     interceptando el evento antes de que llegue a cada uno vía installEventFilter.
 
-    on_drop_paths(paths: list[str]) se llama con las rutas locales del drop -- el
+    on_drop_paths(paths: list[str], from_outside: bool) se llama con las rutas locales
+    del drop y si vienen de fuera de DowP (ver reorderable_queue.drop_comes_from_outside) -- el
     llamador decide qué hacer (ej. delegar a la cola existente para que también
     procese carpetas en un hilo de fondo, ver _start_scan en
     image_queue_widget.py/media_queue_widget.py).
@@ -58,7 +59,7 @@ class WholeAreaDropForwarder(QObject):
             paths = [url.toLocalFile() for url in urls if url.isLocalFile()]
             if paths:
                 event.acceptProposedAction()
-                self._on_drop_paths(paths)
+                self._on_drop_paths(paths, event.source() is None)
                 return True
             return False
 

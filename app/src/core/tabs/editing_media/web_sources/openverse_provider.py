@@ -3,7 +3,7 @@ import os
 import requests
 from urllib.parse import urlparse
 from core.logger.logger_manager import logger
-from core.tabs.editing_media.web_sources.base import WebSourceProvider
+from core.tabs.editing_media.web_sources.base import WebSourceProvider, service_error_message
 from PySide6.QtCore import QCoreApplication
 
 BASE_URL = "https://api.openverse.org/v1"
@@ -101,7 +101,7 @@ class OpenverseProvider(WebSourceProvider):
                 # Con dos endpoints combinados ("Todos"), un solo endpoint caído no debe tirar
                 # abajo la búsqueda completa -- solo si AMBOS fallan no hay nada que mostrar.
                 if len(endpoints) == 1:
-                    raise IOError(QCoreApplication.translate("OpenverseProvider", "Error de red al conectar con Openverse: {0}").format(e))
+                    raise IOError(service_error_message("Openverse", e) or QCoreApplication.translate("OpenverseProvider", "Error de red al conectar con Openverse: {0}").format(e))
                 continue
 
             media_kind = "imagen" if endpoint == "images" else "audio"

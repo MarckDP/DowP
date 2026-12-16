@@ -20,6 +20,10 @@ from PySide6.QtCore import Qt, Signal, QSize, QUrl, QThread, QAbstractTableModel
 from PySide6.QtGui import QIcon, QDragEnterEvent, QDropEvent
 
 from gui.styles import get_theme_token, create_colored_circle_icon
+from gui.widgets.reorderable_queue import (
+    ReorderableQueueTree, ReorderableRowsMixin, add_sort_menu, drop_comes_from_outside,
+    order_incoming, queue_row_flags, scan_paths,
+)
 from gui.tabs.editing_media.editing_media_icons import get_colored_svg_icon
 from core.tabs.editing_media.thumbnail_cache_manager import ThumbnailCacheManager
 from core.tabs.editing_media.waveform_cache_manager import WaveformCacheManager
@@ -140,11 +144,12 @@ def entry_occurrence(entry_key: str) -> int:
         return 1
 
 
-class _QueueTableModel(QAbstractTableModel):
+class _QueueTableModel(ReorderableRowsMixin, QAbstractTableModel):
     """Lista de paths (strings) -- nunca un widget por fila. `data()` es perezoso
     (miniatura/waveform/tamaño se calculan/cachean recién la primera vez que Qt
     pinta esa fila). `set_rows()` es un solo reset para todo el lote en vez de
     insertar de a una fila."""
+    rows_reordered = Signal(list)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -164,6 +169,9 @@ class _QueueTableModel(QAbstractTableModel):
     def set_output_lookup(self, lookup_fn):
         self._output_lookup = lookup_fn
 
+    def disk_path(self, key: str) -> str:
+        return entry_path(key)
+
     def rowCount(self, parent=QModelIndex()):
         return 0 if parent.isValid() else len(self._paths)
 
@@ -171,28 +179,10 @@ class _QueueTableModel(QAbstractTableModel):
         return 0 if parent.isValid() else len(_HEADERS)
 
     def flags(self, index):
-        base = super().flags(index)
-        if not index.isValid():
-            return base
-        entry_key = self._paths[index.row()]
-        if self._output_lookup and self._output_lookup(entry_key):
-            base |= Qt.ItemIsDragEnabled
-        return base
+        return queue_row_flags(super().flags(index), index)
 
     def mimeData(self, indexes):
-        if not self._output_lookup:
-            return None
-        rows = {idx.row() for idx in indexes}
-        urls = []
-        for row in rows:
-            output_path = self._output_lookup(self._paths[row])
-            if output_path:
-                urls.append(QUrl.fromLocalFile(output_path))
-        if not urls:
-            return None
-        mime = QMimeData()
-        mime.setUrls(urls)
-        return mime
+        return self.build_drag_mime(indexes, self._output_lookup)
 
     def headerData(self, section, orientation, role=Qt.DisplayRole):
         if orientation == Qt.Horizontal and role == Qt.DisplayRole and 0 <= section < len(_HEADERS):
@@ -315,23 +305,14 @@ class _PathScanThread(QThread):
     elegirla desde "Agregar Carpeta"."""
     finished_scan = Signal(list)
 
-    def __init__(self, paths: list[str], parent=None):
+    def __init__(self, paths: list[str], sort_incoming: bool = True, parent=None):
         super().__init__(parent)
         self._paths = paths
+        self._sort_incoming = sort_incoming
 
     def run(self):
-        valid_paths = []
-        for p in self._paths:
-            if os.path.isdir(p):
-                for root, _, files in os.walk(p):
-                    for f in files:
-                        full = os.path.join(root, f)
-                        if is_accepted_media(full):
-                            valid_paths.append(full)
-            else:
-                if is_accepted_media(p):
-                    valid_paths.append(p)
-        self.finished_scan.emit(valid_paths)
+        # Orden: ver gui/widgets/reorderable_queue.py::scan_paths.
+        self.finished_scan.emit(scan_paths(self._paths, is_accepted_media, self._sort_incoming))
 
 
 class MediaQueueWidget(QFrame):
@@ -358,6 +339,10 @@ class MediaQueueWidget(QFrame):
         # [(texto, callback(claves_seleccionadas))]: "Enviar a <otra pestaña>" en el menú
         # contextual (ver set_send_targets).
         self._send_targets = []
+        # Mientras la pestaña procesa un lote (ver set_processing), lo que se agrega no
+        # entra en ese lote: esas filas se marcan para que se note.
+        self._processing = False
+        self._next_batch_keys = set()
         self._init_ui()
         self._model.set_output_lookup(self.get_output_path)
 
@@ -435,8 +420,9 @@ class MediaQueueWidget(QFrame):
         # medios en "modo lista" del Gestor de Medios (QTreeView#mediaTableWidget en
         # editing_media_view.py), y ahora también el mismo tipo de backing store.
         self._model = _QueueTableModel(self)
+        self._model.rows_reordered.connect(self._on_rows_reordered)
 
-        self.tree = QTreeView()
+        self.tree = ReorderableQueueTree(self._start_scan)
         self.tree.setObjectName("mediaQueueTree")
         self.tree.setModel(self._model)
         self.tree.setRootIsDecorated(False)
@@ -446,13 +432,8 @@ class MediaQueueWidget(QFrame):
         self.tree.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.tree.setAlternatingRowColors(True)
         self.tree.setIconSize(QSize(32, 18))
-        # Arrastrar un resultado ya completado fuera de la app (Explorador/
-        # Finder/otra app) o soltarlo dentro (otra cola, la misma lista) -- ver
-        # _QueueTableModel.flags/mimeData, solo las filas con salida quedan
-        # habilitadas para arrastrar. DragOnly (no DragDrop): no hace falta
-        # reordenar la lista arrastrando dentro de sí misma.
-        self.tree.setDragEnabled(True)
-        self.tree.setDragDropMode(QAbstractItemView.DragOnly)
+        # Arrastrar dentro de la lista la reordena; fuera, lleva los resultados ya
+        # convertidos (ver ReorderableQueueTree).
         self.tree.setContextMenuPolicy(Qt.CustomContextMenu)
         self.tree.customContextMenuRequested.connect(self._show_context_menu)
         self.tree.selectionModel().selectionChanged.connect(self._on_selection_changed)
@@ -542,18 +523,19 @@ class MediaQueueWidget(QFrame):
         layout.addWidget(self.lbl_drop_hint)
 
     def dragEnterEvent(self, event: QDragEnterEvent):
-        if event.mimeData().hasUrls():
+        # Una fila propia soltada fuera de las filas no debe volver a la cola como archivo.
+        if event.mimeData().hasUrls() and event.source() is not self.tree:
             event.acceptProposedAction()
 
     def dragMoveEvent(self, event):
-        if event.mimeData().hasUrls():
+        if event.mimeData().hasUrls() and event.source() is not self.tree:
             event.acceptProposedAction()
 
     def dropEvent(self, event: QDropEvent):
         urls = event.mimeData().urls()
         paths = [url.toLocalFile() for url in urls if url.isLocalFile()]
         if paths:
-            self._start_scan(paths)
+            self._start_scan(paths, drop_comes_from_outside(event))
             event.acceptProposedAction()
 
     def _on_add_files_clicked(self):
@@ -564,7 +546,8 @@ class MediaQueueWidget(QFrame):
         filter_str = f"{media_label} ({file_dialog_patterns()});;{all_label} (*.*)"
         files, _ = QFileDialog.getOpenFileNames(self, self.tr("Seleccionar Archivos Multimedia"), "", filter_str)
         if files:
-            self.add_files(files)
+            # El diálogo tampoco devuelve el orden de la carpeta.
+            self.add_files(order_incoming(files))
 
     def _on_add_folder_clicked(self):
         from PySide6.QtWidgets import QFileDialog
@@ -572,10 +555,11 @@ class MediaQueueWidget(QFrame):
         if folder:
             self._start_scan([folder])
 
-    def _start_scan(self, paths: list[str]):
+    def _start_scan(self, paths: list[str], sort_incoming: bool = True):
         """Enumera archivos/carpetas en un hilo de fondo (ver _PathScanThread) --
-        ni siquiera el os.walk() de una carpeta enorme debe bloquear la UI."""
-        self._scan_thread = _PathScanThread(paths, self)
+        ni siquiera el os.walk() de una carpeta enorme debe bloquear la UI.
+        sort_incoming=False para lo que llega de otra lista de DowP (ver scan_paths)."""
+        self._scan_thread = _PathScanThread(paths, sort_incoming, self)
         self._scan_thread.finished_scan.connect(self._on_scan_finished)
         self._scan_thread.start()
 
@@ -622,12 +606,34 @@ class MediaQueueWidget(QFrame):
         # archivo (ver _QueueTableModel, esto es lo que evita el colgado con
         # miles de archivos).
         self._model.set_rows(self.files_list)
+        if self._processing:
+            for key in new_paths:
+                self._model.update_status(key, self._next_batch_text())
+            self._next_batch_keys.update(new_paths)
         self._update_counter()
         if self.files_list and not self.tree.selectionModel().hasSelection():
             self.tree.setCurrentIndex(self._model.index(0, 0))
         # Las claves de las filas recien agregadas, en orden: quien las agrego necesita
         # poder asociarles datos propios (p.ej. el recorte que vino del editor).
         return new_paths
+
+    def _next_batch_text(self) -> str:
+        return self.tr("En espera (próximo lote)")
+
+    def set_processing(self, running: bool):
+        """La pestaña avisa cuándo empieza y termina un lote. El lote trabaja sobre una
+        copia de la lista tomada al iniciar, así que mover, ordenar o quitar filas no lo
+        afecta; lo que se agrega mientras tanto queda para el siguiente."""
+        running = bool(running)
+        if running == self._processing:
+            return
+        self._processing = running
+        if not running:
+            waiting = self._next_batch_text()
+            for key in self._next_batch_keys:
+                if self._model._statuses.get(key) == waiting:
+                    self._model.update_status(key, "")
+            self._next_batch_keys.clear()
 
     def select_entry(self, entry_key: str):
         """Deja seleccionada esa fila (y por tanto cargada en la vista previa)."""
@@ -711,6 +717,9 @@ class MediaQueueWidget(QFrame):
             return None
         return output_path
 
+    def _on_rows_reordered(self, paths: list):
+        self.files_list[:] = paths
+
     def _update_counter(self):
         count = len(self.files_list)
         self.lbl_count.setText(self.tr("{0} archivos").format(count))
@@ -732,6 +741,8 @@ class MediaQueueWidget(QFrame):
         menu = QMenu(self)
         action_remove = menu.addAction(self.tr("Eliminar de la cola"))
         action_open_loc = menu.addAction(self.tr("Abrir ubicación del archivo"))
+        menu.addSeparator()
+        add_sort_menu(menu, self._model, [idx.row() for idx in self.tree.selectionModel().selectedRows()])
         send_actions = {}
         if self._send_targets:
             menu.addSeparator()

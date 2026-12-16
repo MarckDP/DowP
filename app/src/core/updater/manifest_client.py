@@ -2,8 +2,12 @@
 """Descarga y verifica el manifiesto firmado del release mas reciente.
 
 Repo publico: ni la consulta a la API ni la descarga de los assets necesitan
-token (mismo patron ya usado en core/setup/ffmpeg_setup.py contra la API de
-GitHub para las releases de FFmpeg).
+token. Todas las consultas pasan por core/utils/github_releases.py: si la API
+responde por limite de peticiones (60/hora por IP sin token: una IP compartida
+de oficina, universidad, VPN o CGNAT lo agota sola) o esta caida, se leen las
+paginas publicas de github.com. Eso no debilita nada: lo que se usa del
+manifiesto se acepta SOLO si su firma verifica contra la clave embebida, venga
+de donde venga la lista de releases.
 """
 import json
 
@@ -12,6 +16,7 @@ from Cryptodome.PublicKey import ECC
 from Cryptodome.Signature import eddsa
 
 from core.logger.logger_manager import logger
+from core.utils.github_releases import github_get_json, github_release_assets
 from core.updater.public_key import UPDATER_PUBLIC_KEY_PEM
 from core.updater.update_checker import is_prerelease_version, version_key
 
@@ -37,34 +42,12 @@ def _verify_signature(data: bytes, signature: bytes) -> bool:
         return False
 
 
-def _list_assets(repo: str, release_id: int) -> list:
-    """Todos los assets de un release, paginando de a 100 -- nunca confiar en
-    el campo "assets" embebido en la respuesta de la API de releases para
-    saber que esta ahi de verdad (ver tools/updater/github_release.py, mismo
-    criterio del lado del publicador: esa lista no demostro ser confiable en
-    un release con muchos assets)."""
-    assets = []
-    page = 1
-    while True:
-        res = requests.get(
-            f"{API_BASE}/repos/{repo}/releases/{release_id}/assets",
-            params={"per_page": 100, "page": page}, timeout=TIMEOUT,
-        )
-        res.raise_for_status()
-        batch = res.json()
-        if not batch:
-            break
-        assets.extend(batch)
-        page += 1
-    return assets
-
-
 def _manifest_assets(repo: str, release: dict) -> tuple[dict, dict] | None:
     """(manifest.json, manifest.json.sig) del release, o None si no los trae (por
     ejemplo, una beta publicada solo con instaladores). Una sola pasada por los
     assets: antes se listaban dos veces, y con ~400 assets eso eran ~10 llamadas
     a la API (el limite sin token es de 60 por hora)."""
-    by_name = {asset["name"]: asset for asset in _list_assets(repo, release["id"])}
+    by_name = {asset["name"]: asset for asset in github_release_assets(repo, release, timeout=TIMEOUT)}
     manifest, sig = by_name.get("manifest.json"), by_name.get("manifest.json.sig")
     if manifest is None or sig is None:
         return None
@@ -79,9 +62,8 @@ def _list_releases(repo: str) -> list:
     """Releases publicados (sin borradores), de la version mas alta a la mas baja
     segun su etiqueta -- no por fecha: una estable publicada despues de una beta
     mas alta no debe pasar por delante de ella en el canal beta, ni al reves."""
-    res = requests.get(f"{API_BASE}/repos/{repo}/releases", params={"per_page": 30}, timeout=TIMEOUT)
-    res.raise_for_status()
-    releases = [r for r in res.json() if not r.get("draft")]
+    data = github_get_json(f"{API_BASE}/repos/{repo}/releases?per_page=30", timeout=TIMEOUT)
+    releases = [r for r in data if not r.get("draft")]
     releases.sort(key=lambda r: version_key(r.get("tag_name", "")), reverse=True)
     return releases
 
@@ -99,21 +81,26 @@ def _candidate_releases(repo: str, channel: str):
     nunca se queda sin las estables.
 
     Sin token en ningun caso (repo publico)."""
-    tried = set()
+    tried = set()  # por tag: las releases leidas de la web no traen id
     if channel != "beta":
-        res = requests.get(f"{API_BASE}/repos/{repo}/releases/latest", timeout=TIMEOUT)
-        if res.status_code != 404:
-            res.raise_for_status()
-            latest = res.json()
-            if not is_prerelease_version(latest.get("tag_name", "")):
-                tried.add(latest["id"])
-                yield latest
+        latest = None
+        try:
+            latest = github_get_json(f"{API_BASE}/repos/{repo}/releases/latest", timeout=TIMEOUT)
+        except requests.HTTPError as e:
+            # 404 = el repo todavia no tiene ninguna estable: se sigue con la lista.
+            if e.response is None or e.response.status_code != 404:
+                raise
+        except ValueError:
+            pass  # alternativa web: "no tiene una release publicada" (mismo caso que el 404)
+        if latest and not is_prerelease_version(latest.get("tag_name", "")):
+            tried.add(latest.get("tag_name"))
+            yield latest
 
     count = len(tried)
     for release in _list_releases(repo):
         if count >= _MAX_CANDIDATES:
             return
-        if release["id"] in tried:
+        if release.get("tag_name") in tried:
             continue
         if channel != "beta" and (release.get("prerelease")
                                   or is_prerelease_version(release.get("tag_name", ""))):

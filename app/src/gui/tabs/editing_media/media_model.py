@@ -93,7 +93,9 @@ class MediaTableModel(QAbstractTableModel):
         from PySide6.QtCore import QMimeData, QUrl
         seen_rows = set()
         urls = []
-        for idx in indexes:
+        # En el orden en que se ven, no en el de los clics: Qt entrega la selección en
+        # el orden en que se fue armando.
+        for idx in sorted(indexes, key=lambda i: i.row()):
             if not idx.isValid() or idx.row() in seen_rows:
                 continue
             seen_rows.add(idx.row())

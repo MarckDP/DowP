@@ -260,7 +260,7 @@ class EditingMediaTab(FreesoundMixin, PlaybackMixin, TreeListMixin, QWidget):
                 self.audio_player = QMediaPlayer(self)
                 self.audio_output = QAudioOutput(self)
                 self.audio_player.setAudioOutput(self.audio_output)
-                self.audio_output.setVolume(0.7)  # Volumen por defecto al 70%
+                # El volumen real lo aplica el VolumeControlWidget (recordado en config.json).
                 # El bucle NUNCA se controla con setLoops() más allá de este valor fijo:
                 # cambiarlo en caliente con un medio ya cargado es poco fiable en algunos
                 # backends. El bucle real lo maneja _on_audio_media_status_changed_loop.
@@ -897,8 +897,10 @@ class EditingMediaTab(FreesoundMixin, PlaybackMixin, TreeListMixin, QWidget):
         controls_layout.addStretch(1)
 
         # Control de Volumen Unificado
-        self.volume_control = VolumeControlWidget(initial_volume=70, slider_width=80)
+        self.volume_control = VolumeControlWidget(initial_volume=70, slider_width=80,
+                                                  config_key="player_volume_spectrum")
         self.volume_control.volume_changed.connect(self._on_volume_changed)
+        self._on_volume_changed(self.volume_control.get_volume())
         controls_layout.addWidget(self.volume_control)
 
         audio_layout.addWidget(self.audio_controls_widget)

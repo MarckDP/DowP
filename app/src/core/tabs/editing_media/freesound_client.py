@@ -4,6 +4,7 @@ import re
 import requests
 from core.logger.logger_manager import logger
 from PySide6.QtCore import QCoreApplication
+from core.tabs.editing_media.web_sources.base import service_error_message
 
 BASE_URL = "https://freesound.org/apiv2"
 
@@ -98,7 +99,7 @@ class FreesoundClient:
             return response.json()
         except requests.exceptions.RequestException as e:
             logger.error(f"FreesoundClient: Error en la petición de búsqueda: {e}")
-            raise IOError(QCoreApplication.translate("FreesoundClient", "Error de red al conectar con Freesound: {0}").format(e))
+            raise IOError(service_error_message("Freesound", e) or QCoreApplication.translate("FreesoundClient", "Error de red al conectar con Freesound: {0}").format(e))
 
     def download_file(self, url: str, dest_path: str, token: str = None, progress_callback=None) -> bool:
         """Descarga un archivo remoto (ej. vista previa o archivo original si está autorizado)."""

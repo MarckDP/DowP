@@ -231,7 +231,7 @@ class MediaWorkbenchTab(QWidget):
         # sus propios drops correctamente (incluye carpetas vía _start_scan).
         from gui.widgets.drop_forwarder import WholeAreaDropForwarder
         self._drop_forwarder = WholeAreaDropForwarder(
-            self, lambda paths: self.queue_widget._start_scan(paths), exclude=[self.queue_widget]
+            self, lambda paths, outside: self.queue_widget._start_scan(paths, outside), exclude=[self.queue_widget]
         )
         self._load_saved_output_dir()
         self.load_labels()
@@ -1004,6 +1004,8 @@ class MediaWorkbenchTab(QWidget):
         """Un solo botón cambia de rol: "Iniciar Recodificación" <-> "Cancelar", en vez
         de mostrar/ocultar un segundo botón aparte."""
         self._batch_active = running
+        # Lo que se agregue a la lista mientras corre queda marcado para el próximo lote.
+        self.queue_widget.set_processing(running)
         if running:
             self.btn_start.setText(QCoreApplication.translate("VideoToolsTab", "Cancelar"))
             self.btn_start.setObjectName("redButton")
