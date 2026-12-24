@@ -134,6 +134,7 @@ def main():
     info = FakeUpdateInfo()
     info.files_to_download = {rel_target: {"hash": new_hash, "size": os.path.getsize(staged_path)}}
     info.extra_local_files = []
+    info.remote_version = "smoke-test"
 
     j = journal_mod.build_journal(info, install_root, staging_dir, state_dir, relaunch_exe)
     journal_mod.write_journal(j, state_dir)

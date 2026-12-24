@@ -60,7 +60,7 @@ jobs:
           sudo apt-get install -y libegl1 libgl1 libdbus-1-3 libnss3 libpulse-mainloop-glib0 \
             libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
             libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xfixes0 \
-            libxcb-xinerama0
+            libxcb-xinerama0 libva2 libva-drm2 libva-x11-2
 
       - name: Instalar dependencias
         run: |
@@ -98,18 +98,29 @@ jobs:
 
       # Despues de subir, y sin hacer fallar la corrida: el build ya esta disponible
       # aunque esta prueba falle, y aqui se ve el motivo (modulo o libreria faltante).
-      - name: Prueba de arranque (sin pantalla, 25 s)
+      # Tiene que llegar a mostrar la ventana: seguir vivo no basta. En la 1.9.5 fallaba al
+      # construirla (faltaba libva) y el proceso quedaba abierto igual, sin nada a la vista.
+      # El margen es para la descarga de dependencias del primer arranque.
+      - name: Prueba de arranque (sin pantalla, hasta 120 s)
         id: arranque
         continue-on-error: true
         run: |
-          QT_QPA_PLATFORM=offscreen ./app/dist/DowP/DowP &
+          QT_QPA_PLATFORM=offscreen ./app/dist/DowP/DowP > arranque.log 2>&1 &
           PID=$!
-          sleep 25
-          if kill -0 "$PID" 2>/dev/null; then
-            echo "Sigue abierto a los 25 s: arranca."
+          for _ in $(seq 120); do
+            if grep -q "Application main window shown" arranque.log; then break; fi
+            if ! kill -0 "$PID" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          sleep 5
+          cat arranque.log
+          if grep -q "Application main window shown" arranque.log \
+              && ! grep -q "Error no capturado" arranque.log && kill -0 "$PID" 2>/dev/null; then
+            echo "Ventana principal abierta: arranca."
             kill "$PID"
           else
-            wait "$PID"; echo "Se cerro solo, codigo $?"
+            echo "No llego a mostrar la ventana principal, o hubo un error: no se publica."
+            kill "$PID" 2>/dev/null || true
             exit 1
           fi
 
