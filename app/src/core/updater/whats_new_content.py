@@ -30,6 +30,43 @@ def get_whats_new_items(version: str) -> list:
     que cambia es el aviso de beta, agregado arriba segun IS_BETA. Cuando
     salgan mas betas (1.9.2, 1.9.3...) van a necesitar contenido propio, no
     reusar esto sin mas (ver ACTUALIZACIONES.md, "Lo que falta")."""
+    if version == "1.9.5":
+        # Quien la ve viene de la 1.9.4. El problema conocido sigue al final.
+        return [
+            (
+                QCoreApplication.translate("WhatsNewContent", "Ordena tus colas"),
+                QCoreApplication.translate("WhatsNewContent", "En Herramientas de Imagen, Herramientas Multimedia y Herramientas IA puedes arrastrar los archivos para cambiar su orden. Con clic derecho también puedes ordenarlos por nombre, fecha, tamaño o tipo, o invertir el orden, en toda la lista o solo en lo que selecciones."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Los archivos entran en orden"),
+                QCoreApplication.translate("WhatsNewContent", "Al agregar capturas, fotos o páginas numeradas, DowP respeta su secuencia: la 2 va antes que la 10. El contenido de las carpetas también entra ordenado."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Agrega archivos mientras se procesa un lote"),
+                QCoreApplication.translate("WhatsNewContent", "Lo que agregues a la cola queda marcado como \"En espera (próximo lote)\", y puedes mover o quitar filas sin afectar el lote en curso."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "DowP recuerda tu volumen"),
+                QCoreApplication.translate("WhatsNewContent", "El volumen y el silencio de los reproductores se conservan al cerrar DowP. La vista previa, el buscador y el editor de fragmentos guardan cada uno el suyo."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Instalación de componentes más confiable"),
+                QCoreApplication.translate("WhatsNewContent", "Si GitHub limita las consultas o no responde, algo común en redes compartidas o con VPN, DowP usa otra vía para encontrar yt-dlp, FFmpeg y sus propias actualizaciones."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Instalador de respaldo"),
+                QCoreApplication.translate("WhatsNewContent", "Si una actualización automática falla, DowP te ofrece descargar el instalador completo. En Mac, las actualizaciones ahora se instalan siempre con el .dmg."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Avisos más claros al buscar en la web"),
+                QCoreApplication.translate("WhatsNewContent", "Cuando un servicio limita las búsquedas o está caído, DowP te lo dice, en lugar de mostrar un error de red que parecía un problema de tu conexión."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Problema conocido: subtítulos de YouTube"),
+                QCoreApplication.translate("WhatsNewContent", "Sin cookies, YouTube a veces limita la descarga de subtítulos (error 429) y eso cancela toda la descarga, no solo los subtítulos. Mientras lo solucionamos: espera unos minutos antes de reintentar, usa las cookies de tu navegador (Ajustes > Cookies), o descarga el video sin subtítulos y bájalos después con el botón \"Descargar subtítulos\"."),
+            ),
+        ]
+
     if version == "1.9.4":
         # Quien la ve viene de la 1.9.3. El problema conocido sigue al final.
         return [

@@ -30,6 +30,7 @@ wheels/
 .installed.cfg
 *.egg
 venv/
+.venv/
 
 # Node/Web
 node_modules/

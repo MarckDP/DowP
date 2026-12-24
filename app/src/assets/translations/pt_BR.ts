@@ -4972,7 +4972,7 @@ Nenhum arquivo baixado é apagado, apenas os cartões do histórico. Não é pos
     </message>
     <message>
         <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="448"/>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="996"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="998"/>
         <source>Copiar Créditos (TASL)</source>
         <translation>Copiar Créditos (TASL)</translation>
     </message>
@@ -5062,212 +5062,212 @@ Nenhum arquivo baixado é apagado, apenas os cartões do histórico. Não é pos
         <translation>Visualizador de Espectro</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="916"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="918"/>
         <source>Vista Previa &amp; Detalles</source>
         <translation>Pré-visualização &amp; Detalhes</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="934"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="936"/>
         <source>{0} de {1}</source>
         <translation>{0} de {1}</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1013"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1015"/>
         <source>Información Técnica</source>
         <translation>Informação Técnica</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1058"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1060"/>
         <source>Nombre:</source>
         <translation>Nome:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1059"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1061"/>
         <source>Ruta:</source>
         <translation>Caminho:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1060"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1062"/>
         <source>Tipo:</source>
         <translation>Tipo:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1061"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1063"/>
         <source>Tamaño:</source>
         <translation>Tamanho:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1062"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1064"/>
         <source>Creado:</source>
         <translation>Criado:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1063"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1065"/>
         <source>Modificado:</source>
         <translation>Modificado:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1064"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1066"/>
         <source>Duración:</source>
         <translation>Duração:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1065"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1067"/>
         <source>Resolución:</source>
         <translation>Resolução:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1066"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1068"/>
         <source>Códec Video:</source>
         <translation>Códec de Vídeo:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1067"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1069"/>
         <source>Perfil Video:</source>
         <translation>Perfil de Vídeo:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1068"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1070"/>
         <source>FPS:</source>
         <translation>FPS:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1069"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1071"/>
         <source>Rel. Aspecto:</source>
         <translation>Prop. de Tela:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1070"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1072"/>
         <source>Bitrate Video:</source>
         <translation>Bitrate de Vídeo:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1071"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1073"/>
         <source>Espacio Color:</source>
         <translation>Espaço de Cor:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1072"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1074"/>
         <source>Códec Audio:</source>
         <translation>Códec de Áudio:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1073"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1075"/>
         <source>Muestreo:</source>
         <translation>Amostragem:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1074"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1076"/>
         <source>Canales:</source>
         <translation>Canais:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1075"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1077"/>
         <source>Bitrate Audio:</source>
         <translation>Bitrate de Áudio:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1108"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1110"/>
         <source>Abrir en Explorador</source>
         <translation>Abrir no Explorador</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1119"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1121"/>
         <source>Ningún editor conectado</source>
         <translation>Nenhum editor conectado</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1149"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1151"/>
         <source>Enviar solo este medio (1)</source>
         <translation>Enviar somente esta mídia (1)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1169"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1171"/>
         <source>Descargar Medio</source>
         <translation>Baixar Mídia</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1587"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1589"/>
         <source>Etiqueta</source>
         <translation>Etiqueta</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1698"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1700"/>
         <source>Iniciando indexación...</source>
         <translation>Iniciando indexação...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1703"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1705"/>
         <source>Indexando... ({0} encontrados)</source>
         <translation>Indexando... ({0} encontrados)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1710"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1712"/>
         <source>1 Medio Indexado en Total</source>
         <translation>1 Mídia Indexada no Total</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1712"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1714"/>
         <source>{0} Medios Indexados en Total</source>
         <translation>{0} Mídias Indexadas no Total</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1735"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1737"/>
         <source>Botón Indexar Carpetas</source>
         <translation>Botão Indexar Pastas</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1736"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1738"/>
         <source>¡Indexa tus carpetas o archivos favoritos! DowP procesará los metadatos en segundo plano para que la búsqueda sea instantánea.</source>
         <translation>Indexe suas pastas ou arquivos favoritos! O DowP processa os metadados em segundo plano para a busca ficar instantânea.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1740"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1742"/>
         <source>Árbol de Fuentes</source>
         <translation>Árvore de Fontes</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1741"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1743"/>
         <source>Revisa tus medios indexados fácilmente, navega por tu disco, y guarda tus carpetas favoritas o colecciones personalizadas.</source>
         <translation>Consulte suas mídias indexadas com facilidade, navegue pelo seu disco e salve suas pastas favoritas ou coleções personalizadas.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1745"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1747"/>
         <source>Medios Web</source>
         <translation>Mídias da Web</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1746"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1748"/>
         <source>Además, expandiendo la sección &apos;Medios Web&apos;, puedes buscar y descargar sonidos o imágenes directamente de sitios como Freesound y Wikimedia para tus proyectos.</source>
         <translation>Além disso, expandindo a seção &apos;Mídias da Web&apos;, você pode buscar e baixar sons ou imagens direto de sites como Freesound e Wikimedia para os seus projetos.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1750"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1752"/>
         <source>Explorador Central</source>
         <translation>Explorador Central</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1751"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1753"/>
         <source>Organiza y busca tus archivos. ¡El secreto aquí es que puedes arrastrar cualquier medio directamente a tus programas favoritos u otras pestañas!</source>
         <translation>Organize e busque seus arquivos. O segredo aqui é que você pode arrastar qualquer mídia direto para os seus programas favoritos ou outras abas!</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1755"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1757"/>
         <source>Vista Previa y Detalles</source>
         <translation>Pré-visualização e Detalhes</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1756"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1758"/>
         <source>Reproduce, visualiza los detalles técnicos de tus archivos y corta segmentos rápidamente para enviarlos a tu editor o guardarlos en disco.</source>
         <translation>Reproduza, veja os detalhes técnicos dos seus arquivos e corte trechos rapidamente para enviar ao seu editor ou salvar no disco.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1760"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1762"/>
         <source>Ventana de Subclips</source>
         <translation>Janela de Subclipes</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1761"/>
+        <location filename="../../gui/tabs/editing_media/editing_media_view.py" line="1763"/>
         <source>Al igual que en el Modo Rápido, con las tijeras puedes realizar múltiples cortes a un mismo medio, arrastrarlos o mandarlos a tu software de edición en un clic.</source>
         <translation>Assim como no Modo Rápido, com a tesoura você faz vários cortes numa mesma mídia, arrasta-os ou manda para o seu software de edição num clique.</translation>
     </message>
@@ -6081,37 +6081,37 @@ resolução, extrair faixas de áudio, gerar formas de onda e recodificar mídia
 <context>
     <name>FreesoundClient</name>
     <message>
-        <location filename="../../core/tabs/editing_media/freesound_client.py" line="33"/>
+        <location filename="../../core/tabs/editing_media/freesound_client.py" line="34"/>
         <source>Token de Freesound API requerido.</source>
         <translation>É necessário um token da API do Freesound.</translation>
     </message>
     <message>
-        <location filename="../../core/tabs/editing_media/freesound_client.py" line="83"/>
+        <location filename="../../core/tabs/editing_media/freesound_client.py" line="84"/>
         <source>Duración (Largo primero)</source>
         <translation>Duração (Mais longo primeiro)</translation>
     </message>
     <message>
-        <location filename="../../core/tabs/editing_media/freesound_client.py" line="84"/>
+        <location filename="../../core/tabs/editing_media/freesound_client.py" line="85"/>
         <source>Duración (Corto primero)</source>
         <translation>Duração (Mais curto primeiro)</translation>
     </message>
     <message>
-        <location filename="../../core/tabs/editing_media/freesound_client.py" line="96"/>
+        <location filename="../../core/tabs/editing_media/freesound_client.py" line="97"/>
         <source>Token expirado o inválido. Inicie sesión de nuevo en Freesound.</source>
         <translation>Token expirado ou inválido. Entre de novo no Freesound.</translation>
     </message>
     <message>
-        <location filename="../../core/tabs/editing_media/freesound_client.py" line="101"/>
+        <location filename="../../core/tabs/editing_media/freesound_client.py" line="102"/>
         <source>Error de red al conectar con Freesound: {0}</source>
         <translation>Erro de rede ao conectar com o Freesound: {0}</translation>
     </message>
     <message>
-        <location filename="../../core/tabs/editing_media/freesound_client.py" line="149"/>
+        <location filename="../../core/tabs/editing_media/freesound_client.py" line="150"/>
         <source>Se requiere iniciar sesión con Freesound (OAuth2) para descargar el archivo original en alta calidad.</source>
         <translation>É preciso entrar com o Freesound (OAuth2) para baixar o arquivo original em alta qualidade.</translation>
     </message>
     <message>
-        <location filename="../../core/tabs/editing_media/freesound_client.py" line="162"/>
+        <location filename="../../core/tabs/editing_media/freesound_client.py" line="163"/>
         <source>Freesound rechazó la descarga del original (sesión expirada o sin permisos). Inicia sesión de nuevo.</source>
         <translation>O Freesound recusou o download do original (sessão expirada ou sem permissões). Entre novamente.</translation>
     </message>
@@ -8735,243 +8735,243 @@ Continuar?</translation>
         <translation>Erro desconhecido</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="591"/>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1418"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="593"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1420"/>
         <source>Playlist</source>
         <translation>Playlist</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="593"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="595"/>
         <source>EN VIVO</source>
         <translation>AO VIVO</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="597"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="599"/>
         <source>Short</source>
         <translation>Short</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="705"/>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1415"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="707"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1417"/>
         <source>{0} suscriptores</source>
         <translation>{0} inscritos</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="865"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="867"/>
         <source>Todos</source>
         <translation>Todos</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="866"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="868"/>
         <source>Videos</source>
         <translation>Vídeos</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="867"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="869"/>
         <source>Shorts</source>
         <translation>Shorts</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="868"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="870"/>
         <source>Directos</source>
         <translation>Ao vivo</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="876"/>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="983"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="878"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="985"/>
         <source>Buscar medios</source>
         <translation>Buscar mídias</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="993"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="995"/>
         <source>Cerrar (Esc)</source>
         <translation>Fechar (Esc)</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1010"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1012"/>
         <source>Sitio donde buscar</source>
         <translation>Site onde buscar</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1016"/>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1622"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1018"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1624"/>
         <source>Escribe lo que quieres buscar y presiona Enter</source>
         <translation>Digite o que você quer buscar e pressione Enter</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1028"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1030"/>
         <source>Buscar</source>
         <translation>Buscar</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1035"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1037"/>
         <source>Vista en cuadrícula</source>
         <translation>Visualização em grade</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1036"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1038"/>
         <source>Vista en lista</source>
         <translation>Visualização em lista</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1115"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1117"/>
         <source>Busca videos o audios por nombre, como en YouTube.</source>
         <translation>Busque vídeos ou áudios pelo nome, como no YouTube.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1151"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1153"/>
         <source>Cargar más</source>
         <translation>Carregar mais</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1159"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1161"/>
         <source>Cancelar</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1323"/>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1326"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1325"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1328"/>
         <source>Buscando...</source>
         <translation>Buscando...</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1338"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1340"/>
         <source>Error al buscar: {0}</source>
         <translation>Erro na busca: {0}</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1356"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1358"/>
         <source>Este canal no tiene contenido en esta sección.</source>
         <translation>Este canal não tem conteúdo nesta seção.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1358"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1360"/>
         <source>No se encontraron resultados.</source>
         <translation>Nenhum resultado encontrado.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1367"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1369"/>
         <source>Los Shorts se buscan por hashtag: #{0}</source>
         <translation>Os Shorts são buscados por hashtag: #{0}</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1371"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1373"/>
         <source>No hay Shorts con el hashtag #{0}; se muestran los del filtro de Shorts de YouTube, que suele traer pocos resultados.</source>
         <translation>Não há Shorts com a hashtag #{0}; mostrando os do filtro de Shorts do YouTube, que costuma trazer poucos resultados.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1422"/>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1702"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1424"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1704"/>
         <source>Directo en curso</source>
         <translation>Transmissão ao vivo em andamento</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1441"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1443"/>
         <source>Agregar a la cola ({0})</source>
         <translation>Adicionar à fila ({0})</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1443"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1445"/>
         <source>Usar este video</source>
         <translation>Usar este vídeo</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1452"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1454"/>
         <source>{0} resultados · {1} seleccionados</source>
         <translation>{0} resultados · {1} selecionados</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1454"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1456"/>
         <source>{0} resultados</source>
         <translation>{0} resultados</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1519"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1521"/>
         <source>No se encontró un formato reproducible.</source>
         <translation>Não foi encontrado um formato reproduzível.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1521"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1523"/>
         <source>No se pudo analizar el video.</source>
         <translation>Não foi possível analisar o vídeo.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1592"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1594"/>
         <source>Volver a “{0}”</source>
         <translation>Voltar para “{0}”</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1596"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1598"/>
         <source>Buscar dentro de este canal...</source>
         <translation>Buscar dentro deste canal...</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1609"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1611"/>
         <source>Buscando “{0}” en: {1}</source>
         <translation>Buscando “{0}” em: {1}</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1611"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1613"/>
         <source>Canal: {0}</source>
         <translation>Canal: {0}</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1687"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1689"/>
         <source>Este es un directo en curso. La descarga continuará hasta que termine la transmisión o la canceles.</source>
         <translation>Esta é uma transmissão ao vivo em andamento. O download continuará até a transmissão terminar ou você cancelá-lo.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1691"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1693"/>
         <source>¿Quieres continuar?</source>
         <translation>Deseja continuar?</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1693"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1695"/>
         <source>{0} de los videos elegidos son directos en curso. Su descarga continuará hasta que termine la transmisión o la canceles.</source>
         <translation>{0} dos vídeos escolhidos são transmissões ao vivo em andamento. O download deles continuará até a transmissão terminar ou você cancelá-lo.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1697"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1699"/>
         <source>¿Quieres incluirlos? Si eliges No, se descargará solo el resto.</source>
         <translation>Deseja incluí-los? Se escolher Não, apenas o restante será baixado.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1700"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1702"/>
         <source>Los directos en curso no se pueden recortar: se descargarán completos.</source>
         <translation>Transmissões ao vivo em andamento não podem ser recortadas: serão baixadas por completo.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1712"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1714"/>
         <source>Elegiste una playlist. ¿Quieres activar el modo playlist?</source>
         <translation>Você escolheu uma playlist. Deseja ativar o modo playlist?</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1715"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1717"/>
         <source>Elegiste {0} playlists. ¿Quieres activar el modo playlist?</source>
         <translation>Você escolheu {0} playlists. Deseja ativar o modo playlist?</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1718"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1720"/>
         <source>Si eliges No, cada playlist se descargará solo con su primer video.</source>
         <translation>Se escolher Não, cada playlist será baixada apenas com seu primeiro vídeo.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1722"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1724"/>
         <source>Playlist seleccionada</source>
         <translation>Playlist selecionada</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1733"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1735"/>
         <source>Corte de fragmentos</source>
         <translation>Recorte de fragmentos</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1734"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1736"/>
         <source>Tienes el corte de fragmentos activado. ¿Quieres recortar cada video uno por uno?</source>
         <translation>O recorte de fragmentos está ativado. Deseja recortar cada vídeo um por um?</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="1736"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="1738"/>
         <source>Si eliges No, los videos se descargarán completos.</source>
         <translation>Se escolher Não, os vídeos serão baixados por completo.</translation>
     </message>
@@ -9059,7 +9059,7 @@ Continuar?</translation>
     </message>
     <message>
         <location filename="../../gui/widgets/media_trim_player_widget.py" line="1459"/>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="1946"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="1952"/>
         <source>Vista Previa de Audio</source>
         <translation>Pré-visualização de Áudio</translation>
     </message>
@@ -9094,152 +9094,152 @@ Continuar?</translation>
         <translation>Se marcado, todas as faixas de áudio do arquivo serão processadas e mantidas. Se desmarcado, só a faixa selecionada será processada.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="1750"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="1753"/>
         <source>Establecer punto de entrada (Tecla I)</source>
         <translation>Definir ponto de entrada (Tecla I)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="1792"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="1795"/>
         <source>Establecer punto de salida (Tecla O)</source>
         <translation>Definir ponto de saída (Tecla O)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="1946"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="1952"/>
         <source>Pista de Audio</source>
         <translation>Faixa de Áudio</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2414"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2420"/>
         <source>generando…</source>
         <translation>gerando…</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2431"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2437"/>
         <source>no disp.</source>
         <translation>indisp.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2531"/>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2569"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2537"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2575"/>
         <source>Pista {0} ▾</source>
         <translation>Faixa {0} ▾</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2556"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2562"/>
         <source>Pista {0}</source>
         <translation>Faixa {0}</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2911"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2917"/>
         <source>Exportar fotograma...</source>
         <translation>Exportar quadro...</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2918"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2924"/>
         <source>Exportar fotograma a Herramientas de Imagen</source>
         <translation>Exportar quadro para Ferramentas de Imagem</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3180"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3186"/>
         <source>No se encontró la pestaña de Herramientas de Imagen.</source>
         <translation>A aba Ferramentas de Imagem não foi encontrada.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3185"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3191"/>
         <source>No se pudo enviar el fotograma a Herramientas de Imagen: {0}</source>
         <translation>Não foi possível enviar o quadro para o Ferramentas de Imagem: {0}</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2949"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2955"/>
         <source>Enviar a {0}</source>
         <translation>Enviar para {0}</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2989"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2995"/>
         <source>FFmpeg no encontrado</source>
         <translation>FFmpeg não encontrado</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2990"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="2996"/>
         <source>Se necesita FFmpeg para capturar fotogramas a resolución completa.</source>
         <translation>O FFmpeg é necessário para capturar quadros em resolução total.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3073"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3079"/>
         <source>Imagen PNG (*.png)</source>
         <translation>Imagem PNG (*.png)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3074"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3080"/>
         <source>Imagen JPEG (*.jpg *.jpeg)</source>
         <translation>Imagem JPEG (*.jpg *.jpeg)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3075"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3081"/>
         <source>Imagen WEBP (*.webp)</source>
         <translation>Imagem WEBP (*.webp)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3076"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3082"/>
         <source>Imagen AVIF (*.avif)</source>
         <translation>Imagem AVIF (*.avif)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3077"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3083"/>
         <source>Imagen TIFF (*.tiff *.tif)</source>
         <translation>Imagem TIFF (*.tiff *.tif)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3078"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3084"/>
         <source>Documento PDF (*.pdf)</source>
         <translation>Documento PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3079"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3085"/>
         <source>Imagen BMP (*.bmp)</source>
         <translation>Imagem BMP (*.bmp)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3080"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3086"/>
         <source>Icono ICO (*.ico)</source>
         <translation>Ícone ICO (*.ico)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3081"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3087"/>
         <source>Icono ICNS (*.icns)</source>
         <translation>Ícone ICNS (*.icns)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3087"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3093"/>
         <source>Exportar fotograma</source>
         <translation>Exportar quadro</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3109"/>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3118"/>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3171"/>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3203"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3115"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3124"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3177"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3209"/>
         <source>No se pudo extraer el fotograma.</source>
         <translation>Não foi possível extrair o quadro.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3148"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3154"/>
         <source>Error al exportar fotograma</source>
         <translation>Erro ao exportar quadro</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3149"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3155"/>
         <source>No se pudo exportar el fotograma: {0}</source>
         <translation>Não foi possível exportar o quadro: {0}</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3184"/>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3210"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3190"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3216"/>
         <source>Error</source>
         <translation>Erro</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3211"/>
+        <location filename="../../gui/widgets/media_trim_player_widget.py" line="3217"/>
         <source>No se pudo enviar el fotograma al editor: {0}</source>
         <translation>Não foi possível enviar o quadro para o editor: {0}</translation>
     </message>
@@ -11028,12 +11028,12 @@ para reproducirlo o ver su detalle</source>
 para reproduzi-lo ou ver os detalhes</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/preview_panel.py" line="527"/>
+        <location filename="../../gui/tabs/editing_media/preview_panel.py" line="528"/>
         <source>Generando vista previa (imagen muy pesada)...</source>
         <translation>Gerando a pré-visualização (imagem muito pesada)...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/preview_panel.py" line="913"/>
+        <location filename="../../gui/tabs/editing_media/preview_panel.py" line="914"/>
         <source>▶ [ Previsualización de Video ]
 
 {0}</source>
@@ -11042,7 +11042,7 @@ para reproduzi-lo ou ver os detalhes</translation>
 {0}</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/editing_media/preview_panel.py" line="934"/>
+        <location filename="../../gui/tabs/editing_media/preview_panel.py" line="935"/>
         <source>[ Detalle de Audio ]
 
 {0}</source>
@@ -16167,7 +16167,7 @@ O motor inteiro é apagado, com todos os modelos dele. Você pode baixá-lo de n
 <context>
     <name>VolumeControlWidget</name>
     <message>
-        <location filename="../../gui/widgets/volume_control.py" line="98"/>
+        <location filename="../../gui/widgets/volume_control.py" line="144"/>
         <source>Silenciar / Activar sonido</source>
         <translation>Silenciar / Ativar som</translation>
     </message>
@@ -16284,438 +16284,523 @@ só é necessário se você for exportar para esse formato.</translation>
     </message>
 </context>
 <context>
+    <name>WebSourceProvider</name>
+    <message>
+        <location filename="../../core/tabs/editing_media/web_sources/base.py" line="13"/>
+        <source>{0} limitó las búsquedas por ahora (demasiadas peticiones seguidas). Prueba de nuevo en unos minutos.</source>
+        <translation>{0} limitou as buscas por enquanto (muitas solicitações seguidas). Tente novamente em alguns minutos.</translation>
+    </message>
+    <message>
+        <location filename="../../core/tabs/editing_media/web_sources/base.py" line="18"/>
+        <source>{0} no está respondiendo en este momento (error {1} de su servidor). Prueba de nuevo más tarde.</source>
+        <translation>{0} não está respondendo no momento (erro {1} no servidor). Tente novamente mais tarde.</translation>
+    </message>
+</context>
+<context>
     <name>WhatsNewContent</name>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="175"/>
+        <location filename="../../core/updater/whats_new_content.py" line="212"/>
         <source>Estás probando una Beta</source>
         <translation>Você está testando uma Beta</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="176"/>
+        <location filename="../../core/updater/whats_new_content.py" line="213"/>
         <source>Esta es una versión de prueba, previa al lanzamiento oficial de DowP 2.0.0 -- puede tener errores todavía sin detectar. Vas a recibir actualizaciones seguidas mientras se termina de pulir, sin que tengas que reinstalar nada.</source>
         <translation>Esta é uma versão de teste, anterior ao lançamento oficial do DowP 2.0.0 -- ela pode ter erros ainda não detectados. Você vai receber atualizações seguidas enquanto ela é finalizada, sem precisar reinstalar nada.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="198"/>
+        <location filename="../../core/updater/whats_new_content.py" line="235"/>
         <source>Herramientas de Imagen mejoradas</source>
         <translation>Ferramentas de Imagem aprimoradas</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="215"/>
+        <location filename="../../core/updater/whats_new_content.py" line="252"/>
         <source>Nueva ventana para organizar archivos, cortar fragmentos y buscar medios en Wikimedia, Freesound, Pexels y Pixabay.</source>
         <translation>Nova janela para organizar arquivos, cortar trechos e buscar mídias no Wikimedia, Freesound, Pexels e Pixabay.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="218"/>
+        <location filename="../../core/updater/whats_new_content.py" line="255"/>
         <source>Buscador integrado</source>
         <translation>Busca integrada</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="219"/>
+        <location filename="../../core/updater/whats_new_content.py" line="256"/>
         <source>Busca videos, canales y listas de reproducción de YouTube y SoundCloud sin salir de DowP.</source>
         <translation>Busque vídeos, canais e playlists do YouTube e do SoundCloud sem sair do DowP.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="222"/>
+        <location filename="../../core/updater/whats_new_content.py" line="259"/>
         <source>Historial de descargas</source>
         <translation>Histórico de downloads</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="223"/>
+        <location filename="../../core/updater/whats_new_content.py" line="260"/>
         <source>Consulta todo lo que has descargado desde un solo lugar.</source>
         <translation>Veja tudo o que você baixou em um só lugar.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="234"/>
+        <location filename="../../core/updater/whats_new_content.py" line="271"/>
         <source>Nuevos idiomas</source>
         <translation>Novos idiomas</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="235"/>
+        <location filename="../../core/updater/whats_new_content.py" line="272"/>
         <source>La aplicación ahora está completamente traducida al inglés y al portugués (Brasil).</source>
         <translation>O aplicativo agora está totalmente traduzido para inglês e português (Brasil).</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="186"/>
+        <location filename="../../core/updater/whats_new_content.py" line="223"/>
         <source>Interfaz renovada</source>
         <translation>Interface renovada</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="103"/>
+        <location filename="../../core/updater/whats_new_content.py" line="140"/>
         <source>Temas con modo claro y oscuro</source>
         <translation>Temas com modo claro e escuro</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="104"/>
+        <location filename="../../core/updater/whats_new_content.py" line="141"/>
         <source>Cada tema trae su modo claro y su modo oscuro: elige Oscuro, Claro o Según el sistema en Ajustes &gt; General. El modo claro se revisó en toda la app y el cambio se aplica al momento, sin reiniciar.</source>
         <translation>Cada tema traz seu modo claro e seu modo escuro: escolha Escuro, Claro ou Seguir o sistema em Configurações &gt; Geral. O modo claro foi revisado em todo o app e a mudança é aplicada na hora, sem reiniciar.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="107"/>
+        <location filename="../../core/updater/whats_new_content.py" line="144"/>
         <source>Cuatro temas nuevos</source>
         <translation>Quatro temas novos</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="108"/>
+        <location filename="../../core/updater/whats_new_content.py" line="145"/>
         <source>Tokyo Night, Café Noir, Rubí y Nórdico, cada uno con su modo claro y oscuro. Elígelos en Ajustes &gt; General &gt; Tema visual.</source>
         <translation>Tokyo Night, Café Noir, Rubí e Nórdico, cada um com seu modo claro e escuro. Escolha-os em Configurações &gt; Geral &gt; Tema visual.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="111"/>
+        <location filename="../../core/updater/whats_new_content.py" line="148"/>
         <source>Crea e importa tus temas</source>
         <translation>Crie e importe seus temas</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="112"/>
+        <location filename="../../core/updater/whats_new_content.py" line="149"/>
         <source>Con el botón junto a Tema visual puedes importar, exportar y eliminar temas. Un tema define colores, esquinas, bordes y tamaño de letra, y los temas de DowP 1 se convierten solos al importarlos.</source>
         <translation>Com o botão ao lado de Tema visual você pode importar, exportar e excluir temas. Um tema define cores, cantos, bordas e tamanho do texto, e os temas do DowP 1 são convertidos automaticamente ao importar.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="89"/>
-        <location filename="../../core/updater/whats_new_content.py" line="131"/>
+        <location filename="../../core/updater/whats_new_content.py" line="65"/>
+        <location filename="../../core/updater/whats_new_content.py" line="126"/>
+        <location filename="../../core/updater/whats_new_content.py" line="168"/>
         <source>Problema conocido: subtítulos de YouTube</source>
         <translation>Problema conhecido: legendas do YouTube</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="90"/>
-        <location filename="../../core/updater/whats_new_content.py" line="132"/>
+        <location filename="../../core/updater/whats_new_content.py" line="66"/>
+        <location filename="../../core/updater/whats_new_content.py" line="127"/>
+        <location filename="../../core/updater/whats_new_content.py" line="169"/>
         <source>Sin cookies, YouTube a veces limita la descarga de subtítulos (error 429) y eso cancela toda la descarga, no solo los subtítulos. Mientras lo solucionamos: espera unos minutos antes de reintentar, usa las cookies de tu navegador (Ajustes &gt; Cookies), o descarga el video sin subtítulos y bájalos después con el botón &quot;Descargar subtítulos&quot;.</source>
         <translation>Sem cookies, o YouTube às vezes limita o download de legendas (erro 429) e isso cancela todo o download, não só as legendas. Enquanto corrigimos: espere alguns minutos antes de tentar de novo, use os cookies do seu navegador (Configurações &gt; Cookies), ou baixe o vídeo sem legendas e baixe-as depois com o botão &quot;Baixar legendas&quot;.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="140"/>
+        <location filename="../../core/updater/whats_new_content.py" line="177"/>
         <source>Sonido al terminar</source>
         <translation>Som ao terminar</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="141"/>
+        <location filename="../../core/updater/whats_new_content.py" line="178"/>
         <source>Un sonido avisa cuando termina una descarga o un proceso, y otro distinto si algo falla. Puedes elegir tus propios sonidos en Ajustes &gt; General.</source>
         <translation>Um som avisa quando um download ou processo termina, e outro diferente se algo falhar. Você pode escolher seus próprios sons em Configurações &gt; Geral.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="144"/>
+        <location filename="../../core/updater/whats_new_content.py" line="181"/>
         <source>Colas independientes</source>
         <translation>Filas independentes</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="145"/>
+        <location filename="../../core/updater/whats_new_content.py" line="182"/>
         <source>Cada pestaña maneja su propia cola: analizar en Proceso Avanzado ya no empieza a descargar mientras el Modo Rápido procesa otra cosa.</source>
         <translation>Cada aba cuida da sua própria fila: analisar no Processo Avançado não começa mais a baixar enquanto o Modo Rápido processa outra coisa.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="148"/>
+        <location filename="../../core/updater/whats_new_content.py" line="185"/>
         <source>Crear preajustes desde Posprocesar</source>
         <translation>Criar presets a partir do Pós-processar</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="149"/>
+        <location filename="../../core/updater/whats_new_content.py" line="186"/>
         <source>Nueva opción &quot;+ Crear preajuste...&quot; en los menús de Posprocesar, que te lleva directo a crearlo en Herramientas Multimedia.</source>
         <translation>Nova opção &quot;+ Criar preset...&quot; nos menus de Pós-processar, que leva você direto a criá-lo nas Ferramentas de Mídia.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="152"/>
+        <location filename="../../core/updater/whats_new_content.py" line="189"/>
         <source>Etiquetas más compactas</source>
         <translation>Etiquetas mais compactas</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="156"/>
+        <location filename="../../core/updater/whats_new_content.py" line="193"/>
         <source>Búsqueda más precisa</source>
         <translation>Busca mais precisa</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="157"/>
+        <location filename="../../core/updater/whats_new_content.py" line="194"/>
         <source>En la ventana de búsqueda ya no se marcan resultados por accidente al mover el ratón mientras haces clic.</source>
         <translation>Na janela de busca, os resultados não são mais marcados sem querer ao mover o mouse enquanto você clica.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="160"/>
+        <location filename="../../core/updater/whats_new_content.py" line="197"/>
         <source>Créditos y apoyo</source>
         <translation>Créditos e apoio</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="161"/>
+        <location filename="../../core/updater/whats_new_content.py" line="198"/>
         <source>Nueva sección en Ajustes &gt; Acerca de con agradecimientos, créditos y licencias, y formas de apoyar DowP.</source>
         <translation>Nova seção em Configurações &gt; Sobre com agradecimentos, créditos e licenças, e formas de apoiar o DowP.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="85"/>
-        <location filename="../../core/updater/whats_new_content.py" line="127"/>
+        <location filename="../../core/updater/whats_new_content.py" line="122"/>
         <location filename="../../core/updater/whats_new_content.py" line="164"/>
+        <location filename="../../core/updater/whats_new_content.py" line="201"/>
         <source>Correcciones</source>
         <translation>Correções</translation>
     </message>
     <message>
         <location filename="../../core/updater/whats_new_content.py" line="37"/>
+        <source>Ordena tus colas</source>
+        <translation>Ordene suas filas</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="38"/>
+        <source>En Herramientas de Imagen, Herramientas Multimedia y Herramientas IA puedes arrastrar los archivos para cambiar su orden. Con clic derecho también puedes ordenarlos por nombre, fecha, tamaño o tipo, o invertir el orden, en toda la lista o solo en lo que selecciones.</source>
+        <translation>Em Ferramentas de Imagem, Ferramentas de Mídia e Ferramentas IA, você pode arrastar os arquivos para mudar a ordem. Com o botão direito também pode ordená-los por nome, data, tamanho ou tipo, ou inverter a ordem, na lista inteira ou só no que você selecionar.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="41"/>
+        <source>Los archivos entran en orden</source>
+        <translation>Os arquivos entram em ordem</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="42"/>
+        <source>Al agregar capturas, fotos o páginas numeradas, DowP respeta su secuencia: la 2 va antes que la 10. El contenido de las carpetas también entra ordenado.</source>
+        <translation>Ao adicionar capturas, fotos ou páginas numeradas, o DowP respeita a sequência: a 2 vem antes da 10. O conteúdo das pastas também entra ordenado.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="45"/>
+        <source>Agrega archivos mientras se procesa un lote</source>
+        <translation>Adicione arquivos enquanto um lote é processado</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="46"/>
+        <source>Lo que agregues a la cola queda marcado como &quot;En espera (próximo lote)&quot;, y puedes mover o quitar filas sin afectar el lote en curso.</source>
+        <translation>O que você adicionar à fila fica marcado como &quot;Aguardando (próximo lote)&quot;, e você pode mover ou remover linhas sem afetar o lote em andamento.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="49"/>
+        <source>DowP recuerda tu volumen</source>
+        <translation>O DowP lembra o seu volume</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="50"/>
+        <source>El volumen y el silencio de los reproductores se conservan al cerrar DowP. La vista previa, el buscador y el editor de fragmentos guardan cada uno el suyo.</source>
+        <translation>O volume e o modo mudo dos reprodutores são mantidos ao fechar o DowP. A pré-visualização, a busca e o editor de fragmentos guardam cada um o seu.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="53"/>
+        <source>Instalación de componentes más confiable</source>
+        <translation>Instalação de componentes mais confiável</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="54"/>
+        <source>Si GitHub limita las consultas o no responde, algo común en redes compartidas o con VPN, DowP usa otra vía para encontrar yt-dlp, FFmpeg y sus propias actualizaciones.</source>
+        <translation>Se o GitHub limitar as consultas ou não responder, algo comum em redes compartilhadas ou com VPN, o DowP usa outro caminho para encontrar o yt-dlp, o FFmpeg e suas próprias atualizações.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="57"/>
+        <source>Instalador de respaldo</source>
+        <translation>Instalador de reserva</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="58"/>
+        <source>Si una actualización automática falla, DowP te ofrece descargar el instalador completo. En Mac, las actualizaciones ahora se instalan siempre con el .dmg.</source>
+        <translation>Se uma atualização automática falhar, o DowP oferece baixar o instalador completo. No Mac, as atualizações agora são sempre instaladas com o .dmg.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="61"/>
+        <source>Avisos más claros al buscar en la web</source>
+        <translation>Avisos mais claros ao buscar na web</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="62"/>
+        <source>Cuando un servicio limita las búsquedas o está caído, DowP te lo dice, en lugar de mostrar un error de red que parecía un problema de tu conexión.</source>
+        <translation>Quando um serviço limita as buscas ou está fora do ar, o DowP avisa você, em vez de mostrar um erro de rede que parecia um problema da sua conexão.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="74"/>
         <source>Nueva pestaña Herramientas IA</source>
         <translation>Nova aba Ferramentas IA</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="38"/>
+        <location filename="../../core/updater/whats_new_content.py" line="75"/>
         <source>Reescalado, profundidad, normales y transcripción de video en su propia pestaña, con vista previa y recorte de tramos como en el Gestor de Medios. Los procesos de IA esperan su turno para no competir por la GPU con otras tareas.</source>
         <translation>Upscaling, profundidade, normais e transcrição de vídeo em uma aba própria, com pré-visualização e recorte de trechos como no Gerenciador de Mídias. Os processos de IA esperam a sua vez para não disputar a GPU com outras tarefas.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="41"/>
+        <location filename="../../core/updater/whats_new_content.py" line="78"/>
         <source>Transcripción con IA</source>
         <translation>Transcrição com IA</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="42"/>
+        <location filename="../../core/updater/whats_new_content.py" line="79"/>
         <source>Convierte el audio de un video en subtítulos o texto, directamente en tu equipo: SRT, VTT, ASS, LRC, TXT, Markdown, JSON o CSV, como archivo, como pista o quemados en el video. Aprovecha tu GPU y puede saltarse los silencios. En Proceso Avanzado también puedes crear los subtítulos con IA al descargar.</source>
         <translation>Converta o áudio de um vídeo em legendas ou texto, direto no seu computador: SRT, VTT, ASS, LRC, TXT, Markdown, JSON ou CSV, como arquivo, como faixa ou gravadas no vídeo. Aproveita a sua GPU e pode pular os silêncios. No Processo Avançado você também pode criar as legendas com IA ao baixar.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="45"/>
+        <location filename="../../core/updater/whats_new_content.py" line="82"/>
         <source>Nueva página Apariencia</source>
         <translation>Nova página Aparência</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="46"/>
+        <location filename="../../core/updater/whats_new_content.py" line="83"/>
         <source>Todo el aspecto de DowP en un solo lugar: tus temas en una galería, una vista previa al momento y un botón Aplicar que junta todos los cambios en una sola recarga.</source>
         <translation>Todo o visual do DowP em um só lugar: seus temas em uma galeria, uma pré-visualização instantânea e um botão Aplicar que junta todas as alterações em um único recarregamento.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="49"/>
+        <location filename="../../core/updater/whats_new_content.py" line="86"/>
         <source>Crea tus propios temas</source>
         <translation>Crie seus próprios temas</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="50"/>
+        <location filename="../../core/updater/whats_new_content.py" line="87"/>
         <source>Crea un tema a partir de una imagen: DowP saca sus colores y te propone variantes para revisar antes de aplicar. También puedes cambiar cualquier color a mano, desde los básicos hasta la lista completa, y ajustar la redondez de la interfaz.</source>
         <translation>Crie um tema a partir de uma imagem: o DowP extrai as cores e sugere variantes para revisar antes de aplicar. Você também pode mudar qualquer cor à mão, das básicas à lista completa, e ajustar o arredondamento da interface.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="53"/>
+        <location filename="../../core/updater/whats_new_content.py" line="90"/>
         <source>Guarda y comparte tu apariencia</source>
         <translation>Salve e compartilhe seu visual</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="54"/>
+        <location filename="../../core/updater/whats_new_content.py" line="91"/>
         <source>Guarda colores, imágenes, opacidades, letra y redondez en un tema, y vuelve a todo eligiéndolo en la galería. Exporta el tema completo, solo sus colores o un paquete .dthmp con sus imágenes y fuentes. Aplicar guarda todo en tu tema y Guardar como crea otro con el nombre que elijas.</source>
         <translation>Salve cores, imagens, opacidades, fonte e arredondamento em um tema, e recupere tudo escolhendo-o na galeria. Exporte o tema completo, somente as cores ou um pacote .dthmp com imagens e fontes. Aplicar salva tudo no seu tema, e Salvar como cria outro com o nome que você escolher.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="57"/>
+        <location filename="../../core/updater/whats_new_content.py" line="94"/>
         <source>Imagen de fondo</source>
         <translation>Imagem de fundo</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="58"/>
+        <location filename="../../core/updater/whats_new_content.py" line="95"/>
         <source>Pon una imagen tuya detrás de la ventana, con paneles translúcidos y vidrio en los menús. También puedes elegir otra para las vistas previas vacías.</source>
         <translation>Coloque uma imagem sua atrás da janela, com painéis translúcidos e vidro nos menus. Você também pode escolher outra para as pré-visualizações vazias.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="61"/>
+        <location filename="../../core/updater/whats_new_content.py" line="98"/>
         <source>PDF más livianos</source>
         <translation>PDFs mais leves</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="62"/>
+        <location filename="../../core/updater/whats_new_content.py" line="99"/>
         <source>Nueva opción Compresión al convertir a PDF: Baja, Recomendada, Extrema o Personalizado. Un documento escaneado puede pesar hasta 10 veces menos, sin tocar el texto ni la transparencia. También puedes elegir el tamaño de página (A4, Carta u Oficio), y un PDF convertido a PDF conserva todas sus páginas.</source>
         <translation>Nova opção Compressão ao converter para PDF: Baixa, Recomendada, Extrema ou Personalizado. Um documento digitalizado pode ficar até 10 vezes menor, sem mexer no texto nem na transparência. Você também pode escolher o tamanho da página (A4, Carta ou Ofício), e um PDF convertido para PDF mantém todas as páginas.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="65"/>
+        <location filename="../../core/updater/whats_new_content.py" line="102"/>
         <source>Arranque mucho más rápido</source>
         <translation>Inicialização muito mais rápida</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="66"/>
+        <location filename="../../core/updater/whats_new_content.py" line="103"/>
         <source>DowP abre en un par de segundos: las pestañas y las páginas de Ajustes se cargan cuando hacen falta.</source>
         <translation>O DowP abre em poucos segundos: as abas e as páginas de Configurações carregam quando são necessárias.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="69"/>
+        <location filename="../../core/updater/whats_new_content.py" line="106"/>
         <source>Ajustes &gt; Modelos renovado</source>
         <translation>Configurações &gt; Modelos renovado</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="70"/>
+        <location filename="../../core/updater/whats_new_content.py" line="107"/>
         <source>Los modelos van agrupados en secciones plegables, con buscador y filtro de descargados. Los modelos importados ya no se copian, y al eliminarlos eliges si quitarlos de la lista o mandarlos a la Papelera. Si a un preajuste le falta su modelo, DowP te ofrece descargarlo.</source>
         <translation>Os modelos ficam agrupados em seções recolhíveis, com busca e filtro de baixados. Os modelos importados não são mais copiados, e ao removê-los você escolhe se tira da lista ou manda para a Lixeira. Se faltar o modelo de uma predefinição, o DowP oferece baixá-lo.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="73"/>
+        <location filename="../../core/updater/whats_new_content.py" line="110"/>
         <source>Potencia del reescalado</source>
         <translation>Potência do upscaling</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="74"/>
+        <location filename="../../core/updater/whats_new_content.py" line="111"/>
         <source>Automático ajusta el reescalado a tu GPU, Bajo consumo es para equipos con poca memoria de video, y Personalizado permite elegir los hilos a mano. Si no hay una GPU compatible, DowP te lo dice claramente.</source>
         <translation>Automático ajusta o upscaling à sua GPU, Baixo consumo é para computadores com pouca memória de vídeo, e Personalizado permite escolher as threads manualmente. Se não houver uma GPU compatível, o DowP avisa claramente.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="77"/>
+        <location filename="../../core/updater/whats_new_content.py" line="114"/>
         <source>Subtítulos de YouTube sin líneas repetidas</source>
         <translation>Legendas do YouTube sem linhas repetidas</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="78"/>
+        <location filename="../../core/updater/whats_new_content.py" line="115"/>
         <source>La opción &quot;Limpiar y convertir a SRT&quot; quita las líneas duplicadas que traen algunos subtítulos con estilo, sin borrar diálogos reales. Si prefieres el archivo original, desmárcala: DowP recuerda tu elección.</source>
         <translation>A opção &quot;Limpar e converter para SRT&quot; remove as linhas duplicadas que algumas legendas com estilo trazem, sem apagar diálogos reais. Se preferir o arquivo original, desmarque-a: o DowP lembra a sua escolha.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="81"/>
+        <location filename="../../core/updater/whats_new_content.py" line="118"/>
         <source>Correcciones en Mac</source>
         <translation>Correções no Mac</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="82"/>
+        <location filename="../../core/updater/whats_new_content.py" line="119"/>
         <source>Los fragmentos ya no fallan al cortarlos, desaparecen las líneas raras de la interfaz, y DowP ya no se cierra de golpe al recodificar por GPU.</source>
         <translation>Os fragmentos não falham mais ao cortar, as linhas estranhas da interface sumiram, e o DowP não fecha mais de repente ao recodificar pela GPU.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="86"/>
+        <location filename="../../core/updater/whats_new_content.py" line="123"/>
         <source>Recodificar un video con carátula ya no falla. En Proceso Avanzado, la recodificación y la IA después de descargar un solo video vuelven a funcionar. Arrastrar una descarga o abrirla desde el historial ya no mezcla archivos de otras descargas. Al exportar la consola o un preajuste, DowP propone tu carpeta de descargas o tu carpeta personal.</source>
         <translation>Recodificar um vídeo com capa não falha mais. No Processo Avançado, a recodificação e a IA depois de baixar um único vídeo voltaram a funcionar. Arrastar um download ou abri-lo pelo histórico não mistura mais arquivos de outros downloads. Ao exportar o console ou uma predefinição, o DowP sugere a sua pasta de downloads ou a sua pasta pessoal.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="99"/>
+        <location filename="../../core/updater/whats_new_content.py" line="136"/>
         <source>Integración con VEGAS Pro</source>
         <translation>Integração com o VEGAS Pro</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="100"/>
+        <location filename="../../core/updater/whats_new_content.py" line="137"/>
         <source>Nueva extensión acoplable para VEGAS Pro (versiones 14 a 22). Envía tus descargas, fragmentos y subclips directamente a la línea de tiempo o al depósito de medios de Vegas con un solo clic. Configúrala desde Ajustes &gt; Integraciones.</source>
         <translation>Nova extensão acoplável para o VEGAS Pro (versões 14 a 22). Envie seus downloads, fragmentos e subclips diretamente para a linha do tempo ou lixeira de mídia do Vegas com um único clique. Configure em Ajustes &gt; Integrações.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="115"/>
+        <location filename="../../core/updater/whats_new_content.py" line="152"/>
         <source>Elige dónde guardar los modelos de IA</source>
         <translation>Escolha onde guardar os modelos de IA</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="116"/>
+        <location filename="../../core/updater/whats_new_content.py" line="153"/>
         <source>Los modelos pueden ocupar varios GB: ahora puedes guardarlos en otro disco desde Ajustes &gt; Modelos, y DowP mueve los que ya tienes descargados.</source>
         <translation>Os modelos podem ocupar vários GB: agora você pode guardá-los em outro disco em Configurações &gt; Modelos, e o DowP move os que você já baixou.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="119"/>
+        <location filename="../../core/updater/whats_new_content.py" line="156"/>
         <source>RMBG 2.0 con tu cuenta de Hugging Face</source>
         <translation>RMBG 2.0 com sua conta do Hugging Face</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="120"/>
+        <location filename="../../core/updater/whats_new_content.py" line="157"/>
         <source>Conecta tu cuenta de Hugging Face para descargar desde DowP los modelos de RMBG 2.0, o descárgalos a mano y DowP los instala. Nuevo modelo recomendado: Q4F16, el más liviano y con resultados excelentes. Además, las listas de modelos ahora van ordenadas de mejor a más antiguo.</source>
         <translation>Conecte sua conta do Hugging Face para baixar pelo DowP os modelos do RMBG 2.0, ou baixe-os manualmente e o DowP os instala. Novo modelo recomendado: Q4F16, o mais leve e com resultados excelentes. Além disso, as listas de modelos agora vão do melhor ao mais antigo.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="123"/>
+        <location filename="../../core/updater/whats_new_content.py" line="160"/>
         <source>Combinar imágenes en un PDF, mucho más rápido</source>
         <translation>Combinar imagens em um PDF, muito mais rápido</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="124"/>
+        <location filename="../../core/updater/whats_new_content.py" line="161"/>
         <source>Combinar fotos en un PDF pasa de casi un minuto a menos de un segundo, sin perder calidad ni congelar la app. Las páginas de PDF conservan el texto seleccionable, y al importar un TIFF o un AI de varias páginas eliges cuáles quieres.</source>
         <translation>Combinar fotos em um PDF passa de quase um minuto para menos de um segundo, sem perder qualidade nem travar o app. As páginas de PDF mantêm o texto selecionável, e ao importar um TIFF ou AI de várias páginas você escolhe quais quer.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="128"/>
+        <location filename="../../core/updater/whats_new_content.py" line="165"/>
         <source>Ya puedes cortar un solo fragmento sin pulsar &quot;+&quot;. La miniatura &quot;junto al medio&quot; se guarda en JPG. La consola ya no salta al final mientras la lees. Añadir un medio a una colección ya no te saca de donde estabas, y la vista previa del Gestor de Medios ya no crece sin límite.</source>
         <translation>Agora você pode cortar um único fragmento sem pressionar &quot;+&quot;. A miniatura &quot;junto à mídia&quot; é salva em JPG. O console não pula mais para o final enquanto você lê. Adicionar uma mídia a uma coleção não tira mais você de onde estava, e a pré-visualização do Gerenciador de Mídias não cresce mais sem limite.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="153"/>
+        <location filename="../../core/updater/whats_new_content.py" line="190"/>
         <source>Los menús de etiquetas ocupan menos espacio, y Herramientas de Imagen ahora también tiene etiquetas.</source>
         <translation>Os menus de tags ocupam menos espaço, e o Ferramentas de Imagem agora também possui tags.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="165"/>
+        <location filename="../../core/updater/whats_new_content.py" line="202"/>
         <source>DowP ya no termina con un error al cerrarse (en Mac aparecía el aviso de cierre inesperado), y se corrigió un fallo del Gestor de Medios con los favoritos web.</source>
         <translation>O DowP não termina mais com um erro ao fechar (no Mac aparecia o aviso de encerramento inesperado), e foi corrigida uma falha do Gerenciador de Mídia com os favoritos da web.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="187"/>
+        <location filename="../../core/updater/whats_new_content.py" line="224"/>
         <source>Rediseño visual completo de la aplicación.</source>
         <translation>Redesign visual completo do aplicativo.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="190"/>
+        <location filename="../../core/updater/whats_new_content.py" line="227"/>
         <source>Modo Rápido</source>
         <translation>Modo Rápido</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="191"/>
+        <location filename="../../core/updater/whats_new_content.py" line="228"/>
         <source>Nueva forma de descargar en segundos, sin pasar por el proceso avanzado.</source>
         <translation>Nova forma de baixar em segundos, sem passar pelo processo avançado.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="194"/>
+        <location filename="../../core/updater/whats_new_content.py" line="231"/>
         <source>Proceso Avanzado unificado</source>
         <translation>Processo Avançado unificado</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="195"/>
+        <location filename="../../core/updater/whats_new_content.py" line="232"/>
         <source>Proceso único y proceso por lotes ahora viven en una sola pestaña.</source>
         <translation>Processo único e processo em lotes agora ficam numa aba só.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="199"/>
+        <location filename="../../core/updater/whats_new_content.py" line="236"/>
         <source>Interfaz renovada para las herramientas de imagen.</source>
         <translation>Interface renovada para as ferramentas de imagem.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="202"/>
+        <location filename="../../core/updater/whats_new_content.py" line="239"/>
         <source>Herramientas de IA</source>
         <translation>Ferramentas de IA</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="203"/>
+        <location filename="../../core/updater/whats_new_content.py" line="240"/>
         <source>Mapas de profundidad y mapas de normales para imágenes y videos, con varios modelos a elegir, y reescalado de video con IA.</source>
         <translation>Mapas de profundidade e mapas normais para imagens e vídeos, com vários modelos para escolher, além de upscaling de vídeo com IA.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="206"/>
+        <location filename="../../core/updater/whats_new_content.py" line="243"/>
         <source>Más conversiones de imagen</source>
         <translation>Mais conversões de imagem</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="207"/>
+        <location filename="../../core/updater/whats_new_content.py" line="244"/>
         <source>Convierte PDF a imágenes y vectoriza imágenes a SVG.</source>
         <translation>Converta PDFs em imagens e vetorize imagens em SVG.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="210"/>
+        <location filename="../../core/updater/whats_new_content.py" line="247"/>
         <source>Recodificación mejorada</source>
         <translation>Recodificação melhorada</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="211"/>
+        <location filename="../../core/updater/whats_new_content.py" line="248"/>
         <source>Proceso de recodificación con su propia pestaña dentro de Herramientas Multimedia.</source>
         <translation>Processo de recodificação com aba própria dentro das Ferramentas de Mídia.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="214"/>
+        <location filename="../../core/updater/whats_new_content.py" line="251"/>
         <source>Organizador de medios</source>
         <translation>Organizador de mídias</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="226"/>
+        <location filename="../../core/updater/whats_new_content.py" line="263"/>
         <source>Envío a editores mejorado</source>
         <translation>Envio a editores melhorado</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="227"/>
+        <location filename="../../core/updater/whats_new_content.py" line="264"/>
         <source>Sistema mejorado para mandar medios a los editores compatibles (Premiere, After Effects, DaVinci...).</source>
         <translation>Sistema melhorado para mandar mídias aos editores compatíveis (Premiere, After Effects, DaVinci...).</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="230"/>
+        <location filename="../../core/updater/whats_new_content.py" line="267"/>
         <source>Arrastre universal</source>
         <translation>Arrasto universal</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="231"/>
+        <location filename="../../core/updater/whats_new_content.py" line="268"/>
         <source>Arrastra fragmentos, medios locales o descargas directamente a cualquier editor, como si arrastraras desde una carpeta.</source>
         <translation>Arraste fragmentos, mídias locais ou downloads direto para qualquer editor, como se estivesse arrastando de uma pasta.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="238"/>
+        <location filename="../../core/updater/whats_new_content.py" line="275"/>
         <source>Multiplataforma</source>
         <translation>Multiplataforma</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="239"/>
+        <location filename="../../core/updater/whats_new_content.py" line="276"/>
         <source>Ahora compatible con macOS, y en teoría con Linux.</source>
         <translation>Agora compatível com macOS, e em tese com Linux.</translation>
     </message>
@@ -17694,18 +17779,18 @@ Clique em &apos;...&apos; para selecionar o executável manualmente.</translatio
         <translation>Fechar pré-visualização (Esc)</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="351"/>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="376"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="353"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="378"/>
         <source>Cargando vista previa...</source>
         <translation>Carregando pré-visualização...</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="366"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="368"/>
         <source>No se encontró un formato reproducible.</source>
         <translation>Não foi encontrado um formato reproduzível.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/media_search_dialog.py" line="398"/>
+        <location filename="../../gui/dialogs/media_search_dialog.py" line="400"/>
         <source>No se puede reproducir la vista previa.
 {0}</source>
         <translation>Não é possível reproduzir a pré-visualização.
@@ -20083,37 +20168,37 @@ Clique em &apos;...&apos; para selecionar o executável manualmente.</translatio
 <context>
     <name>ffmpeg_setup</name>
     <message>
-        <location filename="../../core/setup/ffmpeg_setup.py" line="116"/>
+        <location filename="../../core/setup/ffmpeg_setup.py" line="117"/>
         <source>Ruta vacía.</source>
         <translation>Caminho vazio.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/ffmpeg_setup.py" line="126"/>
+        <location filename="../../core/setup/ffmpeg_setup.py" line="127"/>
         <source>No se encontró el ejecutable &apos;{0}&apos; en la ruta especificada.</source>
         <translation>O executável &apos;{0}&apos; não foi encontrado no caminho especificado.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/ffmpeg_setup.py" line="135"/>
+        <location filename="../../core/setup/ffmpeg_setup.py" line="136"/>
         <source>El ejecutable falló con código de salida {0}.</source>
         <translation>O executável falhou com código de saída {0}.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/ffmpeg_setup.py" line="143"/>
+        <location filename="../../core/setup/ffmpeg_setup.py" line="144"/>
         <source>Ejecutable válido y funcional.</source>
         <translation>Executável válido e funcional.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/ffmpeg_setup.py" line="146"/>
+        <location filename="../../core/setup/ffmpeg_setup.py" line="147"/>
         <source>Error ejecutando FFmpeg: {0}</source>
         <translation>Erro ao executar o FFmpeg: {0}</translation>
     </message>
     <message>
-        <location filename="../../core/setup/ffmpeg_setup.py" line="277"/>
+        <location filename="../../core/setup/ffmpeg_setup.py" line="270"/>
         <source>No se encontró el enlace de descarga de FFmpeg.</source>
         <translation>O link de download do FFmpeg não foi encontrado.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/ffmpeg_setup.py" line="371"/>
+        <location filename="../../core/setup/ffmpeg_setup.py" line="364"/>
         <source>No se encontró el ejecutable en el paquete de FFmpeg.</source>
         <translation>O executável não foi encontrado dentro do pacote do FFmpeg.</translation>
     </message>
@@ -20134,27 +20219,27 @@ Clique em &apos;...&apos; para selecionar o executável manualmente.</translatio
 <context>
     <name>ghostscript_setup</name>
     <message>
-        <location filename="../../core/setup/ghostscript_setup.py" line="266"/>
+        <location filename="../../core/setup/ghostscript_setup.py" line="265"/>
         <source>En este SO, instala Ghostscript vía {0}: {1}</source>
         <translation>Neste SO, instale o Ghostscript via {0}: {1}</translation>
     </message>
     <message>
-        <location filename="../../core/setup/ghostscript_setup.py" line="271"/>
+        <location filename="../../core/setup/ghostscript_setup.py" line="270"/>
         <source>No se pudo preparar la herramienta de extracción (7-Zip).</source>
         <translation>Não foi possível preparar a ferramenta de extração (7-Zip).</translation>
     </message>
     <message>
-        <location filename="../../core/setup/ghostscript_setup.py" line="304"/>
+        <location filename="../../core/setup/ghostscript_setup.py" line="303"/>
         <source>No se pudo extraer el instalador: {0}</source>
         <translation>Não foi possível extrair o instalador: {0}</translation>
     </message>
     <message>
-        <location filename="../../core/setup/ghostscript_setup.py" line="308"/>
+        <location filename="../../core/setup/ghostscript_setup.py" line="307"/>
         <source>El instalador se extrajo pero no se encontró gswin64c.exe.</source>
         <translation>O instalador foi extraído, mas o gswin64c.exe não foi encontrado.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/ghostscript_setup.py" line="323"/>
+        <location filename="../../core/setup/ghostscript_setup.py" line="322"/>
         <source>La instalación terminó pero Ghostscript no quedó detectable.</source>
         <translation>A instalação terminou, mas o Ghostscript não ficou detectável.</translation>
     </message>
@@ -20592,22 +20677,22 @@ Clique em &apos;...&apos; para selecionar o executável manualmente.</translatio
 <context>
     <name>potprovider_setup</name>
     <message>
-        <location filename="../../core/setup/potprovider_setup.py" line="149"/>
+        <location filename="../../core/setup/potprovider_setup.py" line="148"/>
         <source>Asset del binario &apos;{0}&apos; no encontrado.</source>
         <translation>Asset do binário &apos;{0}&apos; não encontrado.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/potprovider_setup.py" line="153"/>
+        <location filename="../../core/setup/potprovider_setup.py" line="152"/>
         <source>Asset del plugin &apos;{0}&apos; no encontrado.</source>
         <translation>Asset do plugin &apos;{0}&apos; não encontrado.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/potprovider_setup.py" line="172"/>
+        <location filename="../../core/setup/potprovider_setup.py" line="171"/>
         <source>El binario &apos;{0}&apos; no se encontró después de la descarga.</source>
         <translation>O binário &apos;{0}&apos; não foi encontrado depois do download.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/potprovider_setup.py" line="189"/>
+        <location filename="../../core/setup/potprovider_setup.py" line="188"/>
         <source>Plugin Python no encontrado después de la extracción.</source>
         <translation>Plugin Python não encontrado depois da extração.</translation>
     </message>
@@ -20954,32 +21039,32 @@ Clique em &apos;...&apos; para selecionar o executável manualmente.</translatio
 <context>
     <name>wpc_setup</name>
     <message>
-        <location filename="../../core/setup/wpc_setup.py" line="206"/>
+        <location filename="../../core/setup/wpc_setup.py" line="205"/>
         <source>No se encontró {0}/__init__.py dentro del sdist descargado.</source>
         <translation>{0}/__init__.py não foi encontrado dentro do sdist baixado.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/wpc_setup.py" line="289"/>
+        <location filename="../../core/setup/wpc_setup.py" line="286"/>
         <source>No se encontró el archivo .whl de WPC en el último release.</source>
         <translation>O arquivo .whl do WPC não foi encontrado no último release.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/wpc_setup.py" line="295"/>
+        <location filename="../../core/setup/wpc_setup.py" line="292"/>
         <source>El plugin de WPC no se encontró tras la extracción.</source>
         <translation>O plugin do WPC não foi encontrado depois da extração.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/wpc_setup.py" line="312"/>
+        <location filename="../../core/setup/wpc_setup.py" line="309"/>
         <source>No se encontró la wheel de {0}=={1} en PyPI.</source>
         <translation>A wheel de {0}=={1} não foi encontrada no PyPI.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/wpc_setup.py" line="318"/>
+        <location filename="../../core/setup/wpc_setup.py" line="315"/>
         <source>No se encontró el sdist de {0}=={1} en PyPI.</source>
         <translation>O sdist de {0}=={1} não foi encontrado no PyPI.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/wpc_setup.py" line="326"/>
+        <location filename="../../core/setup/wpc_setup.py" line="323"/>
         <source>Faltan dependencias de WPC tras la instalación.</source>
         <translation>Faltam dependências do WPC depois da instalação.</translation>
     </message>

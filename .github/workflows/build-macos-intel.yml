@@ -35,6 +35,8 @@ permissions:
 concurrency:
   group: publish-macos
   cancel-in-progress: false
+  # Sin esto GitHub guarda una sola corrida en espera y la tercera cancela a la segunda.
+  queue: max
 
 jobs:
   build-macos-x64:
