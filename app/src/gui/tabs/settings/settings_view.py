@@ -52,11 +52,16 @@ class SettingsTab(QWidget):
     integrations_changed = Signal()
     labels_changed = Signal()
     update_status_changed = Signal(bool)  # True = hay una actualizacion pendiente (para el badge de main_window)
+    update_state_changed = Signal()  # cambio _update_state o el porcentaje: ver update_snapshot()
 
     def __init__(self):
         super().__init__()
         self._update_info = None      # UpdateInfo | None -- la ultima detectada
-        self._update_state = "idle"   # "idle" | "checking" | "available" | "downloading"
+        self._recheck_pending = False  # el canal cambio durante una busqueda
+        self._update_percent = 0
+        self._update_checked = False   # ya termino alguna busqueda en esta sesion
+        # "idle" | "checking" | "available" | "full_install" | "downloading" | "ready" | "applying"
+        self._update_state = "idle"
         self._check_worker = None
         self._download_worker = None
         self.init_ui()
@@ -201,6 +206,23 @@ class SettingsTab(QWidget):
         self.btn_general.setChecked(True)
         self.stacked_widget.setCurrentIndex(0)
 
+    # Propiedad para que ningún cambio de estado se olvide de avisar: lo muestran a la vez
+    # la barra lateral, la tarjeta de General y el cartel de la ventana principal.
+    @property
+    def _update_state(self) -> str:
+        return self._update_state_value
+
+    @_update_state.setter
+    def _update_state(self, state: str):
+        self._update_state_value = state
+        if state != "downloading":
+            self._update_percent = 0
+        self.update_state_changed.emit()
+
+    def update_snapshot(self) -> dict:
+        return {"state": self._update_state, "version": self.offered_version(),
+                "percent": self._update_percent, "checked": self._update_checked}
+
     def _ensure_page(self, index: int):
         """Construye la página `index` si todavía no existe y la devuelve."""
         attr, page_class = self._page_specs[index]
@@ -221,6 +243,10 @@ class SettingsTab(QWidget):
             # Pass signals from general page
             page.language_changed.connect(self.language_changed.emit)
             page.update_channel_changed.connect(self._on_update_channel_changed)
+            page.update_action_requested.connect(self._on_update_button_clicked)
+            refresh = lambda: page.set_update_state(self.update_snapshot())
+            self.update_state_changed.connect(refresh)
+            refresh()
         elif attr == "page_appearance":
             page.theme_changed.connect(self.theme_changed.emit)
         elif attr == "page_labels":
@@ -259,17 +285,18 @@ class SettingsTab(QWidget):
         from gui.styles import get_theme_token
         # Recordar el estado para reaplicarlo con el tema nuevo (ver __init__).
         self._update_button_gradient = gradient
-        base = get_theme_token("boton_secundario_fondo", "#1b3b22")
-        texto = get_theme_token("boton_secundario_texto", "#B9E640")
-        hover = get_theme_token("boton_secundario_hover", "#224a2b")
-        background = (
-            f"qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {base}, stop:1 #3a7a45)"
-            if gradient else base
-        )
-        hover_background = (
-            f"qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {hover}, stop:1 #4a9456)"
-            if gradient else hover
-        )
+        if gradient:
+            # Hay algo que instalar: los colores del botón principal del tema, invertidos
+            # al pasar el mouse, como en _base.qss.
+            start = get_theme_token("boton_fondo_inicio", "#B9E640")
+            end = get_theme_token("boton_fondo_fin", "#1DC038")
+            texto = get_theme_token("boton_texto", "#000000")
+            background = f"qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {start}, stop:1 {end})"
+            hover_background = f"qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {end}, stop:1 {start})"
+        else:
+            texto = get_theme_token("boton_secundario_texto", "#B9E640")
+            background = get_theme_token("boton_secundario_fondo", "#1b3b22")
+            hover_background = get_theme_token("boton_secundario_hover", "#224a2b")
         self.update_button.setStyleSheet(apply_shapes(f"""
             QPushButton#updateButton {{
                 background: {background};
@@ -284,7 +311,7 @@ class SettingsTab(QWidget):
                 background: {hover_background};
             }}
             QPushButton#updateButton:disabled {{
-                color: #777777;
+                color: {get_theme_token("texto_deshabilitado", "#777777")};
             }}
         """))
 
@@ -301,15 +328,31 @@ class SettingsTab(QWidget):
         self._check_worker.finished.connect(self._on_check_finished)
         self._check_worker.start()
 
+    def offered_version(self) -> str | None:
+        return self._update_info.remote_version if self._update_info else None
+
     def _on_check_finished(self, update_info):
         self.update_button.setEnabled(True)
+        if self._recheck_pending:
+            # Este resultado es del canal anterior: se descarta y se busca otra vez.
+            self._recheck_pending = False
+            self._check_worker.wait()  # ya emitio; start_update_check reemplaza el hilo
+            self._update_state = "idle"
+            self.start_update_check()
+            return
+        self._update_checked = True
         self.set_update_info(update_info)
 
     def _on_update_channel_changed(self, channel):
-        """GeneralPage ya guardo el canal en config -- si no hay nada en curso,
-        volver a chequear con el canal nuevo (mismo criterio que
-        DependenciesPage._on_channel_changed llamando a _refresh_status())."""
+        """GeneralPage ya guardo el canal en config: volver a buscar con el nuevo. Lo que
+        ya se ofrecia era del canal anterior, asi que se retira (si no, quien pasa de beta
+        a estable podia instalar igual la beta). Una descarga en curso no se toca."""
         logger.info(f"Updater: canal de actualizaciones cambiado a '{channel}', reintentando chequeo.")
+        if self._update_state == "checking":
+            self._recheck_pending = True
+            return
+        if self._update_state in ("available", "full_install", "ready"):
+            self.set_update_info(None)
         if self._update_state == "idle":
             self.start_update_check()
 
@@ -354,6 +397,8 @@ class SettingsTab(QWidget):
             self.start_update_download()
         elif self._update_state == "full_install":
             self.start_installer_download()
+        elif self._update_state == "ready":
+            self.ask_restart()
         elif self._update_state == "idle":
             self.start_update_check()
         # "checking"/"downloading": el boton esta deshabilitado u oculto, no deberia poder llegar aqui
@@ -377,6 +422,9 @@ class SettingsTab(QWidget):
     def _on_download_progress(self, completed: int, total: int):
         percent = int(completed / total * 100) if total else 0
         self.update_progress.setValue(percent)
+        if percent != self._update_percent:
+            self._update_percent = percent
+            self.update_state_changed.emit()
 
     def _on_download_finished(self, ok: bool, error_message: str):
         if not ok:
@@ -386,7 +434,41 @@ class SettingsTab(QWidget):
             self.update_button.show()
             self._ask_installer_after_failure()
             return
-        self._apply_update()
+        self._update_state = "ready"
+        self.update_progress.hide()
+        self.update_button.setText(self.tr("Reiniciar"))
+        self.update_button.setToolTip(self.tr("La actualización está lista: reinicia DowP para aplicarla."))
+        self.update_button.show()
+        self.ask_restart()
+
+    @staticmethod
+    def _running_jobs() -> int:
+        from core.utils.queue_manager import JobStatus, get_queue_manager
+        return sum(job.status in (JobStatus.RUNNING, JobStatus.ANALYZING) for job in get_queue_manager().get_all_jobs())
+
+    def ask_restart(self):
+        """Descarga lista: DowP se cierra solo si el usuario acepta. Si lo deja para
+        después, el botón y el cartel quedan en "Reiniciar"."""
+        if self._update_state != "ready":
+            return
+        box = QMessageBox(self.window())
+        box.setIcon(QMessageBox.Information)
+        box.setWindowTitle(self.tr("Actualización lista"))
+        box.setText(self.tr("DowP {0} está lista. ¿Reiniciar ahora para aplicarla?").format(self.offered_version()))
+        detail = self.tr("DowP se cerrará y volverá a abrirse solo en unos segundos. No lo abras a mano mientras tanto.")
+        running = self._running_jobs()
+        if running:
+            detail = self.tr("Hay {0} tarea(s) en curso: si reinicias ahora, se interrumpirán.").format(running) + "\n\n" + detail
+        box.setInformativeText(detail)
+        restart = box.addButton(self.tr("Reiniciar ahora"), QMessageBox.AcceptRole)
+        later = box.addButton(self.tr("Más tarde"), QMessageBox.RejectRole)
+        box.setDefaultButton(later if running else restart)
+        from gui.dialogs.dialogs import _apply_dialog_styles
+        _apply_dialog_styles(box)
+        box.exec()
+        # El canal pudo cambiar con la pregunta abierta: solo se aplica lo que sigue ofrecido.
+        if box.clickedButton() is restart and self._update_state == "ready":
+            self._apply_update()
 
     def _previous_swap_failed(self, update_info) -> bool:
         """El ultimo intento hacia esta misma version se deshizo: repetirlo fallaria igual."""
@@ -471,9 +553,9 @@ class SettingsTab(QWidget):
             QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.dirname(path)))
 
     def _apply_update(self):
-        """Descarga verificada -- construye el journal, se lo entrega al helper
-        de swap (pieza 3) y cierra la app para que pueda aplicarlo. Sin paso de
-        confirmacion intermedio, tal como se acordó."""
+        """Descarga verificada y reinicio aceptado (ver ask_restart) -- construye el
+        journal, se lo entrega al helper de swap (pieza 3) y cierra la app para que
+        pueda aplicarlo."""
         from core.updater import journal as journal_mod
         from core.updater.launcher import hand_off_to_helper, install_dir_from_executable
         from core.utils.paths import get_update_staging_dir, get_updater_state_dir
@@ -489,13 +571,27 @@ class SettingsTab(QWidget):
         state_dir = get_updater_state_dir()
         staging_dir = get_update_staging_dir()
 
-        j = journal_mod.build_journal(
-            self._update_info, install_dir, staging_dir, state_dir, relaunch_exe=sys.executable
-        )
-        journal_mod.write_journal(j, state_dir)
-
-        logger.info("Updater: actualizacion descargada y verificada, entregando al helper y cerrando.")
-        hand_off_to_helper(state_dir, install_dir, os.getpid(), sys.executable)
+        self._update_state = "applying"
+        self.update_button.setEnabled(False)
+        try:
+            j = journal_mod.build_journal(
+                self._update_info, install_dir, staging_dir, state_dir, relaunch_exe=sys.executable
+            )
+            journal_mod.write_journal(j, state_dir)
+            logger.info("Updater: actualizacion descargada y verificada, entregando al helper y cerrando.")
+            hand_off_to_helper(state_dir, install_dir, os.getpid(), sys.executable)
+        except Exception as e:
+            # Sin helper no hay quien aplique nada: no se cierra, y el journal se quita
+            # para que el proximo arranque no intente reanudarlo.
+            logger.error(f"Updater: no se pudo iniciar el reemplazo: {e}", exc_info=True)
+            try:
+                journal_mod.clear_journal(state_dir)
+            except OSError as clear_error:
+                logger.error(f"Updater: no se pudo quitar el journal: {clear_error}")
+            self.update_button.setEnabled(True)
+            self._offer_installer(self._update_info)
+            self._ask_installer_after_failure()
+            return
         QApplication.instance().quit()
 
 

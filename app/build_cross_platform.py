@@ -29,6 +29,7 @@ VEGAS_IMPORTER_RELEASE_DIR = os.path.join(os.path.dirname(SCRIPT_DIR), "importer
 # helper de swap para volver a firmar el bundle tras aplicar una actualizacion).
 sys.path.insert(0, SRC_DIR)
 from core.updater.macos_sign import SigningError, adhoc_sign  # noqa: E402
+from core.version import get_cep_version  # noqa: E402
 
 
 def read_app_version():
@@ -54,25 +55,30 @@ def stamp_importer_version(version):
     Si algo no se puede estampar aborta el build: preferible eso a publicar un panel
     que reporta una version que no es la suya, porque la deteccion de "panel viejo"
     de importer_setup.py se basa en comparar exactamente esa cadena.
+
+    manifest.xml lleva la version en el formato de Adobe (ver get_cep_version); main.js
+    la lleva tal cual, porque el panel la compara con la que le manda la app.
     """
     import re
 
     targets = [
         (os.path.join(IMPORTER_DIR, "CSXS", "manifest.xml"),
          [(r'(ExtensionBundleVersion=")[^"]*(")', 1),
-          (r'(<Extension Id="com\.dowp\.importer" Version=")[^"]*(")', 1)]),
+          (r'(<Extension Id="com\.dowp\.importer" Version=")[^"]*(")', 1)],
+         get_cep_version(version)),
         (os.path.join(IMPORTER_DIR, "js", "main.js"),
-         [(r'(const CURRENT_EXTENSION_VERSION\s*=\s*")[^"]*(")', 1)]),
+         [(r'(const CURRENT_EXTENSION_VERSION\s*=\s*")[^"]*(")', 1)],
+         version),
     ]
 
-    for path, patterns in targets:
+    for path, patterns, stamped in targets:
         if not os.path.exists(path):
             print(f"ERROR: no se encontro {path} para estampar la version")
             sys.exit(1)
         with open(path, encoding="utf-8") as f:
             content = f.read()
         for pattern, expected in patterns:
-            content, count = re.subn(pattern, r"\g<1>" + version + r"\g<2>", content)
+            content, count = re.subn(pattern, r"\g<1>" + stamped + r"\g<2>", content)
             if count != expected:
                 print(f"ERROR: {path}: el patron {pattern!r} coincidio {count} veces, se esperaban {expected}")
                 sys.exit(1)

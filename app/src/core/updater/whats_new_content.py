@@ -30,6 +30,15 @@ def get_whats_new_items(version: str) -> list:
     que cambia es el aviso de beta, agregado arriba segun IS_BETA. Cuando
     salgan mas betas (1.9.2, 1.9.3...) van a necesitar contenido propio, no
     reusar esto sin mas (ver ACTUALIZACIONES.md, "Lo que falta")."""
+    base, _, suffix = version.partition("-")
+    if suffix:
+        # Compilacion de prueba (1.9.6-beta.1): el aviso, y las novedades de la version
+        # que se esta preparando si ya estan escritas.
+        return [(
+            QCoreApplication.translate("WhatsNewContent", "Estás usando una versión de prueba"),
+            QCoreApplication.translate("WhatsNewContent", "Puede tener errores que todavía no conocemos. Si encuentras uno, indica el número de versión que aparece aquí arriba. Para dejar de recibir versiones de prueba, elige \"Solo releases oficiales\" en Ajustes > General: seguirás en esta hasta que salga la siguiente estable."),
+        )] + get_whats_new_items(base)
+
     if version == "1.9.5":
         # Quien la ve viene de la 1.9.4. El problema conocido sigue al final.
         return [
@@ -54,8 +63,16 @@ def get_whats_new_items(version: str) -> list:
                 QCoreApplication.translate("WhatsNewContent", "Si GitHub limita las consultas o no responde, algo común en redes compartidas o con VPN, DowP usa otra vía para encontrar yt-dlp, FFmpeg y sus propias actualizaciones."),
             ),
             (
+                QCoreApplication.translate("WhatsNewContent", "Actualiza sin entrar a Ajustes"),
+                QCoreApplication.translate("WhatsNewContent", "Un aviso junto al engranaje te dice cuándo hay una versión nueva, la descarga con un clic y te pregunta antes de reiniciar. Las próximas actualizaciones también se instalan más rápido."),
+            ),
+            (
                 QCoreApplication.translate("WhatsNewContent", "Instalador de respaldo"),
                 QCoreApplication.translate("WhatsNewContent", "Si una actualización automática falla, DowP te ofrece descargar el instalador completo. En Mac, las actualizaciones ahora se instalan siempre con el .dmg."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "DowP abre de nuevo en inglés y portugués"),
+                QCoreApplication.translate("WhatsNewContent", "Al pasar a la 1.9.4 en uno de estos idiomas, DowP podía no abrirse. Ya está corregido."),
             ),
             (
                 QCoreApplication.translate("WhatsNewContent", "Avisos más claros al buscar en la web"),

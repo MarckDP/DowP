@@ -41,6 +41,8 @@ def build_journal(update_info, install_dir: str, staging_dir: str, state_dir: st
     operations = []
 
     for relpath, entry in update_info.files_to_download.items():
+        if entry.get("unchanged"):
+            continue  # la mayoria: cada chunk trae archivos vecinos que no cambiaron
         native_rel = relpath.replace("/", os.sep)
         operations.append({
             "relpath": relpath,

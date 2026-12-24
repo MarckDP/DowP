@@ -33,15 +33,16 @@ _NAMESPACE = "video_tools/avanzado"
 DEFAULT_PRESETS_VERSION = 3
 
 
-def _video_profile_args(encoder: str, label_hint: str) -> list[str]:
-    """Los args del primer perfil de `encoder` (ver codec_profiles.get_profiles) cuyo
-    label contenga `label_hint` (case-insensitive) - por substring, no por índice fijo,
-    para no romperse si esa tabla cambia de orden (mismo criterio que
-    editing_panel._quick_proxy_profile)."""
+def _video_profile_args(encoder: str, source_label: str) -> list[str]:
+    """Los args del perfil de `encoder` (ver codec_profiles.get_profiles) cuyo label, en
+    español, es `source_label`. Los labels de la tabla ya están en el idioma de la app:
+    por eso se compara también con su traducción. Buscar solo el texto en español fallaba
+    en cualquier otro idioma, y sin catálogo sembrado DowP no llegaba a abrirse."""
+    labels = {source_label, QCoreApplication.translate("codec_profiles", source_label)}
     for profile in get_profiles("video", encoder):
-        if "args" in profile and label_hint.lower() in profile["label"].lower():
+        if "args" in profile and profile["label"] in labels:
             return list(profile["args"])
-    raise ValueError(f"No se encontró un perfil de '{encoder}' con '{label_hint}' en el label.")
+    raise ValueError(f"No se encontró un perfil de '{encoder}' con el label '{source_label}'.")
 
 
 def _compress_preset(name: str, video_encoder: str, crf_hint: str) -> dict:
@@ -184,14 +185,14 @@ def build_default_presets() -> list[dict]:
     """Catálogo completo de preajustes empaquetados - ver PresetManager.seed_defaults()
     para cómo (y cuándo) se instalan en presets.json."""
     return [
-        _compress_preset("H264 Equilibrado", "libx264", "Media (CRF 23)"),
-        _compress_preset("H265 Equilibrado", "libx265", "Media (CRF 24)"),
+        _compress_preset("H264 Equilibrado", "libx264", "Calidad Media (CRF 23)"),
+        _compress_preset("H265 Equilibrado", "libx265", "Calidad Media (CRF 24)"),
 
-        _gpu_auto_preset("H264 Acelerado por GPU", "h264", "libx264", "Media (CRF 23)"),
-        _gpu_auto_preset("H265 Acelerado por GPU", "hevc", "libx265", "Media (CRF 24)"),
+        _gpu_auto_preset("H264 Acelerado por GPU", "h264", "libx264", "Calidad Media (CRF 23)"),
+        _gpu_auto_preset("H265 Acelerado por GPU", "hevc", "libx265", "Calidad Media (CRF 24)"),
 
         _proxy_preset("Proxy Apple ProRes", "prores", "prores_aw", "422 Proxy"),
-        _proxy_preset("Proxy DNxHR", "dnxhd", "dnxhd", "DNxHR LB"),
+        _proxy_preset("Proxy DNxHR", "dnxhd", "dnxhd", "DNxHR LB (8-bit 4:2:2)"),
         _proxy_preset("Proxy GoPro CineForm", "cfhd", "cfhd", "Low (Proxy)"),
 
         _gif_preset("GIF Alto", "Calidad Alta"),
@@ -210,7 +211,7 @@ def build_default_presets() -> list[dict]:
             "namespace": _NAMESPACE, "name": "Convertir a MP4", "function": "convertir", "job_type": "RECODE",
             "settings": {
                 "stream_mode": "video+audio", "video_mode": "recode", "video_codec": "h264",
-                "video_args": _video_profile_args("libx264", "Media (CRF 23)"),
+                "video_args": _video_profile_args("libx264", "Calidad Media (CRF 23)"),
                 "audio_mode": "recode", "audio_codec": "aac",
                 "audio_args": build_custom_audio_bitrate_args("aac", 192),
                 "container": "mp4",

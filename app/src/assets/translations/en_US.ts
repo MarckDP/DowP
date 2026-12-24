@@ -5407,22 +5407,22 @@ No downloaded file is deleted, only the history cards. This cannot be undone.</t
 <context>
     <name>EditorAppWidget</name>
     <message>
-        <location filename="../../gui/main_window.py" line="234"/>
+        <location filename="../../gui/main_window.py" line="235"/>
         <source>{0} (Iniciando...)</source>
         <translation>{0} (Starting...)</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="236"/>
+        <location filename="../../gui/main_window.py" line="237"/>
         <source>{0} (Conectado y Vinculado)</source>
         <translation>{0} (Connected and Linked)</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="238"/>
+        <location filename="../../gui/main_window.py" line="239"/>
         <source>{0} (Abierto - Sin vincular)</source>
         <translation>{0} (Open - Not linked)</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="240"/>
+        <location filename="../../gui/main_window.py" line="241"/>
         <source>{0} (Cerrado - Clic para abrir)</source>
         <translation>{0} (Closed - Click to open)</translation>
     </message>
@@ -5430,125 +5430,125 @@ No downloaded file is deleted, only the history cards. This cannot be undone.</t
 <context>
     <name>EditorStatusCornerWidget</name>
     <message>
-        <location filename="../../gui/main_window.py" line="455"/>
+        <location filename="../../gui/main_window.py" line="453"/>
         <source>Auto-enviar: DESACTIVADO / PAUSADO (Clic para activar)</source>
         <translation>Auto-send: OFF / PAUSED (Click to enable)</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="322"/>
+        <location filename="../../gui/main_window.py" line="323"/>
         <source>Auto-enviar</source>
         <translation>Auto-send</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="329"/>
+        <location filename="../../gui/main_window.py" line="330"/>
         <source>Ajustes</source>
         <translation>Settings</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="459"/>
+        <location filename="../../gui/main_window.py" line="457"/>
         <source>Auto-enviar a {0}: ACTIVO Y CONECTADO</source>
         <translation>Auto-send to {0}: ACTIVE AND CONNECTED</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="462"/>
+        <location filename="../../gui/main_window.py" line="460"/>
         <source>Auto-enviar: Editor detectado (sin vincular)</source>
         <translation>Auto-send: Editor detected (not linked)</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="465"/>
+        <location filename="../../gui/main_window.py" line="463"/>
         <source>Auto-enviar: Ningún editor abierto (En espera)</source>
         <translation>Auto-send: No editor open (Waiting)</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="498"/>
+        <location filename="../../gui/main_window.py" line="496"/>
         <source>Estado: Conectado</source>
         <translation>Status: Connected</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="499"/>
+        <location filename="../../gui/main_window.py" line="497"/>
         <source>Estado: Abierto (sin vincular)</source>
         <translation>Status: Open (Unlinked)</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="500"/>
+        <location filename="../../gui/main_window.py" line="498"/>
         <source>Estado: Desconectado</source>
         <translation>Status: Disconnected</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="501"/>
+        <location filename="../../gui/main_window.py" line="499"/>
         <source>Estado: Desconocido</source>
         <translation>Status: Unknown</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="526"/>
+        <location filename="../../gui/main_window.py" line="524"/>
         <source>Instalación</source>
         <translation>Installation</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="529"/>
-        <location filename="../../gui/main_window.py" line="558"/>
-        <location filename="../../gui/main_window.py" line="582"/>
+        <location filename="../../gui/main_window.py" line="527"/>
+        <location filename="../../gui/main_window.py" line="556"/>
+        <location filename="../../gui/main_window.py" line="580"/>
         <source>Desinstalar extensión</source>
         <translation>Uninstall extension</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="529"/>
+        <location filename="../../gui/main_window.py" line="527"/>
         <source>¿Seguro que deseas desinstalar la extensión de {0}?
 Podrás volver a instalarla luego.</source>
         <translation>Are you sure you want to uninstall the {0} extension?
 You can reinstall it later.</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="532"/>
+        <location filename="../../gui/main_window.py" line="530"/>
         <source>Desinstalación</source>
         <translation>Uninstallation</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="540"/>
-        <location filename="../../gui/main_window.py" line="563"/>
+        <location filename="../../gui/main_window.py" line="538"/>
+        <location filename="../../gui/main_window.py" line="561"/>
         <source>Importar a la línea de tiempo</source>
         <translation>Import to timeline</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="545"/>
-        <location filename="../../gui/main_window.py" line="568"/>
+        <location filename="../../gui/main_window.py" line="543"/>
+        <location filename="../../gui/main_window.py" line="566"/>
         <source>Importar también imágenes</source>
         <translation>Import images as well</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="550"/>
+        <location filename="../../gui/main_window.py" line="548"/>
         <source>Organizar en bin &apos;DowP&apos;</source>
         <translation>Organize in &apos;DowP&apos; bin</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="557"/>
-        <location filename="../../gui/main_window.py" line="581"/>
+        <location filename="../../gui/main_window.py" line="555"/>
+        <location filename="../../gui/main_window.py" line="579"/>
         <source>Reinstalar extensión</source>
         <translation>Reinstall extension</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="559"/>
-        <location filename="../../gui/main_window.py" line="583"/>
+        <location filename="../../gui/main_window.py" line="557"/>
+        <location filename="../../gui/main_window.py" line="581"/>
         <source>Abrir ubicación</source>
         <translation>Open location</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="573"/>
+        <location filename="../../gui/main_window.py" line="571"/>
         <source>Crear estructura de carpetas</source>
         <translation>Create folder structure</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="587"/>
+        <location filename="../../gui/main_window.py" line="585"/>
         <source>Ir a más ajustes...</source>
         <translation>Go to more settings...</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="625"/>
+        <location filename="../../gui/main_window.py" line="623"/>
         <source>Ruta no encontrada</source>
         <translation>Path not found</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="625"/>
+        <location filename="../../gui/main_window.py" line="623"/>
         <source>No se encontró el ejecutable en:
 {0}
 Configura la ruta en Ajustes -&gt; Integraciones.</source>
@@ -5557,7 +5557,7 @@ Configura la ruta en Ajustes -&gt; Integraciones.</source>
 Set the path in Settings -&gt; Integrations.</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="631"/>
+        <location filename="../../gui/main_window.py" line="629"/>
         <source>La extensión no está respondiendo. Abre el panel de DowP en tu editor para conectar.</source>
         <translation>The extension is not responding. Open the DowP panel in your editor to connect.</translation>
     </message>
@@ -6341,95 +6341,95 @@ Log in and authorize the application. This window will update automatically once
 <context>
     <name>GeneralPage</name>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="32"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="34"/>
         <source>Ajustes Generales</source>
         <translation>General Settings</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="73"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="75"/>
         <source>Actualizaciones DowP</source>
         <translation>DowP Updates</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="83"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="85"/>
         <source>Solo releases oficiales: recibe únicamente versiones estables, ya probadas.
 Todas (incluye experimentales): recibe también compilaciones de prueba, antes de que salgan como estables -- pueden traer errores nuevos sin detectar todavía.</source>
         <translation>Official releases only: you only receive stable, already tested versions.
 All (includes experimental): you also receive test builds, before they ship as stable -- they may bring new, still undetected bugs.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="95"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="110"/>
         <source>Solo releases oficiales</source>
         <translation>Official releases only</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="96"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="111"/>
         <source>Solo versiones estables, ya probadas</source>
         <translation>Stable, already tested versions only</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="97"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="112"/>
         <source>Todas (incluye experimentales)</source>
         <translation>All (includes experimental)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="98"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="113"/>
         <source>También compilaciones de prueba, antes de que salgan como estables</source>
         <translation>Test builds too, before they ship as stable</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="117"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="132"/>
         <source>Idioma de la aplicación</source>
         <translation>Application language</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="211"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="226"/>
         <source>Tutoriales interactivos</source>
         <translation>Interactive tutorials</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="214"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="229"/>
         <source>Si deseas volver a ver los tutoriales iniciales de cada pestaña, puedes restablecerlos aquí.</source>
         <translation>If you want to see each tab&apos;s initial tutorials again, you can reset them here.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="221"/>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="321"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="236"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="336"/>
         <source>Restablecer</source>
         <translation>Reset</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="254"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="269"/>
         <source>Sonidos</source>
         <translation>Sounds</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="261"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="276"/>
         <source>Sonido al terminar un proceso</source>
         <translation>Sound when a process finishes</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="277"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="292"/>
         <source>Cuándo sonar</source>
         <translation>When to play</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="281"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="296"/>
         <source>Al terminar todo</source>
         <translation>When everything finishes</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="282"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="297"/>
         <source>Al terminar cada elemento</source>
         <translation>When each item finishes</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="283"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="298"/>
         <source>Ambos</source>
         <translation>Both</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="285"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="300"/>
         <source>Al terminar todo: un solo sonido cuando acaba toda la tanda (de error si algo falló).
 Al terminar cada elemento: un sonido por cada descarga, archivo o imagen.
 Ambos: por cada elemento y también al final.</source>
@@ -6438,182 +6438,237 @@ When each item finishes: one sound for each download, file or image.
 Both: for each item and also at the end.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="297"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="312"/>
         <source>Sonido de éxito</source>
         <translation>Success sound</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="298"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="313"/>
         <source>Sonido de error</source>
         <translation>Error sound</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="308"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="323"/>
         <source>Probar</source>
         <translation>Test</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="314"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="329"/>
         <source>Elegir...</source>
         <translation>Choose...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="318"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="333"/>
         <source>WAV, MP3 u OGG, de hasta 10 segundos y 2 MB.</source>
         <translation>WAV, MP3 or OGG, up to 10 seconds and 2 MB.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="325"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="340"/>
         <source>Volver al sonido predeterminado de DowP</source>
         <translation>Go back to DowP&apos;s default sound</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="380"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="395"/>
         <source>Predeterminado</source>
         <translation>Default</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="341"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="356"/>
         <source>Volumen</source>
         <translation>Volume</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="191"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="206"/>
         <source>Cambiar opción con la rueda en menús</source>
         <translation>Change option with mouse wheel in menus</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="194"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="209"/>
         <source>Permite cambiar la opción seleccionada al pasar la rueda del ratón sobre un menú cerrado. Si está desactivado (recomendado), la rueda desplazará la página normalmente.</source>
         <translation>Allows changing the selected option when scrolling the mouse wheel over a closed menu. When disabled (recommended), the wheel will scroll the page normally.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="264"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="279"/>
         <source>Suena al terminar en Modo Rápido, Proceso Avanzado, Herramientas Multimedia y Herramientas de Imagen. Un sonido para cuando todo sale bien y otro si algo falla.</source>
         <translation>Plays when finished in Fast Mode, Advanced Process, Media Tools, and Image Tools. One sound when everything goes well and another if something fails.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="380"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="395"/>
         <source>Personalizado</source>
         <translation>Custom</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="417"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="432"/>
         <source>Elegir sonido</source>
         <translation>Choose sound</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="417"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="432"/>
         <source>Audio (*.wav *.mp3 *.ogg)</source>
         <translation>Audio (*.wav *.mp3 *.ogg)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="423"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="438"/>
         <source>Formato no admitido. Usa un archivo WAV, MP3 u OGG.</source>
         <translation>Unsupported format. Use a WAV, MP3 or OGG file.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="424"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="439"/>
         <source>El archivo pesa más de 2 MB.</source>
         <translation>The file is larger than 2 MB.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="425"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="440"/>
         <source>El sonido dura más de 10 segundos.</source>
         <translation>The sound is longer than 10 seconds.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="426"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="441"/>
         <source>Hace falta FFmpeg para preparar el sonido. Instálalo desde Ajustes &gt; Dependencias.</source>
         <translation>FFmpeg is needed to prepare the sound. Install it from Settings &gt; Dependencies.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="427"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="442"/>
         <source>No se pudo leer el archivo de audio. Prueba con otro.</source>
         <translation>The audio file could not be read. Try another one.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="429"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="444"/>
         <source>No se pudo usar ese sonido</source>
         <translation>That sound could not be used</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="509"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="496"/>
+        <source>Versión instalada: {0}</source>
+        <translation>Installed version: {0}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="497"/>
+        <source>Buscar actualizaciones</source>
+        <translation>Check for updates</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="499"/>
+        <source>Buscando actualizaciones…</source>
+        <translation>Checking for updates…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="501"/>
+        <source>Nueva versión {0} disponible.</source>
+        <translation>New version {0} available.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="502"/>
+        <source>Actualizar</source>
+        <translation>Update</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="502"/>
+        <source>Descargar instalador</source>
+        <translation>Download installer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="504"/>
+        <source>Descargando la versión {0}…</source>
+        <translation>Downloading version {0}…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="507"/>
+        <source>La versión {0} está lista: reinicia DowP para aplicarla.</source>
+        <translation>Version {0} is ready: restart DowP to apply it.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="508"/>
+        <source>Reiniciar</source>
+        <translation>Restart</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="508"/>
+        <source>Reiniciando…</source>
+        <translation>Restarting…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="511"/>
+        <source>No se encontraron versiones nuevas.</source>
+        <translation>No new versions found.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="550"/>
         <source>Reinicio necesario</source>
         <translation>Restart required</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="510"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="551"/>
         <source>El idioma cambia al reiniciar DowP.</source>
         <translation>The language changes when DowP restarts.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="512"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="553"/>
         <source>La preferencia ya quedó guardada. Si sigues sin reiniciar, la interfaz se queda en el idioma actual hasta la próxima vez que abras la aplicación.</source>
         <translation>Your preference has been saved. If you don&apos;t restart, the interface stays in the current language until the next time you open the application.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="515"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="556"/>
         <source>Reiniciar ahora</source>
         <translation>Restart now</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="516"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="557"/>
         <source>Más tarde</source>
         <translation>Later</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="536"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="577"/>
         <source>No se pudo reiniciar</source>
         <translation>Could not restart</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="537"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="578"/>
         <source>Cierra y vuelve a abrir DowP a mano para aplicar el idioma nuevo.</source>
         <translation>Close and reopen DowP manually to apply the new language.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="583"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="624"/>
         <source>Tutoriales restablecidos</source>
         <translation>Tutorials reset</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="584"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="625"/>
         <source>Los tutoriales interactivos volverán a mostrarse la próxima vez que abras sus respectivas pestañas.</source>
         <translation>The interactive tutorials will show up again the next time you open their respective tabs.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="132"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="147"/>
         <source>Comportamiento</source>
         <translation>Behavior</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="111"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="126"/>
         <source>Idioma</source>
         <translation>Language</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="138"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="153"/>
         <source>Analizar automáticamente al pegar URL</source>
         <translation>Automatically analyze when pasting a URL</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="151"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="166"/>
         <source>Auto-pegar URL del portapapeles</source>
         <translation>Auto-paste URL from clipboard</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="154"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="169"/>
         <source>Al volver a la ventana, pega automáticamente la URL copiada en el campo de análisis.</source>
         <translation>When returning to the window, automatically pastes the copied URL into the analysis field.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="171"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="186"/>
         <source>Selección predeterminada para Adobe</source>
         <translation>Default selection for Adobe</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/pages/general_page.py" line="174"/>
+        <location filename="../../gui/tabs/settings/pages/general_page.py" line="189"/>
         <source>Si está activo, preseleccionará el formato más compatible (✨). Si no, la mejor calidad absoluta.</source>
         <translation>If enabled, preselects the most compatible format (✨). Otherwise, the absolute best quality.</translation>
     </message>
@@ -8596,42 +8651,42 @@ Continue?</translation>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../../gui/main_window.py" line="806"/>
+        <location filename="../../gui/main_window.py" line="813"/>
         <source>Modo Rápido</source>
         <translation>Quick Mode</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="811"/>
+        <location filename="../../gui/main_window.py" line="818"/>
         <source>Proceso Avanzado</source>
         <translation>Advanced Process</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="820"/>
+        <location filename="../../gui/main_window.py" line="827"/>
         <source>Herramientas de Imagen</source>
         <translation>Image Tools</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="822"/>
+        <location filename="../../gui/main_window.py" line="829"/>
         <source>Herramientas Multimedia</source>
         <translation>Media Tools</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="824"/>
+        <location filename="../../gui/main_window.py" line="831"/>
         <source>Herramientas IA</source>
         <translation>AI Tools</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="826"/>
+        <location filename="../../gui/main_window.py" line="833"/>
         <source>Gestor de Medios</source>
         <translation>Media Manager</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="912"/>
+        <location filename="../../gui/main_window.py" line="940"/>
         <source>Enviar a Herramientas Multimedia</source>
         <translation>Send to Media Tools</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="914"/>
+        <location filename="../../gui/main_window.py" line="942"/>
         <source>Enviar a Herramientas IA</source>
         <translation>Send to AI Tools</translation>
     </message>
@@ -10932,7 +10987,7 @@ You can download it again whenever you want.</translation>
 <context>
     <name>PresetManager</name>
     <message>
-        <location filename="../../core/utils/preset_manager.py" line="371"/>
+        <location filename="../../core/utils/preset_manager.py" line="372"/>
         <source>El archivo no contiene un objeto JSON</source>
         <translation>The file does not contain a JSON object</translation>
     </message>
@@ -12436,12 +12491,12 @@ You can download it again whenever you want.</translation>
 <context>
     <name>SettingsModalOverlay</name>
     <message>
-        <location filename="../../gui/main_window.py" line="678"/>
+        <location filename="../../gui/main_window.py" line="685"/>
         <source>Ajustes</source>
         <translation>Settings</translation>
     </message>
     <message>
-        <location filename="../../gui/main_window.py" line="690"/>
+        <location filename="../../gui/main_window.py" line="697"/>
         <source>Cerrar (Esc)</source>
         <translation>Close (Esc)</translation>
     </message>
@@ -12449,125 +12504,165 @@ You can download it again whenever you want.</translation>
 <context>
     <name>SettingsTab</name>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="79"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="84"/>
         <source>Opciones</source>
         <translation>Options</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="92"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="97"/>
         <source>General</source>
         <translation>General</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="93"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="98"/>
         <source>Apariencia</source>
         <translation>Appearance</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="94"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="99"/>
         <source>Memoria y Caché</source>
         <translation>Memory and Cache</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="95"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="100"/>
         <source>Descargas</source>
         <translation>Downloads</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="96"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="101"/>
         <source>Cookies</source>
         <translation>Cookies</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="97"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="102"/>
         <source>Dependencias</source>
         <translation>Dependencies</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="98"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="103"/>
         <source>Etiquetas</source>
         <translation>Labels</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="99"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="104"/>
         <source>Integraciones</source>
         <translation>Integrations</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="100"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="105"/>
         <source>Acerca de</source>
         <translation>About</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="101"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="106"/>
         <source>Modelos</source>
         <translation>Models</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="102"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="107"/>
         <source>Consola</source>
         <translation>Console</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="103"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="108"/>
         <source>Atajos de teclado</source>
         <translation>Keyboard shortcuts</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="141"/>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="324"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="146"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="367"/>
         <source>Buscar actualizaciones</source>
         <translation>Check for updates</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="335"/>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="404"/>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="420"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="378"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="486"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="502"/>
         <source>Descargar instalador</source>
         <translation>Download installer</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="337"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="380"/>
         <source>Esta versión se actualiza con el instalador: descárgalo e instálalo.</source>
         <translation>This version updates with the installer: download it and install it.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="346"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="389"/>
         <source>Actualizar</source>
         <translation>Update</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="406"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="439"/>
+        <source>Reiniciar</source>
+        <translation>Restart</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="440"/>
+        <source>La actualización está lista: reinicia DowP para aplicarla.</source>
+        <translation>The update is ready: restart DowP to apply it.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="456"/>
+        <source>Actualización lista</source>
+        <translation>Update ready</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="457"/>
+        <source>DowP {0} está lista. ¿Reiniciar ahora para aplicarla?</source>
+        <translation>DowP {0} is ready. Restart now to apply it?</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="458"/>
+        <source>DowP se cerrará y volverá a abrirse solo en unos segundos. No lo abras a mano mientras tanto.</source>
+        <translation>DowP will close and reopen by itself in a few seconds. Don&apos;t open it manually in the meantime.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="461"/>
+        <source>Hay {0} tarea(s) en curso: si reinicias ahora, se interrumpirán.</source>
+        <translation>{0} task(s) in progress: if you restart now, they will be interrupted.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="463"/>
+        <source>Reiniciar ahora</source>
+        <translation>Restart now</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="464"/>
+        <source>Más tarde</source>
+        <translation>Later</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="488"/>
         <source>La actualización automática no funcionó: descarga la versión completa e instálala.</source>
         <translation>The automatic update did not work: download the full version and install it.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="415"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="497"/>
         <source>No se pudo actualizar</source>
         <translation>Could not update</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="417"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="499"/>
         <source>No se pudo completar la actualización. Puedes reintentarla o descargar el instalador completo de la nueva versión.</source>
         <translation>The update could not be completed. You can try again or download the full installer of the new version.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="421"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="503"/>
         <source>Reintentar más tarde</source>
         <translation>Try again later</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="463"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="545"/>
         <source>Se abrirá el instalador. Cierra DowP y arrastra DowP a Aplicaciones para reemplazarlo.</source>
         <translation>The installer will open. Close DowP and drag DowP to Applications to replace it.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="465"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="547"/>
         <source>Se abrirá la carpeta con la descarga. Cierra DowP y extrae el archivo sobre tu instalación.</source>
         <translation>The folder with the download will open. Close DowP and extract the file over your installation.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/settings/settings_view.py" line="466"/>
+        <location filename="../../gui/tabs/settings/settings_view.py" line="548"/>
         <source>Instalador descargado</source>
         <translation>Installer downloaded</translation>
     </message>
@@ -15309,6 +15404,49 @@ Add items by right-clicking any media.</translation>
     </message>
 </context>
 <context>
+    <name>UpdateHint</name>
+    <message>
+        <location filename="../../gui/widgets/update_hint.py" line="135"/>
+        <source>Descargando {0} %</source>
+        <translation>Downloading {0}%</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/update_hint.py" line="137"/>
+        <source>Reiniciar para actualizar</source>
+        <translation>Restart to update</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/update_hint.py" line="137"/>
+        <source>Reiniciar</source>
+        <translation>Restart</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/update_hint.py" line="139"/>
+        <source>Reiniciando…</source>
+        <translation>Restarting…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/update_hint.py" line="140"/>
+        <source>Nueva versión {0}</source>
+        <translation>New version {0}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/update_hint.py" line="144"/>
+        <source>Descargar la actualización</source>
+        <translation>Download the update</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/update_hint.py" line="145"/>
+        <source>Reiniciar DowP y aplicar la actualización</source>
+        <translation>Restart DowP and apply the update</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/update_hint.py" line="146"/>
+        <source>Abrir Ajustes</source>
+        <translation>Open Settings</translation>
+    </message>
+</context>
+<context>
     <name>UpscaleIAPanel</name>
     <message>
         <location filename="../../gui/tabs/video_tools/upscale_ia_panel.py" line="141"/>
@@ -16301,508 +16439,538 @@ only needed if you&apos;re going to export to that format.</translation>
 <context>
     <name>WhatsNewContent</name>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="212"/>
+        <location filename="../../core/updater/whats_new_content.py" line="229"/>
         <source>Estás probando una Beta</source>
         <translation>You&apos;re testing a Beta</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="213"/>
+        <location filename="../../core/updater/whats_new_content.py" line="230"/>
         <source>Esta es una versión de prueba, previa al lanzamiento oficial de DowP 2.0.0 -- puede tener errores todavía sin detectar. Vas a recibir actualizaciones seguidas mientras se termina de pulir, sin que tengas que reinstalar nada.</source>
         <translation>This is a test version, ahead of the official release of DowP 2.0.0 -- it may still have undetected bugs. You&apos;ll receive frequent updates while it&apos;s being polished, without having to reinstall anything.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="235"/>
+        <location filename="../../core/updater/whats_new_content.py" line="252"/>
         <source>Herramientas de Imagen mejoradas</source>
         <translation>Improved Image Tools</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="252"/>
+        <location filename="../../core/updater/whats_new_content.py" line="269"/>
         <source>Nueva ventana para organizar archivos, cortar fragmentos y buscar medios en Wikimedia, Freesound, Pexels y Pixabay.</source>
         <translation>New window to organize files, cut clips and search for media on Wikimedia, Freesound, Pexels and Pixabay.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="255"/>
+        <location filename="../../core/updater/whats_new_content.py" line="272"/>
         <source>Buscador integrado</source>
         <translation>Built-in search</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="256"/>
+        <location filename="../../core/updater/whats_new_content.py" line="273"/>
         <source>Busca videos, canales y listas de reproducción de YouTube y SoundCloud sin salir de DowP.</source>
         <translation>Search for YouTube and SoundCloud videos, channels and playlists without leaving DowP.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="259"/>
+        <location filename="../../core/updater/whats_new_content.py" line="276"/>
         <source>Historial de descargas</source>
         <translation>Download history</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="260"/>
+        <location filename="../../core/updater/whats_new_content.py" line="277"/>
         <source>Consulta todo lo que has descargado desde un solo lugar.</source>
         <translation>See everything you have downloaded in one place.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="271"/>
+        <location filename="../../core/updater/whats_new_content.py" line="288"/>
         <source>Nuevos idiomas</source>
         <translation>New languages</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="272"/>
+        <location filename="../../core/updater/whats_new_content.py" line="289"/>
         <source>La aplicación ahora está completamente traducida al inglés y al portugués (Brasil).</source>
         <translation>The app is now fully translated into English and Portuguese (Brazil).</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="223"/>
+        <location filename="../../core/updater/whats_new_content.py" line="240"/>
         <source>Interfaz renovada</source>
         <translation>Redesigned interface</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="140"/>
+        <location filename="../../core/updater/whats_new_content.py" line="157"/>
         <source>Temas con modo claro y oscuro</source>
         <translation>Themes with light and dark mode</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="141"/>
+        <location filename="../../core/updater/whats_new_content.py" line="158"/>
         <source>Cada tema trae su modo claro y su modo oscuro: elige Oscuro, Claro o Según el sistema en Ajustes &gt; General. El modo claro se revisó en toda la app y el cambio se aplica al momento, sin reiniciar.</source>
         <translation>Every theme comes with a light and a dark mode: choose Dark, Light or Follow system in Settings &gt; General. Light mode was reviewed across the whole app, and the change applies instantly, without restarting.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="144"/>
+        <location filename="../../core/updater/whats_new_content.py" line="161"/>
         <source>Cuatro temas nuevos</source>
         <translation>Four new themes</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="145"/>
+        <location filename="../../core/updater/whats_new_content.py" line="162"/>
         <source>Tokyo Night, Café Noir, Rubí y Nórdico, cada uno con su modo claro y oscuro. Elígelos en Ajustes &gt; General &gt; Tema visual.</source>
         <translation>Tokyo Night, Café Noir, Rubí and Nórdico, each with its light and dark mode. Pick them in Settings &gt; General &gt; Visual theme.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="148"/>
+        <location filename="../../core/updater/whats_new_content.py" line="165"/>
         <source>Crea e importa tus temas</source>
         <translation>Create and import your themes</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="149"/>
+        <location filename="../../core/updater/whats_new_content.py" line="166"/>
         <source>Con el botón junto a Tema visual puedes importar, exportar y eliminar temas. Un tema define colores, esquinas, bordes y tamaño de letra, y los temas de DowP 1 se convierten solos al importarlos.</source>
         <translation>With the button next to Visual theme you can import, export and delete themes. A theme defines colors, corners, borders and text size, and DowP 1 themes are converted automatically when imported.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="65"/>
-        <location filename="../../core/updater/whats_new_content.py" line="126"/>
-        <location filename="../../core/updater/whats_new_content.py" line="168"/>
+        <location filename="../../core/updater/whats_new_content.py" line="82"/>
+        <location filename="../../core/updater/whats_new_content.py" line="143"/>
+        <location filename="../../core/updater/whats_new_content.py" line="185"/>
         <source>Problema conocido: subtítulos de YouTube</source>
         <translation>Known issue: YouTube subtitles</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="66"/>
-        <location filename="../../core/updater/whats_new_content.py" line="127"/>
-        <location filename="../../core/updater/whats_new_content.py" line="169"/>
+        <location filename="../../core/updater/whats_new_content.py" line="83"/>
+        <location filename="../../core/updater/whats_new_content.py" line="144"/>
+        <location filename="../../core/updater/whats_new_content.py" line="186"/>
         <source>Sin cookies, YouTube a veces limita la descarga de subtítulos (error 429) y eso cancela toda la descarga, no solo los subtítulos. Mientras lo solucionamos: espera unos minutos antes de reintentar, usa las cookies de tu navegador (Ajustes &gt; Cookies), o descarga el video sin subtítulos y bájalos después con el botón &quot;Descargar subtítulos&quot;.</source>
         <translation>Without cookies, YouTube sometimes rate-limits subtitle downloads (error 429), and that cancels the whole download, not just the subtitles. While we fix it: wait a few minutes before retrying, use your browser&apos;s cookies (Settings &gt; Cookies), or download the video without subtitles and get them later with the &quot;Download subtitles&quot; button.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="177"/>
+        <location filename="../../core/updater/whats_new_content.py" line="194"/>
         <source>Sonido al terminar</source>
         <translation>Sound when finished</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="178"/>
+        <location filename="../../core/updater/whats_new_content.py" line="195"/>
         <source>Un sonido avisa cuando termina una descarga o un proceso, y otro distinto si algo falla. Puedes elegir tus propios sonidos en Ajustes &gt; General.</source>
         <translation>A sound lets you know when a download or process finishes, and a different one if something fails. You can pick your own sounds in Settings &gt; General.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="181"/>
+        <location filename="../../core/updater/whats_new_content.py" line="198"/>
         <source>Colas independientes</source>
         <translation>Independent queues</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="182"/>
+        <location filename="../../core/updater/whats_new_content.py" line="199"/>
         <source>Cada pestaña maneja su propia cola: analizar en Proceso Avanzado ya no empieza a descargar mientras el Modo Rápido procesa otra cosa.</source>
         <translation>Each tab handles its own queue: analyzing in Advanced Process no longer starts downloading while Quick Mode is processing something else.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="185"/>
+        <location filename="../../core/updater/whats_new_content.py" line="202"/>
         <source>Crear preajustes desde Posprocesar</source>
         <translation>Create presets from Post-process</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="186"/>
+        <location filename="../../core/updater/whats_new_content.py" line="203"/>
         <source>Nueva opción &quot;+ Crear preajuste...&quot; en los menús de Posprocesar, que te lleva directo a crearlo en Herramientas Multimedia.</source>
         <translation>New &quot;+ Create preset...&quot; option in the Post-process menus, which takes you straight to creating it in Media Tools.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="189"/>
+        <location filename="../../core/updater/whats_new_content.py" line="206"/>
         <source>Etiquetas más compactas</source>
         <translation>More compact labels</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="193"/>
+        <location filename="../../core/updater/whats_new_content.py" line="210"/>
         <source>Búsqueda más precisa</source>
         <translation>More precise search</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="194"/>
+        <location filename="../../core/updater/whats_new_content.py" line="211"/>
         <source>En la ventana de búsqueda ya no se marcan resultados por accidente al mover el ratón mientras haces clic.</source>
         <translation>In the search window, results are no longer selected by accident when the mouse moves while you click.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="197"/>
+        <location filename="../../core/updater/whats_new_content.py" line="214"/>
         <source>Créditos y apoyo</source>
         <translation>Credits and support</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="198"/>
+        <location filename="../../core/updater/whats_new_content.py" line="215"/>
         <source>Nueva sección en Ajustes &gt; Acerca de con agradecimientos, créditos y licencias, y formas de apoyar DowP.</source>
         <translation>New section in Settings &gt; About with acknowledgements, credits and licenses, and ways to support DowP.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="122"/>
-        <location filename="../../core/updater/whats_new_content.py" line="164"/>
-        <location filename="../../core/updater/whats_new_content.py" line="201"/>
+        <location filename="../../core/updater/whats_new_content.py" line="139"/>
+        <location filename="../../core/updater/whats_new_content.py" line="181"/>
+        <location filename="../../core/updater/whats_new_content.py" line="218"/>
         <source>Correcciones</source>
         <translation>Fixes</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="37"/>
+        <location filename="../../core/updater/whats_new_content.py" line="38"/>
+        <source>Estás usando una versión de prueba</source>
+        <translation>You&apos;re using a test version</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="39"/>
+        <source>Puede tener errores que todavía no conocemos. Si encuentras uno, indica el número de versión que aparece aquí arriba. Para dejar de recibir versiones de prueba, elige &quot;Solo releases oficiales&quot; en Ajustes &gt; General: seguirás en esta hasta que salga la siguiente estable.</source>
+        <translation>It may have errors we don&apos;t know about yet. If you find one, mention the version number shown above. To stop receiving test versions, choose &quot;Official releases only&quot; in Settings &gt; General: you&apos;ll stay on this one until the next stable version is released.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="46"/>
         <source>Ordena tus colas</source>
         <translation>Sort your queues</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="38"/>
+        <location filename="../../core/updater/whats_new_content.py" line="47"/>
         <source>En Herramientas de Imagen, Herramientas Multimedia y Herramientas IA puedes arrastrar los archivos para cambiar su orden. Con clic derecho también puedes ordenarlos por nombre, fecha, tamaño o tipo, o invertir el orden, en toda la lista o solo en lo que selecciones.</source>
         <translation>In Image Tools, Media Tools and AI Tools you can drag files to change their order. You can also right-click to sort them by name, date, size or type, or reverse the order, for the whole list or just your selection.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="41"/>
+        <location filename="../../core/updater/whats_new_content.py" line="50"/>
         <source>Los archivos entran en orden</source>
         <translation>Files are added in order</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="42"/>
+        <location filename="../../core/updater/whats_new_content.py" line="51"/>
         <source>Al agregar capturas, fotos o páginas numeradas, DowP respeta su secuencia: la 2 va antes que la 10. El contenido de las carpetas también entra ordenado.</source>
         <translation>When you add numbered screenshots, photos or pages, DowP keeps their sequence: 2 comes before 10. Folder contents are added in order too.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="45"/>
+        <location filename="../../core/updater/whats_new_content.py" line="54"/>
         <source>Agrega archivos mientras se procesa un lote</source>
         <translation>Add files while a batch is running</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="46"/>
+        <location filename="../../core/updater/whats_new_content.py" line="55"/>
         <source>Lo que agregues a la cola queda marcado como &quot;En espera (próximo lote)&quot;, y puedes mover o quitar filas sin afectar el lote en curso.</source>
         <translation>Anything you add to the queue is marked &quot;Waiting (next batch)&quot;, and you can move or remove rows without affecting the current batch.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="49"/>
+        <location filename="../../core/updater/whats_new_content.py" line="58"/>
         <source>DowP recuerda tu volumen</source>
         <translation>DowP remembers your volume</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="50"/>
+        <location filename="../../core/updater/whats_new_content.py" line="59"/>
         <source>El volumen y el silencio de los reproductores se conservan al cerrar DowP. La vista previa, el buscador y el editor de fragmentos guardan cada uno el suyo.</source>
         <translation>The players&apos; volume and mute state are kept when you close DowP. The preview, the search window and the fragment editor each keep their own.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="53"/>
+        <location filename="../../core/updater/whats_new_content.py" line="62"/>
         <source>Instalación de componentes más confiable</source>
         <translation>More reliable component installation</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="54"/>
+        <location filename="../../core/updater/whats_new_content.py" line="63"/>
         <source>Si GitHub limita las consultas o no responde, algo común en redes compartidas o con VPN, DowP usa otra vía para encontrar yt-dlp, FFmpeg y sus propias actualizaciones.</source>
         <translation>If GitHub limits requests or doesn&apos;t respond, which is common on shared networks or VPNs, DowP uses another route to find yt-dlp, FFmpeg and its own updates.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="57"/>
+        <location filename="../../core/updater/whats_new_content.py" line="66"/>
+        <source>Actualiza sin entrar a Ajustes</source>
+        <translation>Update without opening Settings</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="67"/>
+        <source>Un aviso junto al engranaje te dice cuándo hay una versión nueva, la descarga con un clic y te pregunta antes de reiniciar. Las próximas actualizaciones también se instalan más rápido.</source>
+        <translation>A notice next to the gear tells you when there&apos;s a new version, downloads it with one click and asks before restarting. Future updates also install faster.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="70"/>
         <source>Instalador de respaldo</source>
         <translation>Backup installer</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="58"/>
+        <location filename="../../core/updater/whats_new_content.py" line="71"/>
         <source>Si una actualización automática falla, DowP te ofrece descargar el instalador completo. En Mac, las actualizaciones ahora se instalan siempre con el .dmg.</source>
         <translation>If an automatic update fails, DowP offers to download the full installer. On Mac, updates are now always installed with the .dmg.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="61"/>
+        <location filename="../../core/updater/whats_new_content.py" line="74"/>
+        <source>DowP abre de nuevo en inglés y portugués</source>
+        <translation>DowP opens again in English and Portuguese</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="75"/>
+        <source>Al pasar a la 1.9.4 en uno de estos idiomas, DowP podía no abrirse. Ya está corregido.</source>
+        <translation>After updating to 1.9.4 in one of these languages, DowP could fail to open. This is now fixed.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="78"/>
         <source>Avisos más claros al buscar en la web</source>
         <translation>Clearer messages when searching the web</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="62"/>
+        <location filename="../../core/updater/whats_new_content.py" line="79"/>
         <source>Cuando un servicio limita las búsquedas o está caído, DowP te lo dice, en lugar de mostrar un error de red que parecía un problema de tu conexión.</source>
         <translation>When a service limits searches or is down, DowP tells you so, instead of showing a network error that looked like a problem with your connection.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="74"/>
+        <location filename="../../core/updater/whats_new_content.py" line="91"/>
         <source>Nueva pestaña Herramientas IA</source>
         <translation>New AI Tools tab</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="75"/>
+        <location filename="../../core/updater/whats_new_content.py" line="92"/>
         <source>Reescalado, profundidad, normales y transcripción de video en su propia pestaña, con vista previa y recorte de tramos como en el Gestor de Medios. Los procesos de IA esperan su turno para no competir por la GPU con otras tareas.</source>
         <translation>Upscaling, depth, normals and video transcription in their own tab, with a preview and range trimming like in the Media Manager. AI jobs wait their turn so they don&apos;t compete with other tasks for the GPU.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="78"/>
+        <location filename="../../core/updater/whats_new_content.py" line="95"/>
         <source>Transcripción con IA</source>
         <translation>AI transcription</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="79"/>
+        <location filename="../../core/updater/whats_new_content.py" line="96"/>
         <source>Convierte el audio de un video en subtítulos o texto, directamente en tu equipo: SRT, VTT, ASS, LRC, TXT, Markdown, JSON o CSV, como archivo, como pista o quemados en el video. Aprovecha tu GPU y puede saltarse los silencios. En Proceso Avanzado también puedes crear los subtítulos con IA al descargar.</source>
         <translation>Turn a video&apos;s audio into subtitles or text, right on your computer: SRT, VTT, ASS, LRC, TXT, Markdown, JSON or CSV, as a file, as a track or burned into the video. It uses your GPU and can skip silences. In Advanced Process you can also create subtitles with AI while downloading.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="82"/>
+        <location filename="../../core/updater/whats_new_content.py" line="99"/>
         <source>Nueva página Apariencia</source>
         <translation>New Appearance page</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="83"/>
+        <location filename="../../core/updater/whats_new_content.py" line="100"/>
         <source>Todo el aspecto de DowP en un solo lugar: tus temas en una galería, una vista previa al momento y un botón Aplicar que junta todos los cambios en una sola recarga.</source>
         <translation>All of DowP&apos;s look in one place: your themes in a gallery, an instant preview and an Apply button that groups every change into a single reload.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="86"/>
+        <location filename="../../core/updater/whats_new_content.py" line="103"/>
         <source>Crea tus propios temas</source>
         <translation>Create your own themes</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="87"/>
+        <location filename="../../core/updater/whats_new_content.py" line="104"/>
         <source>Crea un tema a partir de una imagen: DowP saca sus colores y te propone variantes para revisar antes de aplicar. También puedes cambiar cualquier color a mano, desde los básicos hasta la lista completa, y ajustar la redondez de la interfaz.</source>
         <translation>Create a theme from an image: DowP extracts its colors and suggests variants to review before applying. You can also change any color by hand, from the basics to the full list, and adjust the interface&apos;s roundness.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="90"/>
+        <location filename="../../core/updater/whats_new_content.py" line="107"/>
         <source>Guarda y comparte tu apariencia</source>
         <translation>Save and share your look</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="91"/>
+        <location filename="../../core/updater/whats_new_content.py" line="108"/>
         <source>Guarda colores, imágenes, opacidades, letra y redondez en un tema, y vuelve a todo eligiéndolo en la galería. Exporta el tema completo, solo sus colores o un paquete .dthmp con sus imágenes y fuentes. Aplicar guarda todo en tu tema y Guardar como crea otro con el nombre que elijas.</source>
         <translation>Save colors, images, opacities, font and roundness in a theme, and get everything back by choosing it in the gallery. Export the full theme, only its colors or a .dthmp package with its images and fonts. Apply saves everything in your theme, and Save as creates another with the name you choose.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="94"/>
+        <location filename="../../core/updater/whats_new_content.py" line="111"/>
         <source>Imagen de fondo</source>
         <translation>Background image</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="95"/>
+        <location filename="../../core/updater/whats_new_content.py" line="112"/>
         <source>Pon una imagen tuya detrás de la ventana, con paneles translúcidos y vidrio en los menús. También puedes elegir otra para las vistas previas vacías.</source>
         <translation>Put your own image behind the window, with translucent panels and glass menus. You can also choose another one for empty previews.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="98"/>
+        <location filename="../../core/updater/whats_new_content.py" line="115"/>
         <source>PDF más livianos</source>
         <translation>Lighter PDFs</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="99"/>
+        <location filename="../../core/updater/whats_new_content.py" line="116"/>
         <source>Nueva opción Compresión al convertir a PDF: Baja, Recomendada, Extrema o Personalizado. Un documento escaneado puede pesar hasta 10 veces menos, sin tocar el texto ni la transparencia. También puedes elegir el tamaño de página (A4, Carta u Oficio), y un PDF convertido a PDF conserva todas sus páginas.</source>
         <translation>New Compression option when converting to PDF: Low, Recommended, Extreme or Custom. A scanned document can become up to 10 times smaller without touching the text or transparency. You can also choose the page size (A4, Letter or Legal), and a PDF converted to PDF keeps all its pages.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="102"/>
+        <location filename="../../core/updater/whats_new_content.py" line="119"/>
         <source>Arranque mucho más rápido</source>
         <translation>Much faster startup</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="103"/>
+        <location filename="../../core/updater/whats_new_content.py" line="120"/>
         <source>DowP abre en un par de segundos: las pestañas y las páginas de Ajustes se cargan cuando hacen falta.</source>
         <translation>DowP opens in a couple of seconds: tabs and Settings pages load when they&apos;re needed.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="106"/>
+        <location filename="../../core/updater/whats_new_content.py" line="123"/>
         <source>Ajustes &gt; Modelos renovado</source>
         <translation>Settings &gt; Models redesigned</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="107"/>
+        <location filename="../../core/updater/whats_new_content.py" line="124"/>
         <source>Los modelos van agrupados en secciones plegables, con buscador y filtro de descargados. Los modelos importados ya no se copian, y al eliminarlos eliges si quitarlos de la lista o mandarlos a la Papelera. Si a un preajuste le falta su modelo, DowP te ofrece descargarlo.</source>
         <translation>Models are grouped in collapsible sections, with search and a downloaded filter. Imported models are no longer copied, and when removing one you choose whether to remove it from the list or send it to the Trash. If a preset is missing its model, DowP offers to download it.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="110"/>
+        <location filename="../../core/updater/whats_new_content.py" line="127"/>
         <source>Potencia del reescalado</source>
         <translation>Upscaling power</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="111"/>
+        <location filename="../../core/updater/whats_new_content.py" line="128"/>
         <source>Automático ajusta el reescalado a tu GPU, Bajo consumo es para equipos con poca memoria de video, y Personalizado permite elegir los hilos a mano. Si no hay una GPU compatible, DowP te lo dice claramente.</source>
         <translation>Automatic adjusts upscaling to your GPU, Low power is for computers with little video memory, and Custom lets you set the threads by hand. If there&apos;s no compatible GPU, DowP tells you clearly.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="114"/>
+        <location filename="../../core/updater/whats_new_content.py" line="131"/>
         <source>Subtítulos de YouTube sin líneas repetidas</source>
         <translation>YouTube subtitles without repeated lines</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="115"/>
+        <location filename="../../core/updater/whats_new_content.py" line="132"/>
         <source>La opción &quot;Limpiar y convertir a SRT&quot; quita las líneas duplicadas que traen algunos subtítulos con estilo, sin borrar diálogos reales. Si prefieres el archivo original, desmárcala: DowP recuerda tu elección.</source>
         <translation>The &quot;Clean up and convert to SRT&quot; option removes the duplicated lines that some styled subtitles have, without deleting real dialogue. If you prefer the original file, uncheck it: DowP remembers your choice.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="118"/>
+        <location filename="../../core/updater/whats_new_content.py" line="135"/>
         <source>Correcciones en Mac</source>
         <translation>Fixes on Mac</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="119"/>
+        <location filename="../../core/updater/whats_new_content.py" line="136"/>
         <source>Los fragmentos ya no fallan al cortarlos, desaparecen las líneas raras de la interfaz, y DowP ya no se cierra de golpe al recodificar por GPU.</source>
         <translation>Fragments no longer fail when cutting them, the strange lines in the interface are gone, and DowP no longer crashes when re-encoding with the GPU.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="123"/>
+        <location filename="../../core/updater/whats_new_content.py" line="140"/>
         <source>Recodificar un video con carátula ya no falla. En Proceso Avanzado, la recodificación y la IA después de descargar un solo video vuelven a funcionar. Arrastrar una descarga o abrirla desde el historial ya no mezcla archivos de otras descargas. Al exportar la consola o un preajuste, DowP propone tu carpeta de descargas o tu carpeta personal.</source>
         <translation>Re-encoding a video with cover art no longer fails. In Advanced Process, re-encoding and AI after downloading a single video work again. Dragging a download or opening it from the history no longer mixes in files from other downloads. When exporting the console or a preset, DowP suggests your downloads folder or your home folder.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="136"/>
+        <location filename="../../core/updater/whats_new_content.py" line="153"/>
         <source>Integración con VEGAS Pro</source>
         <translation>VEGAS Pro Integration</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="137"/>
+        <location filename="../../core/updater/whats_new_content.py" line="154"/>
         <source>Nueva extensión acoplable para VEGAS Pro (versiones 14 a 22). Envía tus descargas, fragmentos y subclips directamente a la línea de tiempo o al depósito de medios de Vegas con un solo clic. Configúrala desde Ajustes &gt; Integraciones.</source>
         <translation>New dockable extension for VEGAS Pro (versions 14 to 22). Send your downloads, fragments, and subclips directly to the Vegas timeline or media bin with a single click. Configure it in Settings &gt; Integrations.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="152"/>
+        <location filename="../../core/updater/whats_new_content.py" line="169"/>
         <source>Elige dónde guardar los modelos de IA</source>
         <translation>Choose where to store the AI models</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="153"/>
+        <location filename="../../core/updater/whats_new_content.py" line="170"/>
         <source>Los modelos pueden ocupar varios GB: ahora puedes guardarlos en otro disco desde Ajustes &gt; Modelos, y DowP mueve los que ya tienes descargados.</source>
         <translation>Models can take up several GB: you can now store them on another drive from Settings &gt; Models, and DowP moves the ones you already downloaded.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="156"/>
+        <location filename="../../core/updater/whats_new_content.py" line="173"/>
         <source>RMBG 2.0 con tu cuenta de Hugging Face</source>
         <translation>RMBG 2.0 with your Hugging Face account</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="157"/>
+        <location filename="../../core/updater/whats_new_content.py" line="174"/>
         <source>Conecta tu cuenta de Hugging Face para descargar desde DowP los modelos de RMBG 2.0, o descárgalos a mano y DowP los instala. Nuevo modelo recomendado: Q4F16, el más liviano y con resultados excelentes. Además, las listas de modelos ahora van ordenadas de mejor a más antiguo.</source>
         <translation>Connect your Hugging Face account to download the RMBG 2.0 models from DowP, or download them manually and DowP installs them. New recommended model: Q4F16, the lightest one, with excellent results. Model lists are now also ordered from best to oldest.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="160"/>
+        <location filename="../../core/updater/whats_new_content.py" line="177"/>
         <source>Combinar imágenes en un PDF, mucho más rápido</source>
         <translation>Combine images into a PDF, much faster</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="161"/>
+        <location filename="../../core/updater/whats_new_content.py" line="178"/>
         <source>Combinar fotos en un PDF pasa de casi un minuto a menos de un segundo, sin perder calidad ni congelar la app. Las páginas de PDF conservan el texto seleccionable, y al importar un TIFF o un AI de varias páginas eliges cuáles quieres.</source>
         <translation>Combining photos into a PDF goes from almost a minute to under a second, without losing quality or freezing the app. PDF pages keep their selectable text, and when importing a multi-page TIFF or AI you choose which pages you want.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="165"/>
+        <location filename="../../core/updater/whats_new_content.py" line="182"/>
         <source>Ya puedes cortar un solo fragmento sin pulsar &quot;+&quot;. La miniatura &quot;junto al medio&quot; se guarda en JPG. La consola ya no salta al final mientras la lees. Añadir un medio a una colección ya no te saca de donde estabas, y la vista previa del Gestor de Medios ya no crece sin límite.</source>
         <translation>You can now cut a single fragment without pressing &quot;+&quot;. The &quot;next to the media&quot; thumbnail is saved as JPG. The console no longer jumps to the end while you read it. Adding media to a collection no longer takes you away from where you were, and the Media Manager preview no longer grows without limit.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="190"/>
+        <location filename="../../core/updater/whats_new_content.py" line="207"/>
         <source>Los menús de etiquetas ocupan menos espacio, y Herramientas de Imagen ahora también tiene etiquetas.</source>
         <translation>Tag menus take up less space, and Image Tools now has tags too.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="202"/>
+        <location filename="../../core/updater/whats_new_content.py" line="219"/>
         <source>DowP ya no termina con un error al cerrarse (en Mac aparecía el aviso de cierre inesperado), y se corrigió un fallo del Gestor de Medios con los favoritos web.</source>
         <translation>DowP no longer ends with an error when it closes (on Mac, the unexpected quit warning appeared), and a Media Manager bug with web favorites was fixed.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="224"/>
+        <location filename="../../core/updater/whats_new_content.py" line="241"/>
         <source>Rediseño visual completo de la aplicación.</source>
         <translation>Complete visual redesign of the application.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="227"/>
+        <location filename="../../core/updater/whats_new_content.py" line="244"/>
         <source>Modo Rápido</source>
         <translation>Quick Mode</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="228"/>
+        <location filename="../../core/updater/whats_new_content.py" line="245"/>
         <source>Nueva forma de descargar en segundos, sin pasar por el proceso avanzado.</source>
         <translation>A new way to download in seconds, without going through the advanced process.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="231"/>
+        <location filename="../../core/updater/whats_new_content.py" line="248"/>
         <source>Proceso Avanzado unificado</source>
         <translation>Unified Advanced Process</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="232"/>
+        <location filename="../../core/updater/whats_new_content.py" line="249"/>
         <source>Proceso único y proceso por lotes ahora viven en una sola pestaña.</source>
         <translation>Single process and batch process now live in a single tab.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="236"/>
+        <location filename="../../core/updater/whats_new_content.py" line="253"/>
         <source>Interfaz renovada para las herramientas de imagen.</source>
         <translation>Redesigned interface for the image tools.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="239"/>
+        <location filename="../../core/updater/whats_new_content.py" line="256"/>
         <source>Herramientas de IA</source>
         <translation>AI tools</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="240"/>
+        <location filename="../../core/updater/whats_new_content.py" line="257"/>
         <source>Mapas de profundidad y mapas de normales para imágenes y videos, con varios modelos a elegir, y reescalado de video con IA.</source>
         <translation>Depth maps and normal maps for images and videos, with several models to choose from, plus AI video upscaling.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="243"/>
+        <location filename="../../core/updater/whats_new_content.py" line="260"/>
         <source>Más conversiones de imagen</source>
         <translation>More image conversions</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="244"/>
+        <location filename="../../core/updater/whats_new_content.py" line="261"/>
         <source>Convierte PDF a imágenes y vectoriza imágenes a SVG.</source>
         <translation>Convert PDFs to images and vectorize images to SVG.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="247"/>
+        <location filename="../../core/updater/whats_new_content.py" line="264"/>
         <source>Recodificación mejorada</source>
         <translation>Improved re-encoding</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="248"/>
+        <location filename="../../core/updater/whats_new_content.py" line="265"/>
         <source>Proceso de recodificación con su propia pestaña dentro de Herramientas Multimedia.</source>
         <translation>Re-encoding process with its own tab inside Media Tools.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="251"/>
+        <location filename="../../core/updater/whats_new_content.py" line="268"/>
         <source>Organizador de medios</source>
         <translation>Media organizer</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="263"/>
+        <location filename="../../core/updater/whats_new_content.py" line="280"/>
         <source>Envío a editores mejorado</source>
         <translation>Improved editor handoff</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="264"/>
+        <location filename="../../core/updater/whats_new_content.py" line="281"/>
         <source>Sistema mejorado para mandar medios a los editores compatibles (Premiere, After Effects, DaVinci...).</source>
         <translation>Improved system for sending media to compatible editors (Premiere, After Effects, DaVinci...).</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="267"/>
+        <location filename="../../core/updater/whats_new_content.py" line="284"/>
         <source>Arrastre universal</source>
         <translation>Universal drag and drop</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="268"/>
+        <location filename="../../core/updater/whats_new_content.py" line="285"/>
         <source>Arrastra fragmentos, medios locales o descargas directamente a cualquier editor, como si arrastraras desde una carpeta.</source>
         <translation>Drag clips, local media, or downloads straight into any editor, just like dragging from a folder.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="275"/>
+        <location filename="../../core/updater/whats_new_content.py" line="292"/>
         <source>Multiplataforma</source>
         <translation>Cross-platform</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="276"/>
+        <location filename="../../core/updater/whats_new_content.py" line="293"/>
         <source>Ahora compatible con macOS, y en teoría con Linux.</source>
         <translation>Now compatible with macOS, and in theory with Linux.</translation>
     </message>

@@ -12,6 +12,7 @@ from gui.theme_manager import get_theme_manager
 from gui.styles import get_theme_token, generate_tinted_svg, register_theme_callback
 from gui.widgets.title_bar import CustomTitleBar
 from gui.widgets.tab_drag_hover import TabBarDragHoverSwitcher
+from gui.widgets.update_hint import UpdateHint
 from gui.widgets.animated_tab_indicator import AnimatedTabIndicator
 from core.utils.i18n import load_language
 from core.utils.config_manager import get_config
@@ -334,11 +335,8 @@ class EditorStatusCornerWidget(QWidget):
         # SettingsTab.update_status_changed, conectado desde MainWindow).
         self.update_badge = QLabel(self.btn_settings)
         self.update_badge.setFixedSize(10, 10)
-        self.update_badge.setStyleSheet(apply_shapes("""
-            background-color: #e74c3c;
-            border-radius: 5px;
-            border: 1.5px solid #1a1a1a;
-        """))
+        self._apply_badge_style()
+        register_theme_callback(self.update_badge, "punto_tema", self._apply_badge_style)
         self.update_badge.move(26, 0)
         self.update_badge.hide()
 
@@ -633,6 +631,15 @@ class EditorStatusCornerWidget(QWidget):
             if hasattr(self, 'editor_manager') and self.editor_manager:
                 self.editor_manager.force_adobe_target(None)
 
+    def _apply_badge_style(self):
+        # Sin apply_shapes: es un círculo, no una esquina. Con la redondez de un tema de
+        # esquinas rectas quedaba cuadrado.
+        self.update_badge.setStyleSheet(f"""
+            background-color: {get_theme_token("etiqueta_peligro", "#e74c3c")};
+            border-radius: 5px;
+            border: 1.5px solid {get_theme_token("fondo_principal", "#1a1a1a")};
+        """)
+
     def _apply_settings_icon(self):
         tinted = generate_tinted_svg("settings.svg", get_theme_token("icono_principal", "#e3e3e3"))
         self.btn_settings.setIcon(QIcon(tinted or os.path.join(self.icons_dir, "settings.svg")))
@@ -861,7 +868,13 @@ class MainWindow(QMainWindow):
         self.tab_settings.font_changed.connect(self.update_font)
         self.tab_settings.integrations_changed.connect(self.editor_status_widget.refresh_app_icons)
         self.tab_settings.labels_changed.connect(self.refresh_labels)
+        # Punto rojo fijo en el engranaje + cartel que aparece un momento (ver UpdateHint).
+        self.update_hint = UpdateHint(central_widget, self.editor_status_widget, self.tabs.tabBar(),
+                                      can_show=self._can_show_update_hint)
+        self.update_hint.clicked.connect(self._on_update_hint_clicked)
         self.tab_settings.update_status_changed.connect(self.editor_status_widget.set_update_badge_visible)
+        self.tab_settings.update_state_changed.connect(
+            lambda: self.update_hint.set_state(self.tab_settings.update_snapshot()))
         self.tabs.currentChanged.connect(self.on_tab_changed)
         self._deferred_builds_started = False
 
@@ -877,6 +890,21 @@ class MainWindow(QMainWindow):
         refresh_glass(central_widget)
 
         logger.info("MainWindow: Sistema de pestañas inicializado")
+
+    def _can_show_update_hint(self) -> bool:
+        # Debajo de Ajustes o del tutorial nadie lo vería.
+        tutorial = self.findChild(QWidget, "tutorialOverlay", Qt.FindDirectChildrenOnly)
+        return not self.settings_overlay.isVisible() and not (tutorial and tutorial.isVisible())
+
+    def _on_update_hint_clicked(self):
+        state = self.tab_settings.update_snapshot()["state"]
+        if state == "available":
+            self.tab_settings.start_update_download()
+        elif state == "ready":
+            self.tab_settings.ask_restart()
+        elif state != "applying":
+            # Descargando, o hace falta el instalador: los detalles están en Ajustes.
+            self.editor_status_widget.on_settings_clicked()
 
     # ── Pestañas diferidas ────────────────────────────────────────────────────
     # Pedirlas por aquí las construye si todavía no existen, así que todo el código que

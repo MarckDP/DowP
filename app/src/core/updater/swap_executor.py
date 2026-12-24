@@ -5,14 +5,16 @@ real. Solo stdlib + hash_tree -- este modulo lo ejecuta el helper de swap
 pycryptodomex: para cuando llega aqui, los objetos ya estan descargados,
 descomprimidos y verificados en staging (pieza 2); esto solo los MUEVE.
 
-Cada operacion se marca "done" y se persiste en el journal en cuanto se
-completa -- la unidad de trabajo perdible ante un corte de luz es UNA
-operacion, nunca el journal entero. Reanudar (llamar apply_journal otra vez
-sobre un journal a medias) es seguro: las operaciones ya "done" se saltan, y
-las que no lo estan se comprueban por hash antes de repetir nada.
+El journal se persiste al empezar, cada JOURNAL_SAVE_SECONDS y al terminar, no tras
+cada operacion: reescribirlo entero (cientos de KB con fsync) por cada archivo era
+casi todo el tiempo del swap -- de 46 a 61 s con DowP cerrado en actualizaciones
+reales. Reanudar (llamar apply_journal otra vez sobre un journal a medias) sigue siendo
+seguro aunque falten marcas "done": lo que hizo cada operacion se deduce del disco
+(hash del destino, si hay backup) y de op["existed"], anotado antes de tocar nada.
 """
 import os
 import shutil
+import time
 
 from core.updater.hash_tree import hash_file
 from core.updater.journal import STATUS_DONE, STATUS_ROLLED_BACK, STATUS_SWAPPING, write_journal
@@ -36,11 +38,28 @@ RESULT_REPLACED = "replaced"  # existia: el original quedo en backup (deshacer =
 RESULT_DELETED = "deleted"    # existia y se quito: el original quedo en backup
 
 
+JOURNAL_SAVE_SECONDS = 1.0
+
+# Un antivirus o el indexador puede tener abierto el archivo justo en ese instante
+# (WinError 32, visto en una actualizacion real): sin reintento se deshacia todo.
+_MOVE_RETRY_DELAYS = (0.1, 0.2, 0.4, 0.8, 1.5, 2.0)
+
+
+def _move(source: str, dest: str) -> None:
+    for delay in _MOVE_RETRY_DELAYS:
+        try:
+            shutil.move(source, dest)
+            return
+        except PermissionError:
+            time.sleep(delay)
+    shutil.move(source, dest)  # ultimo intento: si sigue bloqueado, que llegue a quien llama
+
+
 def _move_to_backup(dest: str, backup: str) -> None:
     os.makedirs(os.path.dirname(backup), exist_ok=True)
     if os.path.exists(backup):
         os.remove(backup)  # backup de un intento anterior a medias
-    shutil.move(dest, backup)
+    _move(dest, backup)
 
 
 def _apply_one(op: dict, install_dir: str) -> None:
@@ -55,7 +74,11 @@ def _apply_one(op: dict, install_dir: str) -> None:
         if os.path.exists(dest) and hash_file(dest) == op["hash"]:
             # Ya esta correcto. Con backup presente es una reanudacion: un intento
             # anterior ya movio el original y coloco este -- hay que poder restaurarlo.
-            op["result"] = RESULT_REPLACED if has_backup else RESULT_NOOP
+            # Sin backup pero no existia al empezar: lo coloco ese intento anterior.
+            if has_backup:
+                op["result"] = RESULT_REPLACED
+            else:
+                op["result"] = RESULT_NOOP if op.get("existed", True) else RESULT_CREATED
             return
         if os.path.exists(dest):
             _move_to_backup(dest, op["backup"])
@@ -65,7 +88,7 @@ def _apply_one(op: dict, install_dir: str) -> None:
         else:
             op["result"] = RESULT_CREATED
         os.makedirs(os.path.dirname(dest), exist_ok=True)
-        shutil.move(op["source"], dest)
+        _move(op["source"], dest)
         if hash_file(dest) != op["hash"]:
             raise SwapError(f"Hash no coincide tras colocar {op['relpath']}")
         return
@@ -83,16 +106,24 @@ def _apply_one(op: dict, install_dir: str) -> None:
 def apply_journal(journal: dict, state_dir: str) -> None:
     """Lanza SwapError (o cualquier excepcion de E/S) si algo falla -- quien
     llama debe capturarla y ejecutar rollback_journal sobre el mismo journal."""
+    install_dir = journal["install_dir"]
+    for op in journal["operations"]:
+        if not op["done"] and "existed" not in op:
+            dest = os.path.join(install_dir, op["relpath"].replace("/", os.sep))
+            op["existed"] = os.path.exists(dest) or os.path.exists(op["backup"])
+
     journal["status"] = STATUS_SWAPPING
     write_journal(journal, state_dir)
+    saved = time.monotonic()
 
-    install_dir = journal["install_dir"]
     for op in journal["operations"]:
         if op["done"]:
             continue
         _apply_one(op, install_dir)
         op["done"] = True
-        write_journal(journal, state_dir)
+        if time.monotonic() - saved >= JOURNAL_SAVE_SECONDS:
+            write_journal(journal, state_dir)
+            saved = time.monotonic()
 
     journal["status"] = STATUS_DONE
     write_journal(journal, state_dir)

@@ -6,6 +6,7 @@ from PySide6.QtCore import Signal, Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices
 from core.logger.logger_manager import logger
 from core.utils.config_manager import get_config, save_config
+from core.version import APP_VERSION
 from gui.styles import get_theme_token, set_button_variant
 from gui.widgets.toggle_switch import ToggleSwitch
 from gui.widgets.combo_box import AutoPopupComboBox
@@ -15,6 +16,7 @@ from gui.styles import set_themed_style
 class GeneralPage(QWidget):
     language_changed = Signal(str)
     update_channel_changed = Signal(str)
+    update_action_requested = Signal()  # el mismo botón que el de la barra lateral
 
     def __init__(self):
         super().__init__()
@@ -87,6 +89,19 @@ class GeneralPage(QWidget):
         card_top_row.addWidget(card_info_btn)
         card_top_row.addStretch()
         card_layout.addLayout(card_top_row)
+
+        update_row = QHBoxLayout()
+        update_row.setSpacing(10)
+        self.update_status_label = QLabel()
+        self.update_status_label.setObjectName("settingsLabel")
+        self.update_status_label.setWordWrap(True)
+        self.update_action_button = QPushButton()
+        self.update_action_button.setCursor(Qt.PointingHandCursor)
+        self.update_action_button.clicked.connect(self.update_action_requested.emit)
+        update_row.addWidget(self.update_status_label, 1)
+        update_row.addWidget(self.update_action_button)
+        card_layout.addLayout(update_row)
+        self.set_update_state({"state": "idle", "version": None, "percent": 0, "checked": False})
 
         channel_row = QHBoxLayout()
         channel_row.setSpacing(14)
@@ -474,6 +489,32 @@ class GeneralPage(QWidget):
         rb = QRadioButton(text)
         rb.setProperty("code", code)
         return rb
+
+    def set_update_state(self, snapshot: dict):
+        """snapshot: SettingsTab.update_snapshot()."""
+        state, version = snapshot["state"], snapshot["version"]
+        installed = self.tr("Versión instalada: {0}").format(APP_VERSION)
+        button = self.tr("Buscar actualizaciones")
+        if state == "checking":
+            text = self.tr("Buscando actualizaciones…")
+        elif state in ("available", "full_install"):
+            text = self.tr("Nueva versión {0} disponible.").format(version) + " " + installed
+            button = self.tr("Actualizar") if state == "available" else self.tr("Descargar instalador")
+        elif state == "downloading":
+            text = self.tr("Descargando la versión {0}…").format(version)
+            button = f"{snapshot['percent']} %"
+        elif state in ("ready", "applying"):
+            text = self.tr("La versión {0} está lista: reinicia DowP para aplicarla.").format(version)
+            button = self.tr("Reiniciar") if state == "ready" else self.tr("Reiniciando…")
+        else:
+            # Sin conexión tampoco hay resultado: no se afirma que sea la última.
+            text = installed + ". " + self.tr("No se encontraron versiones nuevas.") if snapshot["checked"] else installed
+        self.update_status_label.setText(text)
+        self.update_action_button.setText(button)
+        self.update_action_button.setEnabled(state not in ("checking", "downloading", "applying"))
+        variant = "primary" if state in ("available", "full_install", "ready") else "secondary"
+        if self.update_action_button.property("variant") != variant:
+            set_button_variant(self.update_action_button, variant)
 
     def _on_update_channel_radio_changed(self, btn_id):
         if self._is_loading:

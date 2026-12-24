@@ -194,7 +194,9 @@ class UpscalePopoverContent(QFrame):
         # Los niveles también cambian por motor (ver _refresh_denoise_items):
         # Waifu2x llega hasta 3, SRMD hasta 10.
         self.combo_denoise.addItems(WAIFU2X_DENOISE_LEVELS)
-        self.combo_denoise.setCurrentText("2 (Alta)")
+        # Por posición (-1, 0, 1, 2, 3): el texto "2 (Alta)" cambia con el idioma, y en otro
+        # que no fuera español quedaba en "-1 (Ninguna)".
+        self.combo_denoise.setCurrentIndex(3)
         denoise_row_layout = QHBoxLayout()
         denoise_row_layout.addWidget(self.lbl_denoise)
         denoise_row_layout.addWidget(self.combo_denoise, 1)

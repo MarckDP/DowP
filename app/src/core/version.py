@@ -37,10 +37,20 @@ BETA_LABEL = "Beta"
 
 def get_display_version() -> str:
     """Lo que ve el usuario en reposo (version_label, "Acerca de", etc.): BETA_LABEL
-    mientras IS_BETA es True, el numero real despues. Puramente cosmetico -- todo lo
+    mientras IS_BETA es True, el numero real despues. Una compilacion de prueba
+    (1.9.6-beta.1) muestra siempre su numero: quien la prueba tiene que poder decir
+    cual tiene. Puramente cosmetico -- todo lo
     que compara o publica versiones (compute_diff, applicationVersion(), publish.py)
     sigue usando APP_VERSION tal cual, nunca esto."""
-    return BETA_LABEL if IS_BETA else APP_VERSION
+    return BETA_LABEL if IS_BETA and "-" not in APP_VERSION else APP_VERSION
+
+
+def get_cep_version(version: str = APP_VERSION) -> str:
+    """La version en el formato que admite el manifiesto del panel de Adobe:
+    mayor.menor.micro.especial, con letras, digitos, "_" y "-" en la parte especial.
+    "1.9.6-beta.1" no cumple ese esquema; aqui queda "1.9.6.beta-1"."""
+    number, _, suffix = version.partition("-")
+    return f"{number}.{suffix.replace('.', '-')}" if suffix else number
 
 
 # Primera versión que incluye el sistema de actualizaciones. Un usuario por debajo

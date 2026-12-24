@@ -159,7 +159,12 @@ def compute_diff(manifest: dict, install_dir: str | None = None,
         download_size += manifest_chunks[chunk_id]["compressed_size"]
         for relpath in relpaths:
             entry = manifest_files[relpath]
-            files_to_download[relpath] = {"hash": entry["hash"], "size": entry["size"], "chunk": chunk_id}
+            local = local_files.get(relpath)
+            files_to_download[relpath] = {
+                "hash": entry["hash"], "size": entry["size"], "chunk": chunk_id,
+                # Viene en el chunk pero ya esta igual en disco: no hay que reemplazarlo.
+                "unchanged": local is not None and local["hash"] == entry["hash"],
+            }
 
     extra_local_files = sorted(
         relpath for relpath in set(local_files) - set(manifest_files)

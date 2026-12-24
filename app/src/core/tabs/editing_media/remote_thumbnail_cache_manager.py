@@ -245,6 +245,10 @@ class RemoteThumbnailCacheManager(QObject):
                 self._access_history.pop(f, None)
                 removed += 1
                 logger.info(f"RemoteThumbnailCacheManager: Evicción LRU eliminó {f}")
+            except FileNotFoundError:
+                # Otra descarga en paralelo lo quitó primero: ya no ocupa lugar.
+                self._access_history.pop(f, None)
+                removed += 1
             except Exception as e:
                 logger.error(f"RemoteThumbnailCacheManager: Error eliminando archivo LRU {f}: {e}")
 

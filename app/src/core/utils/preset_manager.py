@@ -217,19 +217,20 @@ class PresetManager(QObject):
         no solo la versión."""
         try:
             from core.utils.default_presets import build_default_presets, DEFAULT_PRESETS_VERSION
+            if (self._data.get(self._SEED_META_KEY) or {}).get("version", 0) >= DEFAULT_PRESETS_VERSION:
+                return
+            # Dentro del try: un preajuste de fábrica con un error no puede impedir que
+            # DowP abra (esto corre al construir la ventana principal).
+            defaults = build_default_presets()
         except Exception as e:
             logger.error(f"PresetManager: No se pudo cargar el catálogo de preajustes por defecto: {e}")
             return
 
         meta = self._data.get(self._SEED_META_KEY) or {}
-        stored_version = meta.get("version", 0)
-        if stored_version >= DEFAULT_PRESETS_VERSION:
-            return
-
         seeded_before = set(meta.get("seeded_names", []))
         seeded_now = set(seeded_before)
         added = 0
-        for preset in build_default_presets():
+        for preset in defaults:
             namespace, name = preset["namespace"], preset["name"]
             key = f"{namespace}::{name}"
             seeded_now.add(key)
