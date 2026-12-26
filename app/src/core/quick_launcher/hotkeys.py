@@ -9,20 +9,21 @@ import sys
 import threading
 import time
 
-from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QObject, Qt, Signal
 from PySide6.QtGui import QKeySequence
 
 MAC = sys.platform == "darwin"
 DEFAULT = {"mods": ["ctrl", "alt"], "code": 2 if MAC else 0x44, "key": "D"}
 ORDER = ("ctrl", "alt", "shift", "cmd", "win")
-NAMES = {"ctrl": "Control", "alt": "Opción", "shift": "Mayús", "cmd": "Cmd"} if MAC else \
-        {"ctrl": "Ctrl", "alt": "Alt", "shift": "Mayús", "win": "Win"}
+translate = QCoreApplication.translate  # con este nombre lo encuentra lupdate
+NAMES = {"ctrl": "Control", "alt": QT_TRANSLATE_NOOP("Launcher", "Opción"), "shift": QT_TRANSLATE_NOOP("Launcher", "Mayús"), "cmd": "Cmd"} if MAC else \
+        {"ctrl": "Ctrl", "alt": "Alt", "shift": QT_TRANSLATE_NOOP("Launcher", "Mayús"), "win": "Win"}
 MODIFIER_KEYS = {Qt.Key.Key_Control, Qt.Key.Key_Alt, Qt.Key.Key_Shift, Qt.Key.Key_Meta,
                  Qt.Key.Key_AltGr, Qt.Key.Key_CapsLock, Qt.Key.Key_unknown}
 
 
 def label(spec) -> str:
-    return "+".join([NAMES[m] for m in ORDER if m in spec["mods"]] + [spec["key"]])
+    return "+".join([QCoreApplication.translate("Launcher", NAMES[m]) for m in ORDER if m in spec["mods"]] + [spec["key"]])
 
 
 def portable(spec) -> str:
@@ -66,13 +67,13 @@ def problem(spec) -> str:
     qt, main = spec.get("qt", 0), [m for m in spec["mods"] if m != "shift"]
     function_key = Qt.Key.Key_F1 <= qt <= Qt.Key.Key_F24
     if spec["mods"] == ["alt"] and qt == Qt.Key.Key_F4:
-        return "Alt+F4 cierra ventanas. Prueba otro."
+        return translate("Launcher", "Alt+F4 cierra ventanas. Prueba otro.")
     if not function_key and not (main and (len(spec["mods"]) >= 2 or qt == Qt.Key.Key_Space)):
-        return "Usa dos modificadores, como Ctrl+Alt."
+        return translate("Launcher", "Usa dos modificadores, como Ctrl+Alt.")
     if not MAC and {"ctrl", "alt"} <= set(spec["mods"]) and "win" not in spec["mods"]:
         char = _altgr_char(spec["code"], "shift" in spec["mods"])
         if char:
-            return f"Con AltGr escribe «{char}». Prueba otro."
+            return translate("Launcher", "Con AltGr escribe «{}». Prueba otro.").format(char)
     return ""
 
 

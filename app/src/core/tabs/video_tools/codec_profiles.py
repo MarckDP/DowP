@@ -390,6 +390,24 @@ def build_custom_quality_args(encoder: str, cq_value: int) -> list[str]:
         return base + ["-rc", "cqp", "-qp_i", str(cq_value), "-qp_p", str(cq_value)]
     return base + ["-crf", str(cq_value)]
 
+def precise_cut_args(encoder: str | None, quality: int) -> list[str]:
+    """Args de video para recodificar un corte preciso. Sin una calidad explícita, los
+    encoders de GPU usan su bitrate por defecto (NVENC: 2 Mbps, también en 1080p60).
+
+    encoder None = CPU: sin -c:v, para que ffmpeg use el códec propio del contenedor (H.264
+    en MP4, VP9 en WebM). -crf vale para los dos; los demás la ignoran con un aviso."""
+    if not encoder:
+        return ["-crf", str(quality)]
+    if "videotoolbox" in encoder:
+        return ["-c:v", encoder, "-q:v", str(round(100 - quality * 5 / 3))]  # 18 -> 70, el perfil alto
+    if not any(gpu in encoder for gpu in ("nvenc", "qsv", "amf")):
+        return ["-c:v", encoder]
+    if "nvenc" in encoder:
+        quality += 5  # medido: CQ 23 se ve como CRF 18 de x264; CQ 18 pesa el doble sin que se note
+    preset = ["-preset", "p4"] if "nvenc" in encoder else ["-preset", "veryfast"] if "qsv" in encoder else []
+    return build_custom_quality_args(encoder, quality) + preset
+
+
 def build_custom_bitrate_args(encoder: str, mode: str, bitrate_kbps: int) -> list[str]:
     """
     Arma los flags de ffmpeg para un bitrate de video elegido a mano.

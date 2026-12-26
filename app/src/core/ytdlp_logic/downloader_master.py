@@ -15,6 +15,10 @@ from core.utils.subtitle_manager import SubtitleProcessor
 from core.utils import file_conflict_manager
 import glob
 
+# Calidad del corte preciso (CRF/CQ): casi igual al original sin disparar el peso.
+DEFAULT_CUT_QUALITY = 18
+
+
 class DownloaderMaster:
     """
     Clase maestra encargada de centralizar las descargas de todas las pestañas.
@@ -702,6 +706,33 @@ class DownloaderMaster:
 
         return True
 
+    def _set_precise_cut_encoder(self, ydl_opts, data, force_cpu_encoder):
+        """Con qué encoder y a qué calidad recodifica el corte preciso.
+
+        data["cut_quality"] (18 si no viene; menor = mejor) lo baja quien vaya a
+        recodificar el fragmento después, ver core/quick_launcher/convert.py."""
+        from core.tabs.video_tools.codec_profiles import precise_cut_args
+        quality = data.get("cut_quality") or DEFAULT_CUT_QUALITY
+        encoder = None
+        if not force_cpu_encoder:
+            try:
+                from core.utils.hardware_detector import detect_hardware
+                encoder = detect_hardware().get("preferred_encoder")
+            except Exception as hw_err:
+                logger.warning(f"DownloaderMaster: No se pudo consultar el encoder de GPU: {hw_err}")
+        if encoder == "libx264":
+            encoder = None
+        args = precise_cut_args(encoder, quality)
+        # Solo en el descargador externo (FFmpegFD, usado por download_ranges): es quien
+        # recodifica el corte y ya fusiona video+audio. NO en postprocessor_args: la clave
+        # "ffmpeg" ahí aplica a TODOS los postprocesadores (ThumbnailsConvertor,
+        # EmbedThumbnail, Metadata...) y la conversión de la miniatura a jpg fallaba con
+        # "-c:v h264_nvenc" ("Preprocessing: Conversion failed!").
+        previous = ydl_opts.get("external_downloader_args")
+        ydl_opts["external_downloader_args"] = {**(previous if isinstance(previous, dict) else {}), "ffmpeg": args}
+        self._last_gpu_encoder_used = encoder
+        logger.info(f"DownloaderMaster: Corte preciso con {encoder or 'CPU'}: {args}")
+
     def _prepare_opts(self, data, progress_callback, force_cpu_encoder=False):
         """
         Traduce los datos de la UI a un diccionario ydl_opts heredando de la base.
@@ -820,41 +851,7 @@ class DownloaderMaster:
                         
                         if fragment_mode == FragmentState.PRECISE:
                             ydl_opts['force_keyframes_at_cuts'] = True
-                            try:
-                                pref_enc = None
-                                if not force_cpu_encoder:
-                                    from core.utils.hardware_detector import detect_hardware
-                                    hw_info = detect_hardware()
-                                    pref_enc = hw_info.get("preferred_encoder")
-                                if pref_enc and pref_enc != "libx264":
-                                    gpu_args = ["-c:v", pref_enc]
-                                    if pref_enc == "h264_nvenc":
-                                        gpu_args.extend(["-preset", "p4"])
-                                    elif pref_enc == "h264_qsv":
-                                        gpu_args.extend(["-preset", "veryfast"])
-
-                                    # Solo en el descargador externo (FFmpegFD usado por
-                                    # download_ranges): es quien re-codifica el corte y ya
-                                    # fusiona video+audio. NO en postprocessor_args: la clave
-                                    # "ffmpeg" ahí aplica a TODOS los postprocesadores
-                                    # (ThumbnailsConvertor, EmbedThumbnail, Metadata...) y la
-                                    # conversión de la miniatura a jpg fallaba con
-                                    # "-c:v h264_nvenc" ("Preprocessing: Conversion failed!").
-                                    ext_args = ydl_opts.get("external_downloader_args", {})
-                                    if isinstance(ext_args, dict):
-                                        ext_args["ffmpeg"] = list(gpu_args)
-                                    else:
-                                        ext_args = {"ffmpeg": list(gpu_args)}
-                                    ydl_opts["external_downloader_args"] = ext_args
-
-                                    self._last_gpu_encoder_used = pref_enc
-                                    logger.info(f"DownloaderMaster: Corte Preciso acelerado por GPU ({pref_enc}): {gpu_args}")
-                                elif force_cpu_encoder:
-                                    logger.info(f"DownloaderMaster: Fragmento INDIVIDUAL PRECISO (CPU libx264, reintento tras fallo de GPU): {ranges}")
-                                else:
-                                    logger.info(f"DownloaderMaster: Fragmento INDIVIDUAL PRECISO (CPU libx264): {ranges}")
-                            except Exception as hw_err:
-                                logger.warning(f"DownloaderMaster: No se pudo inyectar GPU encoder: {hw_err}")
+                            self._set_precise_cut_encoder(ydl_opts, data, force_cpu_encoder)
                         else:
                             logger.info(f"DownloaderMaster: Fragmento INDIVIDUAL NORMAL: {ranges} | Sufijo: {suffix}")
                     except Exception as e:
@@ -868,19 +865,7 @@ class DownloaderMaster:
                         ranges.append((start_ms / 1000.0, end_ms / 1000.0))
                     ydl_opts['download_ranges'] = download_range_func(None, ranges)
                     ydl_opts['force_keyframes_at_cuts'] = True
-                    try:
-                        pref_enc = None
-                        if not force_cpu_encoder:
-                            from core.utils.hardware_detector import detect_hardware
-                            hw_info = detect_hardware()
-                            pref_enc = hw_info.get("preferred_encoder")
-                        if pref_enc and pref_enc != "libx264":
-                            gpu_args = ["-c:v", pref_enc]
-                            # Solo el descargador externo: ver el caso de fragmento único.
-                            ydl_opts["external_downloader_args"] = {"ffmpeg": list(gpu_args)}
-                            self._last_gpu_encoder_used = pref_enc
-                    except Exception:
-                        pass
+                    self._set_precise_cut_encoder(ydl_opts, data, force_cpu_encoder)
                     logger.info(f"DownloaderMaster: Unión de {len(fragments)} fragmentos (Modo PRECISE forzado)")
                 except Exception as e:
                     logger.error(f"DownloaderMaster: Error en unión PRECISE: {e}")

@@ -25,6 +25,7 @@ import os
 
 import numpy as np
 from PIL import Image
+from PySide6.QtCore import QCoreApplication
 
 # Lado mayor de la cuadrícula de vértices según la densidad. La textura va siempre a
 # resolución completa, así que una malla más gruesa se sigue viendo nítida.
@@ -81,7 +82,8 @@ def _write_mesh(positions: np.ndarray, uu: np.ndarray, vv: np.ndarray, keep: np.
     (alto, ancho) con la posición en la imagen (0..1, vv = 0 arriba); keep: (alto-1,
     ancho-1), qué cuadros llevan caras."""
     if not keep.any():
-        raise ValueError("no quedó ninguna superficie para la malla (¿la imagen es toda transparente o cielo?)")
+        raise ValueError(QCoreApplication.translate(
+            "ReliefMesh", "no quedó ninguna superficie para la malla (¿la imagen es toda transparente o cielo?)"))
     obj_path, mtl_path, tex_path = mesh_paths(output_path, kind)
     grid_h, grid_w = uu.shape
 

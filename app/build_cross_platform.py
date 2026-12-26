@@ -20,6 +20,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 MAIN_SCRIPT = os.path.join(SCRIPT_DIR, "main.py")
 HELPER_SCRIPT = os.path.join(SCRIPT_DIR, "updater_helper.py")
 SRC_DIR = os.path.join(SCRIPT_DIR, "src")
+LAUNCHER_SPEC = os.path.join(SCRIPT_DIR, "quick_launcher", "DowP_Quick.spec")
 # El importer es hermano de app/, no hijo: <repo>/importer
 IMPORTER_DIR = os.path.join(os.path.dirname(SCRIPT_DIR), "importer_adobe", "src")
 # La extensión nativa de VEGAS viaja como binario compilado, separado del panel CEP.
@@ -196,6 +197,7 @@ def adhoc_sign_macos_bundle(path, deep=True):
 
 
 HELPER_NAME = "DowP_Updater"
+LAUNCHER_NAME = "DowP_Quick"
 
 
 def build_updater_helper(dist_root, work_root):
@@ -263,6 +265,48 @@ def build_updater_helper(dist_root, work_root):
         # Binario Mach-O suelto (no un bundle): sin --deep, no trae dylibs anidadas.
         adhoc_sign_macos_bundle(helper_path, deep=False)
     print(f"Helper de swap listo en: {helper_path}")
+
+
+def build_quick_launcher(dist_root, work_root):
+    """Compila el lanzador y lo deja junto a DowP.exe, compartiendo su _internal/.
+
+    Se compila aparte y solo se copia lo que a DowP le falte. Un archivo con el mismo
+    nombre y otro contenido aborta el build: uno de los dos programas cargaria una
+    version que no es la suya."""
+    import filecmp
+    import shutil
+
+    exe_name = f"{LAUNCHER_NAME}.exe"
+    print(f"\nCompilando {exe_name} (lanzador)...")
+    work = os.path.join(work_root, "quick_launcher")
+    os.environ["DOWP_QUICK_VERSION_FILE"] = write_windows_version_file(
+        os.path.join(work, "version_info.txt"), APP_VERSION,
+        "DowP Quick Launcher", LAUNCHER_NAME, exe_name)
+    PyInstaller.__main__.run([
+        LAUNCHER_SPEC, "--clean", "--noconfirm",
+        "--distpath", os.path.join(work, "dist"), "--workpath", os.path.join(work, "work"),
+    ])
+
+    built, added, different = os.path.join(work, "dist", LAUNCHER_NAME), 0, []
+    for folder, _dirs, files in os.walk(built):
+        for name in files:
+            source = os.path.join(folder, name)
+            relative = os.path.relpath(source, built)
+            target = os.path.join(dist_root, relative)
+            if os.path.exists(target):
+                if not filecmp.cmp(source, target, shallow=False):
+                    different.append(relative)
+                continue
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copy2(source, target)
+            added += os.path.getsize(source)
+            print(f"  agregado: {relative}")
+    # base_library.zip lleva la misma biblioteca estandar, pero cada build la empaqueta con otras fechas.
+    different = [d for d in different if os.path.basename(d) != "base_library.zip"]
+    if different:
+        print(f"ERROR: el lanzador y DowP llevan versiones distintas de: {', '.join(different)}")
+        sys.exit(1)
+    print(f"Lanzador listo en: {os.path.join(dist_root, exe_name)} (+{added / 1048576:.1f} MB)")
 
 
 APP_VERSION = read_app_version()
@@ -479,6 +523,9 @@ if os.path.exists(final_target):
     # macOS se actualiza con el .dmg: su bundle no lleva helper.
     if not IS_MACOS:
         build_updater_helper(helper_dist_root, BUILD_DIR)
+    # El lanzador solo se publica en Windows por ahora (en macOS esta sin probar).
+    if IS_WINDOWS:
+        build_quick_launcher(helper_dist_root, BUILD_DIR)
 
     # Firmar SIEMPRE despues de que el helper ya este dentro del bundle: la
     # firma del .app cubre todo su contenido, incluido el helper.

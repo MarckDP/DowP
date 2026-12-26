@@ -5,8 +5,12 @@ combinado, y multiidioma (un combinado por idioma). Aquí se elige cuál convien
 lanzador solo enseña nombres y devuelve la petición que venía con la fila."""
 import re
 
+from PySide6.QtCore import QCoreApplication
+
 from core.constants import DEFAULT_PRIORITY, LANG_CODE_MAP, LANGUAGE_ORDER
 from core.utils.format_manager import FormatManager
+
+translate = QCoreApplication.translate  # con este nombre lo encuentra lupdate
 
 # Por el lado largo: un 1920x800 se conoce como 1080p, y un vertical 1080x1920 también.
 _BY_LONG_SIDE = {7680: 4320, 3840: 2160, 2560: 1440, 1920: 1080, 1280: 720, 854: 480, 640: 360, 426: 240, 256: 144}
@@ -100,9 +104,9 @@ def _video_rows(alone, both, audios, duration, only_lang):
         # Para un fragmento, el combinado por trozos: baja solo lo que hace falta.
         quick = [_id(f) for f in found if f in both and _is_hls(f) and _compatible(f)]
         lines, fast = key
-        name = (f"{lines}p" + (f"{best['fps']:.0f}" if fast else "")) if lines else "Video"
+        name = (f"{lines}p" + (f"{best['fps']:.0f}" if fast else "")) if lines else translate("Launcher", "Video")
         rows[key] = {
-            "name": name, "lines": lines, "compatible": _compatible(best),
+            "name": name, "whole": not lines, "lines": lines, "compatible": _compatible(best),
             "detail": " · ".join(x for x in ("" if _compatible(best) else _codec(best.get("vcodec")),
                                              _size(*picks[0], duration=duration)) if x),
             "request": {"mode": "video+audio", "quality": str(lines or "best"), "format": "/".join(selectors),
@@ -113,7 +117,7 @@ def _video_rows(alone, both, audios, duration, only_lang):
 def _audio_rows(both, audios, duration, only_lang):
     rows, lang = {}, f"[language={only_lang}]" if only_lang else ""
     for f in sorted(audios, key=_rate, reverse=True):
-        codec = _codec(f.get("acodec")) or (f.get("ext") or "Audio").upper()
+        codec = _codec(f.get("acodec")) or (f.get("ext") or translate("Launcher", "Audio")).upper()
         rate = f" {_rate(f):.0f} kbps" if _rate(f) else ""
         rows.setdefault(codec, {"name": codec, "detail": " · ".join(
             x for x in (rate.strip(), _size(f, duration=duration)) if x), "source": _id(f), "opens": _opens(f)})
@@ -122,12 +126,12 @@ def _audio_rows(both, audios, duration, only_lang):
         enough = min(360, max(map(_lines, both)))
         good = [f for f in both if _lines(f) >= enough]
         chosen = min(good, key=lambda f: (_lines(f), f.get("tbr") or 0))
-        rows["original"] = {"name": "Audio original", "detail": "", "source": _id(chosen), "opens": _opens(chosen)}
+        rows["original"] = {"name": translate("Launcher", "Audio original"), "whole": True, "detail": "", "source": _id(chosen), "opens": _opens(chosen)}
     if not rows:
         return {}
     best = rows.get("AAC") or next((r for r in rows.values() if r["opens"]), None)
     if not best:  # ninguna abre en los editores: se ofrece la mejor, convertida
-        best = {"name": "M4A", "detail": "convertido", "source": next(iter(rows.values()))["source"]}
+        best = {"name": "M4A", "detail": translate("Launcher", "convertido"), "source": next(iter(rows.values()))["source"]}
         rows = {"m4a": best, **rows}
     best["star"] = True
     found = {**rows, "mp3": {"name": "MP3", "detail": "", "source": best["source"]}}

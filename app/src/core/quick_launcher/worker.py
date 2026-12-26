@@ -2,18 +2,21 @@
 el motor de siempre y termina.
 
 Entrada (stdin, una línea JSON): {"url", "mode", "quality", "output"?, "thumbnail"?, "fragment"?: [s, s],
-"format"?, "fragment_format"?: una calidad concreta, tal como la dio "info" (ver qualities.py)}
+"format"?, "fragment_format"?: una calidad concreta, tal como la dio "info" (ver qualities.py),
+"convert"?: una conversión de convert.py; queda solo el archivo convertido}
+{"file": ruta, "url": ruta, "convert": clave} convierte un archivo del usuario y lo deja a su lado.
 Después: "cancel" cancela. Si el lanzador se cierra, stdin se corta y también cancela.
-Otras entradas: {"info": url} manda datos, calidades y fotogramas para el recorte (info, sheet..., end);
+Otras entradas: {"probe": ruta} manda sus datos (probe); {"info": url} manda datos, calidades y fotogramas para el recorte (info, sheet..., end);
 {"editor": url, "stream", "fps", "duration"} abre la ventana de recorte de DowP (clips | cancelled);
-{"player": url, "source": url, "size": [ancho, alto]} reproduce tramos y saca fotogramas exactos: luego,
-por línea, {"play": [inicio, fin]}, {"frame": [lado, segundo]}, "stop" o "cancel" (loading, playing con
+{"player": url, "source": url, "size": [ancho, alto], "volume"?: 0-1} reproduce tramos y saca fotogramas exactos: luego,
+por línea, {"play": [inicio, fin]}, {"frame": [lado, segundo]}, {"volume": 0-1}, "stop" o "cancel" (loading, playing con
 "at", stopped, frame con "side" = lado o "play").
-Salida (stdout, una línea JSON por evento): start | progress | clipping | processing | done | error | cancelled
+Salida (stdout, una línea JSON por evento): start | progress | clipping | processing | converting | done | error | cancelled
 """
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -36,6 +39,9 @@ def send(event, **data):
             pass  # el lanzador ya no está; la cancelación llega por stdin
 
 
+from PySide6.QtCore import QCoreApplication  # noqa: E402
+
+translate = QCoreApplication.translate  # con este nombre lo encuentra lupdate
 os.environ["DOWP_NO_FILE_LOG"] = "1"  # dowp.log es de DowP: rota, y dos procesos se estorban
 
 from core.logger.logger_manager import logger  # noqa: E402
@@ -67,14 +73,50 @@ def time_label(seconds) -> str:
     return f"{int(minutes)}m{rest:g}s"
 
 
+def keep_stdin():
+    """La entrada, solo para este proceso. Si la hereda un ffmpeg, en Windows se queda colgado al abrirla: aquí hay
+    siempre un hilo esperando el "cancel"."""
+    try:
+        if sys.stdin.fileno() != 0:
+            return
+    except (OSError, ValueError, AttributeError):
+        return
+    sys.stdin = os.fdopen(os.dup(0), encoding="utf-8", errors="replace")
+    nothing = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(nothing, 0)
+    os.close(nothing)
+    if os.name == "nt":
+        import ctypes
+        import msvcrt
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.SetStdHandle.argtypes = [ctypes.c_uint32, ctypes.c_void_p]
+        kernel.SetStdHandle(0xFFFFFFF6, msvcrt.get_osfhandle(0))  # STD_INPUT_HANDLE: el que heredan los hijos
+
+
+def speak(app):
+    """Los avisos que llegan al lanzador, en el idioma de DowP. Sin una aplicación de Qt no se traduciría nada."""
+    from core.utils.i18n import load_language
+    language = config_manager.get_config().get("language") or "es"
+    if language != "es":
+        load_language(app, language)
+
+
 def main() -> int:
+    keep_stdin()
     request = json.loads(sys.stdin.readline())
+    if not ("player" in request or "editor" in request):  # esos crean la suya, con pantalla
+        app = QCoreApplication(sys.argv[:1])
+        speak(app)
     from core.setup import components
     if "setup" in request:
         return run_setup(components)
     if not components.ready():
         send("missing")  # el lanzador lo pone en espera y pide instalarlos
         return 1
+    if "probe" in request:
+        return run_probe(request["probe"])
+    if "file" in request:
+        return run_file(request)
     # macOS: certificados para el ffmpeg de los recortes, igual que main.py.
     from core.utils.tls_certs import ensure_ssl_cert_file
     ensure_ssl_cert_file()
@@ -206,7 +248,7 @@ def run_info(url) -> int:
     if info and info.get("entries"):
         info = next((e for e in info["entries"] if e), None)
     if not info:
-        send("error", message=strip_ansi_codes(problem or "No se pudo leer el video."))
+        send("error", message=strip_ansi_codes(problem or translate("Launcher", "No se pudo leer el video.")))
         return 1
     board = pick_storyboard(info.get("formats"))
     player, has_video = pick_player(info.get("formats"))
@@ -238,6 +280,7 @@ def run_player(request) -> int:
     from core.utils.stream_proxy import build_proxy_url
 
     app = QGuiApplication(sys.argv[:1])
+    speak(app)
     size = request.get("size") or [194, 109]
     READY = (QMediaPlayer.MediaStatus.LoadedMedia, QMediaPlayer.MediaStatus.BufferedMedia,
              QMediaPlayer.MediaStatus.BufferingMedia, QMediaPlayer.MediaStatus.EndOfMedia)
@@ -251,6 +294,7 @@ def run_player(request) -> int:
             self.wanted, self.seeking = {}, None    # fotogramas pedidos por lado, y el que se busca
             self.last_frame = 0.0
             self.output, self.sink, self.player = QAudioOutput(), QVideoSink(), QMediaPlayer()
+            self.output.setVolume(request.get("volume", 1))
             self.player.setAudioOutput(self.output)
             self.player.setVideoSink(self.sink)
             self.timer = QTimer(self, interval=30)
@@ -264,6 +308,9 @@ def run_player(request) -> int:
             self.player.setSource(QUrl(build_proxy_url(request["player"], request.get("source") or "")))
 
         def obey(self, order):
+            if "volume" in order:
+                self.output.setVolume(order["volume"])
+                return
             if "frame" in order:
                 side, at = order["frame"]
                 self.wanted[side] = at  # si se pide otro antes de sacarlo, vale el último
@@ -311,7 +358,7 @@ def run_player(request) -> int:
 
         def on_error(self, _, text):
             self.timer.stop()
-            send("error", message=f"No se pudo reproducir. {text}".strip())
+            send("error", message=(translate("Launcher", "No se pudo reproducir.") + f" {text}").strip())
             QTimer.singleShot(0, lambda: app.exit(1))
 
         def on_frame(self, frame):
@@ -369,13 +416,71 @@ def run_player(request) -> int:
     return app.exec()
 
 
+def run_probe(path) -> int:
+    from core.quick_launcher.convert import probe
+    exit_with_launcher()
+    try:
+        send("probe", **probe(path))
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        send("error", message=str(e))
+        return 1
+    send("end")
+    return 0
+
+
+def listen_cancel() -> threading.Event:
+    cancelled = threading.Event()
+
+    def listen():
+        for line in sys.stdin:
+            if line.strip() == "cancel":
+                break
+        cancelled.set()
+    threading.Thread(target=listen, daemon=True).start()
+    return cancelled
+
+
+def report_conversion():
+    """-> progress(porcentaje, velocidad) para convert(), sin inundar al lanzador."""
+    last = [0.0]
+    send("converting", percent=None, speed="")
+
+    def progress(percent, speed):
+        if time.monotonic() - last[0] >= 0.25:
+            last[0] = time.monotonic()
+            send("converting", percent=round(percent, 1), speed=speed if speed[:1].isdigit() else "")
+    return progress
+
+
+def run_file(request) -> int:
+    """El original no se toca."""
+    from core.quick_launcher.convert import convert, file_stem
+    cancelled, source, key = listen_cancel(), request["file"], request["convert"]
+    send("start", title=os.path.basename(source))
+    folder = os.path.dirname(source)
+    try:
+        with tempfile.TemporaryFile(dir=folder):
+            pass
+    except OSError:  # un CD, una carpeta de solo lectura...
+        folder = output_dir(request.get("output"))
+    try:
+        path = convert(key, source, folder, file_stem(key, source), cancelled, report_conversion())
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        send("error", message=str(e))
+        return 1
+    if path:
+        send("done", path=path, warning="")
+    else:
+        send("cancelled")
+    return 0
+
+
 def run_editor(request) -> int:
     from core.utils.scaling import apply_ui_scaling
     apply_ui_scaling()  # antes de QApplication, como main.py
     from PySide6.QtGui import QIcon
     from PySide6.QtWidgets import QApplication
     from core.utils.font_manager import init_fonts
-    from core.utils.i18n import load_language
     from core.utils.paths import get_src_dir
     from gui.dialogs.fragment_dialog import FragmentDialog
     from gui.theme_manager import get_theme_manager
@@ -385,7 +490,7 @@ def run_editor(request) -> int:
     app.setStyle("Fusion")
     app.setWindowIcon(QIcon(os.path.join(get_src_dir(), "assets", "icons", "app", "DowP_Logo.svg")))
     init_fonts()
-    load_language(app, config_manager.get_config().get("language", "en"))
+    speak(app)
 
     class Editor(FragmentDialog):
         def paintEvent(self, event):
@@ -417,15 +522,7 @@ def run_editor(request) -> int:
 
 
 def run(request, temp) -> int:
-    cancelled = threading.Event()
-
-    def listen():
-        for line in sys.stdin:
-            if line.strip() == "cancel":
-                break
-        cancelled.set()
-    threading.Thread(target=listen, daemon=True).start()
-
+    cancelled = listen_cancel()
     last = [0.0]
     title, details = [""], {}
 
@@ -454,7 +551,9 @@ def run(request, temp) -> int:
     thumbnail, fragment = bool(request.get("thumbnail")), request.get("fragment")
     # El motor solo evita pisar archivos en descargas completas: miniaturas y recortes se
     # hacen en una carpeta temporal y se mueven al final con un nombre libre.
-    detour = thumbnail or bool(fragment)
+    # Lo que se va a convertir también: en la carpeta del usuario solo queda el resultado.
+    conversion = request.get("convert") if not thumbnail else None
+    detour = thumbnail or bool(fragment or conversion)
     data = build_quick_request_data(
         url=request["url"], title="", mode=request["mode"], quality=request["quality"],
         output_path=temp if detour else folder,
@@ -464,6 +563,9 @@ def run(request, temp) -> int:
         # Igual que Modo Rápido. Preciso: sin él, el corte empieza en el fotograma clave anterior.
         data["selected_fragments"] = [(int(start * 1000), int(end * 1000), f"{time_label(start)}-{time_label(end)}")]
         data["fragment_mode"] = FragmentState.PRECISE
+        if conversion:
+            from core.quick_launcher.convert import cut_quality
+            data["cut_quality"] = cut_quality(conversion)
         data["format_selector"], data["format_sort"] = quick_fragment_format_selector(
             request["mode"], request["quality"], url=request["url"])
     if request.get("format"):
@@ -479,27 +581,41 @@ def run(request, temp) -> int:
     files = [p for p in master.produced_files()
              if os.path.isfile(p) and os.path.splitext(p)[1].lower() in (IMAGES if thumbnail else MEDIA)]
     if ok and files:
-        path = max(files, key=os.path.getsize)
+        path, warning = max(files, key=os.path.getsize), ""
         if detour:
             os.makedirs(folder, exist_ok=True)
             # Sin título propio, yt-dlp pone guiones bajos en vez de espacios.
             stem, ext = os.path.splitext(os.path.basename(path))
             if title[0]:
                 stem = master._sanitize_filename(title[0]) + (f" {data['selected_fragments'][0][2]}" if fragment else "")
-            final, _ = resolve_conflict(os.path.join(folder, stem + ext), "conservar")
-            path = shutil.move(path, final)
+            converted = ""
+            if conversion:
+                from core.quick_launcher.convert import convert
+                try:
+                    converted = convert(conversion, path, folder, stem, cancelled, report_conversion())
+                except (OSError, ValueError, subprocess.SubprocessError) as e:
+                    logger.error(f"No se pudo convertir a {conversion}: {e}")
+                    warning = translate("Launcher", "Sin convertir.") + f" {e}"  # lo descargado no se pierde
+                if cancelled.is_set() and not converted:
+                    send("cancelled")
+                    return 0
+            if converted:
+                path = converted
+            else:
+                final, _ = resolve_conflict(os.path.join(folder, stem + ext), "conservar")
+                path = shutil.move(path, final)
         prefix = DownloaderMaster.POSTPROCESS_WARNING_PREFIX
         send("done", path=path,
-             warning=message[len(prefix):] if message.startswith(prefix) else "")
+             warning=warning or (message[len(prefix):] if message.startswith(prefix) else ""))
         record(request["url"], details, path)
         return 0
     if cancelled.is_set():
         send("cancelled")
         return 0
     if request.get("format") and "requested format is not available" in (message or "").lower():
-        send("error", message="Esa calidad ya no está disponible. Vuelve a analizar el enlace.")
+        send("error", message=translate("Launcher", "Esa calidad ya no está disponible. Vuelve a analizar el enlace."))
         return 1
-    send("error", message=strip_ansi_codes(message) if not ok else "DowP terminó, pero no se encontró el archivo.")
+    send("error", message=strip_ansi_codes(message) if not ok else translate("Launcher", "DowP terminó, pero no se encontró el archivo."))
     return 1
 
 

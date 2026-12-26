@@ -4,7 +4,7 @@
 los dos bloquea el hilo de UI -- mismo patron que DependencyCheckWorker en
 gui/splash_screen.py.
 """
-from PySide6.QtCore import QThread, Signal
+from PySide6.QtCore import QCoreApplication, QThread, Signal
 
 from core.logger.logger_manager import logger
 from core.updater.downloader import download_update
@@ -95,4 +95,5 @@ class UpdateDownloadWorker(QThread):
         if result.ok:
             self.finished.emit(True, "")
         else:
-            self.finished.emit(False, f"No se pudieron verificar {len(result.failed_files)} archivo(s).")
+            self.finished.emit(False, QCoreApplication.translate(
+                "UpdateService", "No se pudieron verificar {0} archivo(s).").format(len(result.failed_files)))

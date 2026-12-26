@@ -15,13 +15,14 @@ import json
 import os
 import platform
 
-from PySide6.QtCore import QObject, QThread, QTimer, Signal
+from PySide6.QtCore import QCoreApplication, QObject, QThread, QTimer, Signal
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
 from core.logger.logger_manager import logger
 from core.setup.editor_detection import is_editor_present, launch_editor, locate_editors
 from core.utils.config_manager import get_config
 
+translate = QCoreApplication.translate  # con este nombre lo encuentra lupdate
 LINK_NAME = os.environ.get("DOWP_EDITOR_LINK") or "com.dowp.app.editor_link"  # otro: para pruebas
 NAMES = {"premiere": "Premiere Pro", "aftereffects": "After Effects", "photoshop": "Photoshop",
          "davinci": "DaVinci Resolve", "vegas": "VEGAS Pro"}
@@ -133,11 +134,11 @@ class EditorLink(QObject):
             self.manager.force_adobe_target(None)
         elif found["state"] == 2:
             if not self.manager.force_adobe_target(app):
-                self._write(client, {"say": f"Abre el panel de DowP en {found['name']} para conectarlo"})
+                self._write(client, {"say": translate("Launcher", "Abre el panel de DowP en {} para conectarlo").format(found["name"])})
         else:
             path = get_config().get("integrations", {}).get(f"{app}_path", "")
             if not launch_editor(path):
-                self._write(client, {"say": f"No se pudo abrir {found['name']}"})
+                self._write(client, {"say": translate("Launcher", "No se pudo abrir {}").format(found["name"])})
 
 
 def tell_downloaded() -> None:
@@ -181,8 +182,9 @@ def run_editors():
     config_manager.save_config = lambda config: None  # la configuración es de DowP: aquí solo se lee
     from core.quick_launcher.log import attach
     attach()
-    from PySide6.QtCore import QCoreApplication
+    from core.utils.i18n import load_language
     app = QCoreApplication(sys.argv[:1])
+    load_language(app, get_config().get("language") or "es")
 
     probe = QLocalSocket()
     probe.connectToServer(LINK_NAME)
@@ -207,7 +209,7 @@ def run_editors():
     link.emptied.connect(alone.start)
     link.released.connect(leave)
     manager.media_pushed_from_editor.connect(lambda *_: [link._write(c, {
-        "say": "Abre DowP para recibir lo que envías desde el editor"}) for c in link._clients])
+        "say": translate("Launcher", "Abre DowP para recibir lo que envías desde el editor")}) for c in link._clients])
 
     integrations = get_config().setdefault("integrations", {})
     lost = {a: integrations.get(f"{a}_path", "") for a in NAMES if integrations.get(f"{a}_enabled")

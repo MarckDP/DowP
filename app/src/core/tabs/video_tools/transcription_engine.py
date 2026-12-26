@@ -18,6 +18,8 @@ import time
 from collections import deque
 from pathlib import Path
 
+from PySide6.QtCore import QCoreApplication
+
 from core.logger.logger_manager import logger
 from core.setup.ffmpeg_setup import get_ffmpeg_path, get_ffprobe_path
 from core.setup.whisper_setup import (runtime_path, model_path, model_ready, runtime_environment, vad_path,
@@ -81,20 +83,20 @@ def _effective_format(settings) -> str:
 def whisper_command(binary, model, audio, output_base, settings, cpu=False):
     info = WHISPER_MODELS.get(settings.get("transcription_model"))
     if not info:
-        raise ValueError("Modelo de transcripción desconocido.")
+        raise ValueError(QCoreApplication.translate("TranscriptionEngine", "Modelo de transcripción desconocido."))
     language = settings.get("transcription_language", "auto")
     task = settings.get("transcription_task", "transcribe")
     fmt = settings.get("container", "srt")
     if fmt not in transcript_formats.ALL_FORMATS:
-        raise ValueError("Formato de transcripción no válido.")
+        raise ValueError(QCoreApplication.translate("TranscriptionEngine", "Formato de transcripción no válido."))
     if language != "auto" and language not in WHISPER_LANGUAGES:
-        raise ValueError("Idioma de transcripción no válido.")
+        raise ValueError(QCoreApplication.translate("TranscriptionEngine", "Idioma de transcripción no válido."))
     if info["english_only"]:
         if language not in ("auto", "en"):
-            raise ValueError("El modelo elegido solo reconoce inglés.")
+            raise ValueError(QCoreApplication.translate("TranscriptionEngine", "El modelo elegido solo reconoce inglés."))
         language = "en"
     if task not in ("transcribe", "translate") or (task == "translate" and not info["translate"]):
-        raise ValueError("El modelo elegido no permite esta tarea de traducción.")
+        raise ValueError(QCoreApplication.translate("TranscriptionEngine", "El modelo elegido no permite esta tarea de traducción."))
     threads = max(1, min(64, int(settings.get("transcription_threads", min(8, os.cpu_count() or 4)))))
     # Siempre el JSON completo: el formato final lo escribe DowP (transcript_formats.py).
     cmd = [binary, "-m", model, "-f", audio, "-l", language, "-t", str(threads),
@@ -109,7 +111,7 @@ def whisper_command(binary, model, audio, output_base, settings, cpu=False):
     if settings.get("transcription_vad"):
         vad = vad_path()
         if not vad:
-            raise ValueError("Falta el modelo de detección de voz para saltar silencios.")
+            raise ValueError(QCoreApplication.translate("TranscriptionEngine", "Falta el modelo de detección de voz para saltar silencios."))
         cmd += ["--vad", "-vm", vad] + vad_arguments(settings)
     # Palabra por palabra: tiempos precisos por palabra con DTW. Solo ahí, porque exige
     # desactivar la flash attention (comprobado: con ella t_dtw sale -1), que es más lenta.
@@ -323,15 +325,15 @@ def run_transcription(input_file, output_file, settings, fps=0, duration_sec=0,
         binary = select_binary(prefer_gpu)
         info = WHISPER_MODELS.get(settings.get("transcription_model"))
         if not binary or not model_ready(info):
-            return False, "Descarga el motor whisper.cpp y el modelo antes de iniciar."
+            return False, QCoreApplication.translate("TranscriptionEngine", "Descarga el motor whisper.cpp y el modelo antes de iniciar.")
         ffmpeg = get_ffmpeg_path()
         if not ffmpeg or not os.path.isfile(ffmpeg):
-            return False, "FFmpeg no está instalado."
+            return False, QCoreApplication.translate("TranscriptionEngine", "FFmpeg no está instalado.")
         if not input_file or not os.path.isfile(input_file):
-            return False, "El archivo de origen no existe."
+            return False, QCoreApplication.translate("TranscriptionEngine", "El archivo de origen no existe.")
         mode = embed_mode(settings)
         if mode != "none" and not _probe_codecs(input_file, "v"):
-            return False, "El archivo no tiene video para incrustar los subtítulos."
+            return False, QCoreApplication.translate("TranscriptionEngine", "El archivo no tiene video para incrustar los subtítulos.")
         with tempfile.TemporaryDirectory(prefix="dowp-transcription-", dir=os.path.dirname(os.path.abspath(output_file))) as temporary:
             wav = str(Path(temporary) / "audio.wav")
             output_base = str(Path(temporary) / "transcript")
@@ -344,11 +346,11 @@ def run_transcription(input_file, output_file, settings, fps=0, duration_sec=0,
             if trim_out is not None:
                 length = float(trim_out) - float(trim_in or 0)
                 if length <= 0:
-                    return False, "El intervalo de transcripción no es válido."
+                    return False, QCoreApplication.translate("TranscriptionEngine", "El intervalo de transcripción no es válido.")
                 extract += ["-t", str(length)]
             track = settings.get("transcription_audio_track", 0)
             if isinstance(track, bool) or not isinstance(track, int) or track < 0:
-                return False, "La pista de audio debe ser un índice válido; Todas se expande en la cola."
+                return False, QCoreApplication.translate("TranscriptionEngine", "La pista de audio debe ser un índice válido; Todas se expande en la cola.")
             extract += ["-map", f"0:a:{track}", "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", wav]
             progress(0)
             ok, error = _run(extract, cancellation_event)
@@ -378,9 +380,9 @@ def run_transcription(input_file, output_file, settings, fps=0, duration_sec=0,
             if not ok:
                 version = vad_local_version() if settings.get("transcription_vad") else None
                 if version and "v" + version != VAD_MODEL["variant"] and not cancellation_event.is_set():
-                    error += (f"\n\nSe usó el detector de voz {version}, más nuevo que el probado "
-                              f"({VAD_MODEL['variant']}). Si el error sigue, elimínalo en Ajustes > Dependencias "
-                              "y vuelve a marcar Saltar silencios para instalar la versión probada.")
+                    error += "\n\n" + QCoreApplication.translate("TranscriptionEngine",
+                        "Se usó el detector de voz {0}, más nuevo que el probado ({1}). Si el error sigue, elimínalo en Ajustes > Dependencias "
+                        "y vuelve a marcar Saltar silencios para instalar la versión probada.").format(version, VAD_MODEL["variant"])
                 return False, "whisper.cpp: " + error
             if cancellation_event.is_set():
                 return False, "Cancelado"
@@ -391,7 +393,7 @@ def run_transcription(input_file, output_file, settings, fps=0, duration_sec=0,
             produced = output_base + ".json"
             # Un resultado vacío es válido (silencio); que falte el archivo no es un éxito.
             if not os.path.isfile(produced):
-                return False, "whisper.cpp no generó el archivo de salida."
+                return False, QCoreApplication.translate("TranscriptionEngine", "whisper.cpp no generó el archivo de salida.")
             transcript = transcript_formats.load_whisper_json(produced)
             staged = str(Path(temporary) / ("final" + Path(output_file).suffix))
             if mode == "none":
@@ -417,7 +419,7 @@ def run_transcription(input_file, output_file, settings, fps=0, duration_sec=0,
                 ok, error = _run(embed, cancellation_event, lambda p: progress(start + p * (99 - start) / 100),
                                  temporary, parse=_ffmpeg_progress(total))
                 if not ok:
-                    return False, ("No se pudieron incrustar los subtítulos. " + error) if not cancellation_event.is_set() else "Cancelado"
+                    return False, (QCoreApplication.translate("TranscriptionEngine", "No se pudieron incrustar los subtítulos.") + " " + error) if not cancellation_event.is_set() else "Cancelado"
             # Con transcription_name_language el nombre final depende del idioma, que solo
             # se conoce ahora: se devuelve en los ajustes para que la cola lo registre.
             final_output = output_file

@@ -33,7 +33,8 @@ permissions:
 
 # El mismo grupo en los workflows que suben al release, para que se encolen.
 concurrency:
-  group: publish-macos
+  # Al publicar se encolan; si solo se compila, cada sistema va por su lado.
+  group: ${{ inputs.publish && 'publish-macos' || github.workflow }}
   cancel-in-progress: false
   # Sin esto GitHub guarda una sola corrida en espera y la tercera cancela a la segunda.
   queue: max
@@ -88,21 +89,52 @@ jobs:
           path: app/dist/DowP-${{ steps.appver.outputs.version }}-x64-app.zip
           retention-days: 5
 
-      # Despues de subir el artifact, y sin hacer fallar la corrida: el build ya esta
-      # disponible aunque esta prueba falle, y aqui se ve el motivo. No impide publicar.
-      - name: Prueba de arranque (sin pantalla, 25 s)
+      # Despues de subir el artifact, y sin cortar la corrida: el build ya esta disponible
+      # aunque esta prueba falle. El ultimo paso la marca como fallida. Tiene que mostrar la
+      # ventana: seguir vivo no basta. El margen es para las dependencias del primer arranque.
+      - name: Prueba de arranque (hasta 180 s)
+        id: arranque
         continue-on-error: true
         run: |
-          QT_QPA_PLATFORM=offscreen app/dist/DowP.app/Contents/MacOS/DowP &
+          mkdir -p capturas
+          app/dist/DowP.app/Contents/MacOS/DowP > capturas/arranque.log 2>&1 &
           PID=$!
-          sleep 25
-          if kill -0 "$PID" 2>/dev/null; then
-            echo "Sigue abierto a los 25 s: arranca."
+          for _ in $(seq 180); do
+            if grep -q "Application main window shown" capturas/arranque.log; then break; fi
+            if ! kill -0 "$PID" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          sleep 5
+          screencapture -x capturas/dowp.png || true
+          cat capturas/arranque.log
+          if grep -q "Application main window shown" capturas/arranque.log \
+              && ! grep -q "Error no capturado" capturas/arranque.log && kill -0 "$PID" 2>/dev/null; then
+            echo "Ventana principal abierta: arranca."
             kill "$PID"
           else
-            wait "$PID"; echo "Se cerro solo, codigo $?"
+            echo "No llego a mostrar la ventana principal, o hubo un error."
+            kill "$PID" 2>/dev/null || true
             exit 1
           fi
+
+      # El lanzador todavia no va dentro del .dmg: aqui solo se comprueba que funciona en Mac.
+      - name: Compilar y probar el lanzador
+        id: lanzador
+        continue-on-error: true
+        run: |
+          python -m PyInstaller --noconfirm --distpath lanzador/dist --workpath lanzador/build \
+            app/quick_launcher/DowP_Quick.spec > lanzador.log 2>&1 || { tail -40 lanzador.log; exit 1; }
+          python tools/ci/probar_lanzador_mac.py app/dist/DowP.app/Contents/MacOS/DowP \
+            lanzador/dist/DowP_Quick/DowP_Quick capturas
+
+      - name: Subir capturas y registro
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-x64
+          path: capturas
+          if-no-files-found: ignore
+          retention-days: 5
 
       - name: Armar el .dmg (con acceso directo a Aplicaciones)
         if: ${{ inputs.publish }}
@@ -129,3 +161,10 @@ jobs:
             gh release create "v$VERSION" --repo "$REPO" --target "$GITHUB_SHA" --title "v$VERSION" --notes "" $FLAG
           fi
           gh release upload "v$VERSION" "app/dist/DowP-$VERSION-x64.dmg" --clobber --repo "$REPO"
+
+      - name: Resultado de las pruebas
+        if: ${{ steps.arranque.outcome != 'success' || steps.lanzador.outcome != 'success' }}
+        run: |
+          echo "Arranque de DowP: ${{ steps.arranque.outcome }}"
+          echo "Lanzador: ${{ steps.lanzador.outcome }}"
+          exit 1

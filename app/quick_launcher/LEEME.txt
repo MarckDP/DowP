@@ -1,0 +1,55 @@
+Lanzador de DowP (Windows; macOS escrito pero sin probar y sin compilar).
+Descarga enlaces y convierte archivos con el motor de DowP. Búsqueda, comprimir y lo demás: todavía no hacen nada.
+
+Abrir:      DowP_Quick.exe, junto a DowP.exe   (queda en la bandeja)
+Atajo:      Ctrl+Alt+D (Control+Opción+D en Mac). Se cambia con clic derecho en la bandeja o en DowP.
+            Todos están en DowP: Ajustes > Atajos de teclado > Lanzador; se aplican al momento.
+Modos:      Enter descarga en "Mejor compatible". Tab abre el panel de opciones; flechas para
+            elegir, Enter descarga, Tab lo cierra con lo elegido y Esc lo cierra sin cambiar nada.
+Botones:    Recortar (Ctrl+1), Solo audio (Ctrl+2), Miniatura (Ctrl+3).
+Calidades:  en el panel, "Analizar calidades" lee el enlace y muestra las que tiene de verdad, con su
+            peso, y el idioma si hay varios (flecha derecha desde cualquier calidad; izquierda vuelve). Valen para ese enlace; el siguiente vuelve a tus modos.
+Convertir:  en el panel, flecha izquierda desde cualquier calidad (derecha vuelve). Vale solo para ese enlace.
+            Enter elige y vuelve a las calidades; el siguiente Enter descarga.
+            MP4, MOV y MKV no pierden calidad si el códec cabe. Los de edición enseñan lo que pesarán.
+            Queda solo el convertido; si la conversión falla, queda lo descargado y se avisa.
+            Con un archivo soltado o pegado en la barra: Tab o "Convertir". El original no se toca.
+Audio:      "Mejor compatible" baja M4A (o MP3/WAV) sin convertir; si el sitio no tiene, convierte a M4A.
+            "Máxima calidad" baja la mejor pista tal cual: puede no abrir en tu editor.
+Etiqueta:   junto a los botones se lee el modo solo si no es el habitual (720p, Máx.…).
+Recorte:    arrastra las asas, o el tramo entero por dentro o por su agarre; o escribe 0:10 - 0:25
+            (vale desde el primer momento). Al soltar se ve el fotograma exacto de cada lado.
+            Ctrl+P reproduce el tramo a la izquierda; Ctrl+Mayús+P, sus últimos 2 segundos.
+            El altavoz y su barra son el volumen de lo que se escucha ahí, no el del clip. Se recuerda.
+            La tira es la de la barra de YouTube; otros sitios suelen no tener.
+            El lápiz abre la ventana de recorte de DowP, para varios fragmentos.
+Editores:   sobre la barra, los que DowP tiene activados en Integraciones. Apagado = cerrado (clic lo abre);
+            encendido = abierto (clic lo conecta); con línea verde = conectado, y ahí llega lo que descargues.
+            La luz enciende o apaga el envío. Funciona con DowP abierto o cerrado.
+Preparar:   si se abre antes que DowP, instala lo que falta (unos 340 MB) y lo muestra en la barra; lo que
+            pidas espera en cola. Una vez al día pone yt-dlp al día, si no hay nada en curso y DowP está cerrado.
+Carpeta:    la del Modo Rápido de DowP, o la que elijas con el icono de carpeta de la barra (solo cambia el lanzador).
+Al acabar:  clic en la fila abre el archivo; el icono, su carpeta. También se arrastra a un editor.
+Cerrar:     clic derecho en el icono de la bandeja > Salir (cancela lo que esté en curso)
+Historial:  lo descargado aparece en el de DowP con la marca "Lanzador", esté abierto o cerrado.
+Consola:    todo lo del lanzador sale en la consola de DowP como [Lanzador]; con DowP cerrado, al abrirlo.
+Actualizar: lo hace DowP, para los dos. El lanzador avisa una vez al día si hay versión nueva; al actualizar
+            se cierra solo y se vuelve a abrir. Mientras, se ve una ventana de progreso; abrir DowP la pone delante.
+Abrir DowP: el icono de la derecha de la barra; si ya está abierto, lo trae delante.
+Idioma:     el de DowP (español, inglés, portugués); si cambia, al volver a abrir la barra.
+            Los textos van en contexto "Launcher" con translate(...), en app/src/assets/translations.
+Ajustes:    %APPDATA%\DowP2\launcher.json      Registro: %APPDATA%\DowP2\logs\lanzador.log
+
+Va en la misma carpeta que su DowP.exe y solo usa ese (DowP.exe --quick-worker), nunca otro instalado.
+La configuración y los componentes (yt-dlp, ffmpeg) sí son los de DowP en el usuario.
+Compilar:   python build_cross_platform.py desde app   (compila DowP, el actualizador y el lanzador en app/dist/DowP)
+
+Archivos:   dowp_quick.py (ventana), clip.py (recorte),
+            downloads.py (cola y filas),
+            app/src/core/quick_launcher/ (descarga, convert.py = conversiones, atajo, ajustes, registro y avisos con DowP)
+Pruebas:    en app/tests/launcher
+            python test_convert.py   (cada conversión, con ffmpeg de verdad)
+            QT_QPA_PLATFORM=offscreen python test_proto.py captura.png
+            python test_size.py
+            QT_QPA_PLATFORM=offscreen python test_download.py {cola|cancelar|cierre|error|modos} CARPETA   (descargas reales)
+
