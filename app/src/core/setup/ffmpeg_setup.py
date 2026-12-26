@@ -163,7 +163,7 @@ def get_platform_info(variant="essentials", channel="recommended", version=None)
         }
     elif system == "darwin":
         # La fuente depende del procesador (ver _resolve_mac_download): Apple Silicon ->
-        # Martin Riedl (nativo arm64); Intel -> evermeet.
+        # Martin Riedl (nativo arm64); Intel -> evermeet, y Martin Riedl de respaldo.
         return {
             "os": "mac",
             "channel": channel,
@@ -263,7 +263,7 @@ def download_ffmpeg(variant=None, channel=None, keep_ffplay=None, version=None, 
                 target_ver = version or (FFMPEG_RECOMMENDED_VERSION if channel == "recommended" else None)
                 download_url = _resolve_windows_download_url(variant, channel, version=target_ver)
             elif info["os"] == "mac":
-                download_url, _ver = _resolve_mac_download("ffmpeg", channel)
+                download_url = _mac_download_url("ffmpeg", channel)
 
         if not download_url:
             logger.error("No se pudo resolver la URL de descarga para FFmpeg.")
@@ -276,7 +276,10 @@ def download_ffmpeg(variant=None, channel=None, keep_ffplay=None, version=None, 
 
         # 1. Descarga
         logger.info(f"Descargando FFmpeg ({variant} / {channel}) desde {download_url}")
-        download_file(download_url, temp_file, progress_callback=progress_callback)
+        if info["os"] == "mac":
+            _download_mac_zip("ffmpeg", channel, download_url, temp_file, progress_callback)
+        else:
+            download_file(download_url, temp_file, progress_callback=progress_callback)
 
         # 2. Extracción temporal
         logger.info("Extrayendo paquete de FFmpeg...")
@@ -381,7 +384,7 @@ def download_ffmpeg(variant=None, channel=None, keep_ffplay=None, version=None, 
 # fuentes publican ffmpeg y ffprobe en zips SEPARADOS, con "release" (estable) y
 # "snapshot" (desarrollo, el canal "nightly" de DowP).
 _EVERMEET_INFO_URL = "https://evermeet.cx/ffmpeg/info/{tool}/{kind}"
-_MARTIN_RIEDL_URL = "https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/{kind}/{tool}.zip"
+_MARTIN_RIEDL_URL = "https://ffmpeg.martin-riedl.de/redirect/latest/macos/{arch}/{kind}/{tool}.zip"
 
 
 def _mac_is_arm64() -> bool:
@@ -409,7 +412,7 @@ def _resolve_mac_download(tool: str, channel) -> tuple:
     y "latest" usan la estable."""
     kind = _mac_build_kind(channel)
     if _mac_is_arm64():
-        url = _MARTIN_RIEDL_URL.format(kind=kind, tool=tool)
+        url = _MARTIN_RIEDL_URL.format(arch="arm64", kind=kind, tool=tool)
         # El enlace fijo redirige al archivo real, cuya ruta lleva la versión:
         # /download/macos/arm64/<id>_9.0.2/ffmpeg.zip (o <id>_N-126556-g639ee84952).
         # GET sin seguir la redirección y cerrando enseguida (no baja el zip): a HEAD este
@@ -422,6 +425,38 @@ def _resolve_mac_download(tool: str, channel) -> tuple:
     res.raise_for_status()
     data = res.json()
     return data.get("download", {}).get("zip", {}).get("url"), data.get("version", "")
+
+
+def _mac_download_url(tool: str, channel) -> str:
+    """El enlace de `tool` para este Mac. Si evermeet no contesta, el de respaldo."""
+    try:
+        url = _resolve_mac_download(tool, channel)[0]
+        if url:
+            return url
+    except (requests.RequestException, ValueError) as e:
+        if _mac_is_arm64():
+            raise
+        logger.warning(f"FFmpeg: evermeet no contesta ({e}); se usa Martin Riedl.")
+    return "" if _mac_is_arm64() else _mac_backup_url(tool, channel)
+
+
+def _mac_backup_url(tool: str, channel) -> str:
+    """Martin Riedl tambien compila para Intel ("amd64")."""
+    return _MARTIN_RIEDL_URL.format(arch="amd64", kind=_mac_build_kind(channel), tool=tool)
+
+
+def _download_mac_zip(tool: str, channel, url: str, dest: str, progress_callback=None) -> None:
+    """evermeet rechaza las descargas en varias conexiones (429) y despues bloquea un rato:
+    una sola, y si aun asi falla, la otra fuente."""
+    if "evermeet" not in url:
+        download_file(url, dest, progress_callback=progress_callback)
+        return
+    try:
+        download_file(url, dest, progress_callback=progress_callback, connections=1)
+    except Exception as e:
+        backup = _mac_backup_url(tool, channel)
+        logger.warning(f"FFmpeg: evermeet no dejo descargar {tool} ({e}); se usa {backup}")
+        download_file(backup, dest, progress_callback=progress_callback)
 
 
 def _macho_cpu(path: str) -> str:
@@ -452,12 +487,12 @@ def _install_mac_ffprobe(ffmpeg_dir: str, channel="recommended") -> bool:
     Devuelve True si quedó instalado."""
     temp_zip = os.path.join(ffmpeg_dir, "ffprobe_temp.zip")
     try:
-        url, _ver = _resolve_mac_download("ffprobe", channel)
+        url = _mac_download_url("ffprobe", channel)
         if not url:
             logger.warning("FFmpeg: no se obtuvo el enlace de ffprobe para macOS.")
             return False
         logger.info(f"FFmpeg: descargando ffprobe (macOS) desde {url}")
-        download_file(url, temp_zip)
+        _download_mac_zip("ffprobe", channel, url, temp_zip)
         target = os.path.join(ffmpeg_dir, "ffprobe")
         with zipfile.ZipFile(temp_zip, "r") as zf:
             member = next((n for n in zf.namelist() if os.path.basename(n) == "ffprobe"), None)
