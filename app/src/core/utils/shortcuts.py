@@ -8,7 +8,8 @@ los rehace solos cuando el usuario cambia la tecla en Ajustes > Atajos de teclad
 
 En la configuración solo se guardan las acciones que el usuario cambió
 ("shortcuts": {id: ["Ctrl+Z", ...]}), así un cambio futuro de los valores por
-defecto no pisa lo personalizado. Las teclas se guardan en PortableText
+defecto no pisa lo personalizado. Las del lanzador van en su propio archivo (ver
+core/quick_launcher/settings.py), y se le avisa para que las use al momento. Las teclas se guardan en PortableText
 ("Ctrl+Shift+Z"): Qt las traduce a Cmd en macOS."""
 import sys
 from dataclasses import dataclass, field
@@ -16,13 +17,16 @@ from dataclasses import dataclass, field
 from PySide6.QtCore import QObject, Qt, Signal, QT_TRANSLATE_NOOP, QCoreApplication
 from PySide6.QtGui import QKeySequence, QShortcut
 
+from core.quick_launcher import control, hotkeys, settings as launcher_settings
 from core.utils.config_manager import get_config, save_config
 
 CONFIG_KEY = "shortcuts"
 _CTX = "Shortcuts"
 
 SECTION_IMAGE_EDITOR = "image_editor"
+SECTION_LAUNCHER = "launcher"
 SECTIONS = {
+    SECTION_LAUNCHER: QT_TRANSLATE_NOOP("Shortcuts", "Lanzador"),
     SECTION_IMAGE_EDITOR: QT_TRANSLATE_NOOP("Shortcuts", "Herramientas de Imagen"),
 }
 
@@ -34,12 +38,31 @@ class ShortcutAction:
     name: str                      # sin traducir (QT_TRANSLATE_NOOP); ver display_name()
     defaults: tuple = field(default_factory=tuple)
     editable: bool = True
+    is_global: bool = False        # funciona con cualquier programa delante: lo registra el sistema
+
+    @property
+    def max_keys(self) -> int:
+        return 1 if self.is_global else MAX_KEYS_PER_ACTION
 
     def display_name(self) -> str:
         return QCoreApplication.translate(_CTX, self.name)
 
 
+MAX_KEYS_PER_ACTION = 2  # tecla principal + alternativa
+
 ACTIONS = [
+    ShortcutAction("launcher.open", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Abrir el lanzador (desde cualquier programa)"),
+                   is_global=True),
+    ShortcutAction("launcher.cut", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Recortar un fragmento"), ("Ctrl+1",)),
+    ShortcutAction("launcher.audio", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Solo audio"), ("Ctrl+2",)),
+    ShortcutAction("launcher.thumb", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Solo la miniatura"), ("Ctrl+3",)),
+    ShortcutAction("launcher.download", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Descargar"), ("Return",), editable=False),
+    ShortcutAction("launcher.options", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Opciones y calidades"), ("Tab",), editable=False),
+    ShortcutAction("launcher.languages", SECTION_LAUNCHER,
+                   QT_TRANSLATE_NOOP("Shortcuts", "Idiomas de la calidad marcada (y volver)"), ("Right", "Left"), editable=False),
+    ShortcutAction("launcher.play", SECTION_LAUNCHER,
+                   QT_TRANSLATE_NOOP("Shortcuts", "Reproducir el recorte (o solo su final)"), ("Ctrl+P", "Ctrl+Shift+P"), editable=False),
+    ShortcutAction("launcher.back", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Volver / cerrar"), ("Esc",), editable=False),
     ShortcutAction("editor.tool.select", SECTION_IMAGE_EDITOR, QT_TRANSLATE_NOOP("Shortcuts", "Seleccionar"), ("V",)),
     ShortcutAction("editor.tool.shapes_cycle", SECTION_IMAGE_EDITOR,
                    QT_TRANSLATE_NOOP("Shortcuts", "Herramientas de forma (cambia entre Rectángulo, Elipse y Línea)"), ("U",)),
@@ -71,22 +94,33 @@ ACTIONS = [
 ]
 _BY_ID = {a.id: a for a in ACTIONS}
 
-MAX_KEYS_PER_ACTION = 2  # tecla principal + alternativa
-
 
 def action(action_id: str) -> ShortcutAction:
     return _BY_ID[action_id]
 
 
-def _overrides() -> dict:
-    return dict(get_config().get(CONFIG_KEY) or {})
+def _overrides(section: str) -> dict:
+    saved = launcher_settings.load().get("atajos") if section == SECTION_LAUNCHER else get_config().get(CONFIG_KEY)
+    return dict(saved) if isinstance(saved, dict) else {}
+
+
+def _save_overrides(section: str, overrides: dict):
+    if section == SECTION_LAUNCHER:
+        launcher_settings.save("atajos", overrides or None)
+        control.tell({"reload": True})
+    else:
+        config = get_config()
+        config[CONFIG_KEY] = overrides
+        save_config(config)
 
 
 def get_keys(action_id: str) -> list[str]:
     """Teclas actuales (PortableText) de la acción: las del usuario o las de fábrica."""
     act = _BY_ID[action_id]
+    if act.is_global:
+        return [hotkeys.portable(launcher_settings.load_hotkey())]
     if act.editable:
-        custom = _overrides().get(action_id)
+        custom = _overrides(act.section).get(action_id)
         if custom is not None:
             return [k for k in custom if k][:MAX_KEYS_PER_ACTION]
     return list(act.defaults)
@@ -140,7 +174,42 @@ def display_keys(action_id: str) -> str:
 
 
 def is_customized(action_id: str) -> bool:
-    return action_id in _overrides()
+    act = _BY_ID[action_id]
+    if act.is_global:
+        return hotkeys.portable(launcher_settings.load_hotkey()) != hotkeys.portable(hotkeys.DEFAULT)
+    return action_id in _overrides(act.section)
+
+
+def key_problem(action_id: str, key: str) -> str:
+    """Por qué esa tecla no sirve para la acción, o "" si vale. El lanzador es un campo de texto: ahí una
+    letra suelta o las de copiar y pegar dejarían de escribir o de editar."""
+    if _BY_ID[action_id].section != SECTION_LAUNCHER or not key:
+        return ""
+    combo = QKeySequence(key, QKeySequence.PortableText)[0]
+    if not combo.keyboardModifiers() & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier) \
+            and not Qt.Key_F1 <= combo.key() <= Qt.Key_F24:
+        return QCoreApplication.translate(_CTX, "En el lanzador los atajos llevan Ctrl o Alt, para no estorbar al escribir.")
+    sequence = QKeySequence(combo)
+    if any(sequence in QKeySequence.keyBindings(standard) for standard in (
+            QKeySequence.Copy, QKeySequence.Cut, QKeySequence.Paste, QKeySequence.SelectAll, QKeySequence.Undo, QKeySequence.Redo)):
+        return QCoreApplication.translate(_CTX, "Esa combinación ya sirve para editar el texto del lanzador.")
+    return ""
+
+
+def set_hotkey(spec: dict) -> str:
+    """Cambia el atajo global del lanzador. Devuelve el motivo si no se puede, o ""."""
+    current = launcher_settings.load_hotkey()
+    if hotkeys.portable(spec) != hotkeys.portable(current):
+        reason = hotkeys.problem(spec)
+        if reason:
+            return reason
+        if not hotkeys.is_free(spec):
+            return QCoreApplication.translate(_CTX, "«{0}» ya lo usa otro programa. Prueba otro.").format(
+                native_text(hotkeys.portable(spec)))
+        launcher_settings.save("atajo", None if hotkeys.portable(spec) == hotkeys.portable(hotkeys.DEFAULT) else spec)
+        control.tell({"reload": True})
+        registry.changed.emit("launcher.open")
+    return ""
 
 
 def find_conflict(section: str, key: str, exclude_id: str | None = None) -> str | None:
@@ -164,29 +233,33 @@ registry = _Registry()
 
 def set_keys(action_id: str, keys: list[str]):
     act = _BY_ID[action_id]
-    if not act.editable:
+    if not act.editable or act.is_global:
         return
     keys = [k for k in keys if k][:MAX_KEYS_PER_ACTION]
-    config = get_config()
-    overrides = dict(config.get(CONFIG_KEY) or {})
+    overrides = _overrides(act.section)
     if keys == list(act.defaults):
         overrides.pop(action_id, None)
     else:
         overrides[action_id] = keys
-    config[CONFIG_KEY] = overrides
-    save_config(config)
+    _save_overrides(act.section, overrides)
     registry.changed.emit(action_id)
 
 
-def reset(action_id: str):
+def reset(action_id: str) -> str:
+    """Devuelve el motivo si no se pudo (solo le pasa al atajo global), o ""."""
+    if _BY_ID[action_id].is_global:
+        return set_hotkey(hotkeys.DEFAULT)
     set_keys(action_id, list(_BY_ID[action_id].defaults))
+    return ""
 
 
-def reset_all():
-    config = get_config()
-    config[CONFIG_KEY] = {}
-    save_config(config)
+def reset_all() -> str:
+    for section in SECTIONS:
+        if _overrides(section):
+            _save_overrides(section, {})
+    problem = set_hotkey(hotkeys.DEFAULT)
     registry.changed.emit("")
+    return problem
 
 
 class ShortcutBinder(QObject):

@@ -101,6 +101,80 @@ def wait_for_pid_exit(pid: int, timeout: float | None = None) -> bool:
     return True
 
 
+def _processes_in(folder: str) -> list:
+    """[(pid, ruta)] de los programas abiertos desde `folder` (solo Windows)."""
+    from ctypes import wintypes
+    kernel32, psapi = ctypes.WinDLL("kernel32"), ctypes.WinDLL("psapi")
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+    kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel32.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR,
+                                                    ctypes.POINTER(wintypes.DWORD)]
+    pids, used = (wintypes.DWORD * 8192)(), wintypes.DWORD()
+    psapi.EnumProcesses(pids, ctypes.sizeof(pids), ctypes.byref(used))
+    inside, found = os.path.normcase(os.path.abspath(folder)) + os.sep, []
+    for pid in pids[:used.value // ctypes.sizeof(wintypes.DWORD)]:
+        handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            continue
+        name, size = ctypes.create_unicode_buffer(32768), wintypes.DWORD(32768)
+        if (kernel32.QueryFullProcessImageNameW(handle, 0, name, ctypes.byref(size))
+                and os.path.normcase(name.value).startswith(inside)):
+            found.append((pid, name.value))
+        kernel32.CloseHandle(handle)
+    return found
+
+
+def wait_until_unused(install_dir: str, timeout: float) -> list:
+    """Espera a que se cierre todo lo abierto desde la instalacion (el lanzador y lo que tenga en
+    marcha tardan un momento mas que DowP). Devuelve lo que siga abierto al agotar `timeout`."""
+    if platform.system() != "Windows":
+        return []
+    deadline = time.monotonic() + timeout
+    while True:
+        left = _processes_in(install_dir)
+        if not left or time.monotonic() >= deadline:
+            return left
+        time.sleep(0.2)
+
+
+def shows_startup_error(pid: int) -> bool:
+    """Si `pid` esta mostrando el error de arranque de PyInstaller. Con esa ventana abierta el proceso
+    sigue vivo, y una version que no arranca pasaba por buena."""
+    if platform.system() != "Windows":
+        return False
+    from ctypes import wintypes
+    user32, hwnd = ctypes.WinDLL("user32"), None
+    user32.FindWindowExW.restype = wintypes.HWND
+    user32.FindWindowExW.argtypes = [wintypes.HWND, wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR]
+    while True:
+        hwnd = user32.FindWindowExW(None, hwnd, None, "Unhandled exception in script")
+        if not hwnd:
+            return False
+        owner = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(wintypes.HWND(hwnd), ctypes.byref(owner))
+        if owner.value == pid:
+            return True
+
+
+def shows_window(pid: int) -> bool:
+    """Si `pid` ya tiene algo en pantalla (la presentacion de DowP o su ventana)."""
+    if platform.system() != "Windows":
+        return False
+    from ctypes import wintypes
+    user32, found = ctypes.WinDLL("user32"), []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def look(hwnd, _):
+        owner = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(wintypes.HWND(hwnd), ctypes.byref(owner))
+        if owner.value == pid and user32.IsWindowVisible(wintypes.HWND(hwnd)):
+            found.append(hwnd)
+        return not found
+
+    user32.EnumWindows(look, 0)
+    return bool(found)
+
+
 def spawn_detached(exe_path: str, args: list) -> int:
     """Lanza exe_path totalmente desligado de este proceso -- tiene que seguir
     vivo aunque el padre termine (el padre esta a punto de salir a proposito,

@@ -466,8 +466,7 @@ class CompressPanel(QWidget):
         frame_container, cv = self._card_frame(self.tr("Contenedor de salida"), page)
         self.combo_manual_container = AutoPopupComboBox(frame_container)
         self._setup_fixed_combo(self.combo_manual_container)
-        self.combo_manual_container.currentIndexChanged.connect(self._on_manual_changed)
-        self.combo_manual_container.activated.connect(self._on_container_touched)
+        self.combo_manual_container.currentIndexChanged.connect(self._on_manual_container_changed)
         cv.addWidget(self.combo_manual_container)
         lbl_container_hint = QLabel(self.tr("Solo se muestran los contenedores compatibles con los códecs elegidos."), frame_container)
         lbl_container_hint.setObjectName("mutedLabel")
@@ -611,8 +610,12 @@ class CompressPanel(QWidget):
         ext = os.path.splitext(self._source_filepath)[1]
         return normalize_container(ext) if ext else None
 
-    def _on_container_touched(self, *_args):
+    def _on_manual_container_changed(self, *_args):
+        if self._building:
+            return
+        # Antes que nada: lo siguiente rehace la lista y sin esto se perdía lo recién elegido.
         self._container_touched = True
+        self._on_manual_changed()
 
     def _reload_manual_containers(self):
         self._building = True

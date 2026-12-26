@@ -456,7 +456,8 @@ class SettingsTab(QWidget):
         box.setWindowTitle(self.tr("Actualización lista"))
         box.setText(self.tr("DowP {0} está lista. ¿Reiniciar ahora para aplicarla?").format(self.offered_version()))
         detail = self.tr("DowP se cerrará y volverá a abrirse solo en unos segundos. No lo abras a mano mientras tanto.")
-        running = self._running_jobs()
+        from core.quick_launcher import control
+        running = self._running_jobs() + control.active_downloads()  # el lanzador también se cierra
         if running:
             detail = self.tr("Hay {0} tarea(s) en curso: si reinicias ahora, se interrumpirán.").format(running) + "\n\n" + detail
         box.setInformativeText(detail)
@@ -573,10 +574,17 @@ class SettingsTab(QWidget):
 
         self._update_state = "applying"
         self.update_button.setEnabled(False)
+        from core.quick_launcher import control
         try:
+            control.close_for_update(state_dir)
             j = journal_mod.build_journal(
                 self._update_info, install_dir, staging_dir, state_dir, relaunch_exe=sys.executable
             )
+            try:
+                from core.updater.window_look import look
+                j["look"] = look()
+            except Exception as e:  # solo es el aspecto de la ventana de progreso
+                logger.warning(f"Updater: la ventana de progreso saldrá con los colores de fábrica: {e}")
             journal_mod.write_journal(j, state_dir)
             logger.info("Updater: actualizacion descargada y verificada, entregando al helper y cerrando.")
             hand_off_to_helper(state_dir, install_dir, os.getpid(), sys.executable)
@@ -588,6 +596,7 @@ class SettingsTab(QWidget):
                 journal_mod.clear_journal(state_dir)
             except OSError as clear_error:
                 logger.error(f"Updater: no se pudo quitar el journal: {clear_error}")
+            control.reopen_after_update(state_dir)
             self.update_button.setEnabled(True)
             self._offer_installer(self._update_info)
             self._ask_installer_after_failure()

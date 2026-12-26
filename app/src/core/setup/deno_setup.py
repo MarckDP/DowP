@@ -94,7 +94,13 @@ def download_deno(progress_callback=None):
         # 2. Extraction
         logger.info("Extracting Deno package...")
         with zipfile.ZipFile(temp_zip, 'r') as zip_ref:
-            zip_ref.extractall(deno_dir)
+            # Aparte y luego en su sitio: si se corta a medias, no queda un ejecutable roto
+            # que la próxima vez se dé por instalado.
+            partial_dir = os.path.join(deno_dir, "temp_extract")
+            zip_ref.extractall(partial_dir)
+        for name in os.listdir(partial_dir):
+            os.replace(os.path.join(partial_dir, name), os.path.join(deno_dir, name))
+        os.rmdir(partial_dir)
         
         # 3. Unix Permissions
         deno_exe = os.path.join(deno_dir, binary_name)

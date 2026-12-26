@@ -73,6 +73,7 @@ def build_quick_request_data(url, title, mode, quality, output_path,
         "playlist_title": playlist_title,
         "force_audio_extract": mode_selector == "audio_only",
         "audio_ext": "mp3" if mode_selector == "audio_only" and quality in ("320", "192", "128") else None,
+        "audio_bitrate": quality if mode_selector == "audio_only" and quality in ("320", "192", "128") else None,
         "video_ext": "mp4" if mode_selector != "audio_only" else None,
         # Unir video y audio siempre en MP4, también cuando no hay título para predecir
         # la ruta (playlists, o si falla la consulta del título): sin esto yt-dlp elegía

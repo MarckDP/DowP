@@ -942,6 +942,7 @@ class QueueWorker(QThread):
                 "is_playlist": True,
                 "force_audio_extract": (mode == "audio_only"),
                 "audio_ext": "mp3" if mode == "audio_only" and quality in ["320", "192", "128"] else None,
+                "audio_bitrate": quality if mode == "audio_only" and quality in ["320", "192", "128"] else None,
                 "video_ext": "mp4" if mode != "audio_only" else None,
                 "download_thumbnail_file": False, # Hacemos la descarga directa nosotros
                 "conflict_policy": conflict_policy,

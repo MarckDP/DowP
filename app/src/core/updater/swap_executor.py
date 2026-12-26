@@ -103,8 +103,8 @@ def _apply_one(op: dict, install_dir: str) -> None:
         op["result"] = RESULT_NOOP
 
 
-def apply_journal(journal: dict, state_dir: str) -> None:
-    """Lanza SwapError (o cualquier excepcion de E/S) si algo falla -- quien
+def apply_journal(journal: dict, state_dir: str, progress=None) -> None:
+    """`progress(hechas, total)` se llama tras cada operacion. Lanza SwapError (o cualquier excepcion de E/S) si algo falla -- quien
     llama debe capturarla y ejecutar rollback_journal sobre el mismo journal."""
     install_dir = journal["install_dir"]
     for op in journal["operations"]:
@@ -116,11 +116,14 @@ def apply_journal(journal: dict, state_dir: str) -> None:
     write_journal(journal, state_dir)
     saved = time.monotonic()
 
-    for op in journal["operations"]:
+    total = len(journal["operations"])
+    for number, op in enumerate(journal["operations"], 1):
         if op["done"]:
             continue
         _apply_one(op, install_dir)
         op["done"] = True
+        if progress:
+            progress(number, total)
         if time.monotonic() - saved >= JOURNAL_SAVE_SECONDS:
             write_journal(journal, state_dir)
             saved = time.monotonic()

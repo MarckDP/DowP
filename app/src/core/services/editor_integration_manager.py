@@ -83,6 +83,8 @@ class EditorIntegrationManager(QObject):
     media_pushed_from_editor = Signal(list, str)
     # Se emite cuando cambia el estado de proceso en el SO {app_id: bool}
     process_status_changed = Signal(dict)
+    # Auto-enviar encendido o apagado, desde DowP o desde el lanzador
+    auto_send_changed = Signal(bool)
     
     _instance = None
 
@@ -115,6 +117,11 @@ class EditorIntegrationManager(QObject):
     @classmethod
     def get_instance(cls):
         return cls._instance
+
+    def set_auto_send(self, enabled):
+        if enabled != self.is_auto_send_enabled:
+            self.is_auto_send_enabled = enabled
+            self.auto_send_changed.emit(enabled)
 
     def _on_adobe_client_registered(self, sid, app_id):
         if app_id in ('premiere', 'aftereffects', 'photoshop'):
@@ -393,7 +400,7 @@ class EditorIntegrationManager(QObject):
         return False
 
     def process_raw_download(self, final_filepath, request_data):
-        """Empaqueta y envía un archivo descargado al editor activo."""
+        """Empaqueta y envía un archivo descargado al editor activo. Devuelve True si salió."""
         if not final_filepath:
             return
             
@@ -598,10 +605,10 @@ class EditorIntegrationManager(QObject):
 
         if len(file_packages) == 1:
             logger.info(f"[EditorManager] Paquete listo para enviar: {file_packages[0]}")
-            self.send_file(file_packages[0])
+            return self.send_file(file_packages[0])
         else:
             # Se listan los paquetes igual que en el envío individual: sin esto, un lote
             # que sale de la app pero no aparece en el editor no dejaba forma de saber
             # desde el log si el problema era lo que se mandó o lo que hizo el panel.
             logger.info(f"[EditorManager] Lote de {len(file_packages)} archivos (fragmentos) listos para enviar: {file_packages}")
-            self.send_batch(file_packages)
+            return self.send_batch(file_packages)

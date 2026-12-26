@@ -388,23 +388,25 @@ class DownloaderMaster:
     def _recover_from_youtube_block(self, yt_dlp, url, ydl_opts, first_err, request_data):
         """Recupera una descarga que YouTube bloqueó. Devuelve (info, ydl).
 
-        1. Si fue un 403 del CDN, se repite UNA vez con los mismos clientes: con PO token
-           el cliente mweb es el único que ofrece la máxima calidad (4K, AV1) y su 403 es
-           intermitente -- una extracción nueva trae URLs y token nuevos.
+        1. Si fue un 403 del CDN o se perdió un trozo, se repite UNA vez con los mismos
+           clientes: con PO token el cliente mweb es el único que ofrece la máxima calidad
+           (4K, AV1) y su 403 es intermitente -- una extracción nueva trae URLs y token nuevos.
         2. Si no (o si vuelve a fallar), los otros perfiles de clientes (ver
            _run_fallbacks), salvo ante un 429 o la verificación de edad. Un cliente
            alternativo puede recibir solo formatos de menor calidad (SABR), y antes eso
            pasaba en silencio: "Máxima calidad" terminaba bajando un 1080p H.264. Ahora
            se compara la resolución obtenida con la que se iba a bajar y, si es menor,
            queda en self._quality_warning para avisar en la fila."""
-        from core.ytdlp_logic.resilient_downloader import is_cdn_forbidden_error, is_youtube_access_error
+        from core.ytdlp_logic.resilient_downloader import (
+            is_cdn_forbidden_error, is_media_lost_error, is_youtube_access_error)
 
         err = first_err
-        if is_cdn_forbidden_error(err):
+        if is_cdn_forbidden_error(err) or is_media_lost_error(err):
             logger.warning(
                 f"DownloaderMaster: YouTube bloqueó el intento inicial ({err}). "
                 f"Reintentando con el mismo cliente (URLs y token nuevos)...")
             self._wait_cancellable(self._SAME_CLIENT_RETRY_DELAY_S)
+            self._discard_shared_partials(err)
             try:
                 ydl = yt_dlp.YoutubeDL(ydl_opts)
                 with ydl:
@@ -506,6 +508,7 @@ class DownloaderMaster:
             logger.warning(f"DownloaderMaster: Reintentando con "
                            f"{f'el perfil de clientes {profile!r}' if profile else 'opciones alternativas'} "
                            f"(falló: {last_err})")
+            self._discard_shared_partials(last_err)
             try:
                 result = run(opts)
             except DownloadCancelledError:
@@ -520,6 +523,41 @@ class DownloaderMaster:
                 self._client_profile = profile
             return result
         raise last_err
+
+    # "Título.f137.mp4.part": el nombre lleva el formato, otro formato no lo reutiliza.
+    _FORMAT_IN_NAME_RE = re.compile(r"\.f[\w-]+\.\w+\.(?:part|ytdl)$")
+
+    def _discard_shared_partials(self, err):
+        """Borra lo que dejó a medias el intento anterior antes de probar otro perfil.
+
+        Un formato combinado baja a "Título.mp4.part", sin su ID en el nombre: si el otro
+        perfil trae otra calidad, yt-dlp retomaría esos trozos y saldría un video mezclado.
+        Los streams separados llevan el ID y se conservan (se pueden retomar)."""
+        # El traceback retiene los frames de yt-dlp y con ellos el .part abierto, que
+        # Windows no deja borrar. El mensaje, que es lo que se usa después, se conserva.
+        # (traceback.clear_frames no alcanza: la función del frame retiene sus closures.)
+        pending, seen = [err], set()
+        while pending:
+            exc = pending.pop()
+            if exc is None or id(exc) in seen:
+                continue
+            seen.add(id(exc))
+            pending += [exc.__cause__, exc.__context__]
+            exc_info = getattr(exc, "exc_info", None)  # DownloadError de yt-dlp
+            if exc_info and exc_info[1] is not None:
+                pending.append(exc_info[1])
+                exc.exc_info = (exc_info[0], exc_info[1], None)
+            exc.__traceback__ = None
+        from core.utils.cleanup_manager import CleanupManager
+        for tmp in list(self._touched_tmp):
+            if self._FORMAT_IN_NAME_RE.search(tmp):
+                continue
+            stale = [tmp, *glob.glob(glob.escape(tmp) + "-Frag*")]
+            if tmp.endswith(".part"):
+                stale.append(tmp[:-len(".part")] + ".ytdl")
+            for path in stale:
+                if os.path.isfile(path) and not CleanupManager.safe_remove(path):
+                    logger.warning(f"DownloaderMaster: No se pudo borrar el parcial {path}")
 
     def _probe_selected_height(self, yt_dlp, url, ydl_opts):
         """Resolución que elegirían los clientes originales, sin descargar nada (una
@@ -536,6 +574,15 @@ class DownloaderMaster:
         except Exception as e:
             logger.debug(f"DownloaderMaster: No se pudo consultar la calidad original: {e}")
             return None
+
+    # Con las pausas de abajo son unos 23 s de paciencia por fragmento.
+    _DOWNLOAD_RETRIES = 5
+
+    def _download_retry_pause(self, n):
+        """Espera 1, 2, 4, 8, 8 s antes de repetir. La hace DowP, y no yt-dlp (por eso
+        devuelve 0), para que Cancelar responda durante la espera."""
+        self._wait_cancellable(min(2 ** n, 8))
+        return 0
 
     def _wait_cancellable(self, seconds):
         deadline = time.monotonic() + seconds
@@ -702,8 +749,19 @@ class DownloaderMaster:
             'quiet': False,
             'noprogress': True,
             'concurrent_fragment_downloads': 5,
-            'fragment_retries': 2,
-            'retries': 2,
+            # Los servidores rechazan a ratos fragmentos sueltos (YouTube, con HTTP 401).
+            # Reintentar sin pausa agotaba los intentos al instante: hay que esperar.
+            # yt-dlp los cuenta por separado: 'fragment' son los HTTP 4xx de un fragmento;
+            # 'http', los 5xx y las conexiones cortadas, sea un fragmento o un archivo entero.
+            'fragment_retries': self._DOWNLOAD_RETRIES,
+            'retries': self._DOWNLOAD_RETRIES,
+            'retry_sleep_functions': {
+                'fragment': lambda n: self._download_retry_pause(n),
+                'http': lambda n: self._download_retry_pause(n),
+            },
+            # Por defecto yt-dlp se salta el fragmento que no pudo bajar y sigue: el video
+            # quedaba cortado y marcado como "Completado". Mejor un error que eso.
+            'skip_unavailable_fragments': False,
             'restrictfilenames': True,
             'downloader': 'native',
         })
@@ -927,10 +985,19 @@ class DownloaderMaster:
             else:
                 pref_codec = 'best'
 
+            # Los kbps pedidos. 'best' no significa "la mejor": yt-dlp lo ignora y ffmpeg
+            # usa su valor por defecto (128 kbps en MP3).
+            pref_quality = data.get("audio_bitrate") or 'best'
+            if data.get("audio_for_editors"):
+                # MP3 y WAV se quedan como están; lo demás acaba en M4A. Si ya es AAC, yt-dlp
+                # lo copia sin convertir: los 256 kbps solo valen cuando no hay otro remedio.
+                pref_codec = 'mp3>mp3/wav>wav/m4a'
+                pref_quality = '256'
+
             ydl_opts['postprocessors'].append({
                 'key': 'FFmpegExtractAudio',
                 'preferredcodec': pref_codec, 
-                'preferredquality': 'best',
+                'preferredquality': pref_quality,
             })
             logger.info(f"DownloaderMaster: Configurando extracción de audio para medio combinado o playlist. Codec: {pref_codec}")
             
@@ -1671,6 +1738,7 @@ class DownloaderMaster:
             if not pending:
                 break
             fallback_opts["playlist_items"] = ",".join(str(i) for i in pending)
+            self._discard_shared_partials(None)
             try:
                 with yt_dlp.YoutubeDL(fallback_opts) as ydl_fallback:
                     ydl_fallback.extract_info(url, download=True)
@@ -1723,10 +1791,18 @@ class DownloaderMaster:
     # "[info] Writing video thumbnail 42 to: C:\...\Título.webp" (también "playlist
     # thumbnail"): yt-dlp no avisa de las miniaturas por el hook de progreso, solo así.
     _THUMB_WRITTEN_RE = re.compile(r"Writing .*?thumbnail\b.*? to: (.+)$")
+    # Si falla ya el primer fragmento, el hook de progreso no llega a correr y este aviso
+    # es la única pista del .part y el .ytdl que hay que limpiar.
+    _DESTINATION_RE = re.compile(r"^\[download\] Destination: (.+)$")
 
     def _on_ytdlp_message(self, msg):
         from core.ytdlp_logic.analyzer import strip_ansi_codes
-        match = self._THUMB_WRITTEN_RE.search(strip_ansi_codes(str(msg)).strip())
+        text = strip_ansi_codes(str(msg)).strip()
+        destination = self._DESTINATION_RE.search(text)
+        if destination and hasattr(self, "_touched_tmp"):
+            path = destination.group(1).strip()
+            self._touched_tmp.update({path + ".part", path + ".ytdl"})
+        match = self._THUMB_WRITTEN_RE.search(text)
         if match and hasattr(self, "_touched_thumbs"):
             self._touched_thumbs.add(os.path.splitext(match.group(1).strip())[0])
 

@@ -158,8 +158,10 @@ def download_potprovider(progress_callback=None):
         logger.info(f"PotProvider: descargando binario desde {binary_url}")
         binary_path = get_binary_path()
         # El binario es el 80% del progreso total; el plugin, el 20% restante.
-        download_file(binary_url, binary_path, progress_callback=progress_callback,
+        # A un .part primero: un binario cortado a medias parecería instalado.
+        download_file(binary_url, binary_path + ".part", progress_callback=progress_callback,
                       progress_range=(0, 80))
+        os.replace(binary_path + ".part", binary_path)
 
         # Permisos de ejecución en Unix
         if platform.system().lower() != "windows":

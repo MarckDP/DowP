@@ -150,7 +150,8 @@ def should_try_next_profile(error_msg):
         from core.ytdlp_logic.resilient_downloader import local_ffmpeg_error
         if local_ffmpeg_error(lowered):
             return False
-    return bool(markers)
+    from core.ytdlp_logic.resilient_downloader import is_media_lost_error
+    return bool(markers) or is_media_lost_error(lowered)
 
 
 def youtube_video_id(url):

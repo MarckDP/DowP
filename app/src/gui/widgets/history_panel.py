@@ -361,7 +361,8 @@ class HistoryCardDelegate(QStyledItemDelegate):
         painter.drawRoundedRect(srect, sh / 2, sh / 2)
         painter.drawText(srect, Qt.AlignCenter, status_text)
 
-        meta = " · ".join(p for p in (_domain(entry.get("url")), _relative_time(entry.get("updated_at"))) if p)
+        origin = QCoreApplication.translate("HistoryPanel", "Lanzador") if entry.get("source") == "launcher" else ""
+        meta = " · ".join(p for p in (origin, _domain(entry.get("url")), _relative_time(entry.get("updated_at"))) if p)
         meta_width = srect.left() - 6 - text_left
         painter.setPen(self.c_muted)
         painter.drawText(QRect(text_left, bottom - sh, meta_width, sh), Qt.AlignLeft | Qt.AlignVCenter,

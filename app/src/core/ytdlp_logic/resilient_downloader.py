@@ -55,6 +55,16 @@ def local_ffmpeg_error(error_msg: object) -> str | None:
                 if code in ((-errno) & 0xFF, (-errno) & 0xFFFFFFFF))
 
 
+# yt-dlp se rindió con el medio (o un trozo) tras agotar los reintentos, sea cual sea el
+# código HTTP. No depende de qué error use YouTube esta semana: el 401 de fragmentos
+# (2026-12) no estaba en ninguna lista y la descarga moría sin probar otro perfil.
+_MEDIA_LOST_RE = re.compile(r"\[download\] got error:.*giving up after|fragment \d+ not found, unable to continue")
+
+
+def is_media_lost_error(error_msg: object) -> bool:
+    return bool(_MEDIA_LOST_RE.search(str(error_msg or "").lower()))
+
+
 def is_youtube_access_error(url: str, error_msg: object) -> bool:
     """Detecta si el error es un bloqueo temporal de YouTube que admite un cliente alternativo."""
     if not url:
@@ -65,7 +75,11 @@ def is_youtube_access_error(url: str, error_msg: object) -> bool:
         logger.warning(f"Resiliencia: ffmpeg falló por un error del equipo ({local_ffmpeg_error(lowered)}), "
                        "no de YouTube: no se reintenta con otros clientes.")
         return False
-    return bool(markers)
+    if markers:
+        return True
+    # Solo en YouTube: en otros sitios no hay otro cliente que probar.
+    from core.ytdlp_logic.format_selectors import is_youtube_url
+    return is_youtube_url(url) and is_media_lost_error(lowered)
 
 
 CDN_FORBIDDEN_MARKERS = (

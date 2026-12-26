@@ -162,6 +162,12 @@ class DownloadHistory(QObject):
                 is_stem INTEGER NOT NULL DEFAULT 1,
                 PRIMARY KEY (key, path)
             )""")
+        # De dónde vino: NULL = de DowP; "launcher" = del lanzador.
+        if "source" not in [r["name"] for r in self._db.execute("PRAGMA table_info(entries)")]:
+            try:
+                self._db.execute("ALTER TABLE entries ADD COLUMN source TEXT")
+            except sqlite3.OperationalError as e:
+                logger.debug(f"DownloadHistory: {e}")  # otro proceso la añadió a la vez
         self._db.commit()
 
         # job_id de la cola (Proceso Avanzado) -> clave de su tarjeta.
@@ -202,7 +208,8 @@ class DownloadHistory(QObject):
         self.enforce_limit()
 
     # ── Registro ─────────────────────────────────────────────────────────────
-    def record_analysis(self, info: dict, source_url: str = "", as_playlist: bool = None):
+    def record_analysis(self, info: dict, source_url: str = "", as_playlist: bool = None,
+                        source: str = None):
         """Crea la tarjeta de un análisis -- SIEMPRE una nueva, aunque la URL ya esté en
         el historial. `as_playlist` None = decidirlo por el propio resultado. Devuelve la
         clave, o None si el historial está desactivado o no hay datos útiles."""
@@ -227,9 +234,9 @@ class DownloadHistory(QObject):
 
         self._db.execute(
             """INSERT INTO entries (key, url, title, duration, kind, item_count, status,
-               thumb_url, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               thumb_url, created_at, updated_at, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (key, url, title, duration, KIND_PLAYLIST if playlist else KIND_MEDIA,
-             item_count, STATUS_ANALYZED, thumb_url, now, now))
+             item_count, STATUS_ANALYZED, thumb_url, now, now, source))
         self._db.commit()
         self.enforce_limit(emit=False)
         self.entries_changed.emit()

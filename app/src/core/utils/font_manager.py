@@ -174,6 +174,13 @@ def _ensure_active_font(theme_name: str = None) -> str:
     return target_family or system_ui_family()
 
 
+def active_font_file() -> tuple:
+    """(familia, archivo) de la letra en uso, para quien la necesita fuera de Qt (la ventana del helper
+    de actualización). El archivo es "" si es una del sistema."""
+    family = _ensure_active_font()
+    return family, _FAMILY_TO_PATH.get(family, "")
+
+
 def init_fonts(lazy: bool = True) -> list:
     """
     Inicializa el sistema de fuentes.

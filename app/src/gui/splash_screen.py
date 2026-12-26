@@ -50,93 +50,79 @@ class DependencyCheckWorker(QThread):
     def __init__(self, parent=None):
         super().__init__(parent)
 
+    def _install_missing(self) -> bool:
+        """Comprueba los componentes e instala los que falten. False si no se pudo (ya avisó)."""
+        from core.setup.components import steps
+        from core.setup.setup_manager import verify_all_dependencies
+        from core.utils.paths import migrate_bin_to_local_appdata
+
+        with startup_timer.measure("comprobación local de dependencias (hilo del splash)"):
+            # bin/ (dependencias gestionadas + modelos de IA, hasta varios GB) dejó de
+            # vivir junto al ejecutable y pasó al perfil de datos local del usuario.
+            # Va antes de verify_all_dependencies() a propósito: los check_*() miran la
+            # ubicación nueva, así que si el bin/ viejo no se movió primero la app daría
+            # todo por faltante y volvería a descargarlo entero.
+            migrate_bin_to_local_appdata(status_callback=self.status_update.emit)
+
+            status = verify_all_dependencies()
+
+        # 1. Si faltan dependencias, mostrarlas todas de una vez y descargar las faltantes
+        if not all(status.values()):
+            deps = steps()
+
+            # Pre-cargar estado inicial de todas las dependencias para mostrarlas juntas
+            initial_states = []
+            for dep_id, name, check_fn, _, version_fn, _ in deps:
+                installed = bool(check_fn())
+                ver = (version_fn() or "OK") if installed else ""
+                initial_states.append((dep_id, name, installed, ver))
+
+            self.dependencies_init.emit(initial_states)
+
+            for dep_id, name, check_fn, download_fn, version_fn, optional in deps:
+                if check_fn():
+                    continue  # Ya se mostró instalada con su versión
+
+                self.dependency_started.emit(dep_id, name)
+                self.status_update.emit(f"Descargando {name}...")
+
+                def make_callback(did):
+                    def cb(pct):
+                        self.dependency_progress.emit(did, pct)
+                    return cb
+
+                success, msg = download_fn(progress_callback=make_callback(dep_id))
+
+                if not success and optional:
+                    logger.warning(f"SplashScreen: no se pudo instalar {name} (opcional): {msg}")
+                    self.dependency_finished.emit(dep_id, False, msg)
+                    continue
+                if not success:
+                    self.dependency_finished.emit(dep_id, False, msg)
+                    self.failed.emit(QCoreApplication.translate("SplashScreen", "Error al instalar {0}: {1}").format(name, msg))
+                    return False
+
+                version = version_fn(force_check=True) or "OK"
+                self.dependency_finished.emit(dep_id, True, version)
+        return True
+
     def run(self):
         try:
-            from core.setup.setup_manager import verify_all_dependencies
+            from core.setup.components import install_lock, mark_ytdlp_checked
             from core.setup.ytdlp_setup import (
-                check_ytdlp, download_ytdlp,
+                download_ytdlp, is_newer,
                 get_local_version as get_ytdlp_version,
                 get_latest_remote_version as get_ytdlp_remote_version
             )
-            from core.setup.ffmpeg_setup import (
-                check_ffmpeg, download_ffmpeg,
-                get_local_version as get_ffmpeg_version
-            )
-            from core.setup.deno_setup import (
-                check_deno, download_deno,
-                get_local_version as get_deno_version
-            )
-            from core.setup.potprovider_setup import (
-                check_all as check_potprovider,
-                download_potprovider,
-                get_local_version as get_potprovider_version,
-            )
-            from core.setup.wpc_setup import (
-                check_wpc, install_wpc,
-                get_local_version as get_wpc_version,
-            )
             from core.utils.config_manager import get_config
-            from core.utils.paths import migrate_bin_to_local_appdata
 
             self.status_update.emit("Comprobando entorno...")
 
-            with startup_timer.measure("comprobación local de dependencias (hilo del splash)"):
-                # bin/ (dependencias gestionadas + modelos de IA, hasta varios GB) dejó de
-                # vivir junto al ejecutable y pasó al perfil de datos local del usuario.
-                # Va antes de verify_all_dependencies() a propósito: los check_*() miran la
-                # ubicación nueva, así que si el bin/ viejo no se movió primero la app daría
-                # todo por faltante y volvería a descargarlo entero.
-                migrate_bin_to_local_appdata(status_callback=self.status_update.emit)
-
-                status = verify_all_dependencies()
-
-            # 1. Si faltan dependencias, mostrarlas todas de una vez y descargar las faltantes
-            if not all(status.values()):
-                deps = [
-                    ("ytdlp",        "yt-dlp",      check_ytdlp,       download_ytdlp,       get_ytdlp_version),
-                    ("ffmpeg",       "FFmpeg",       check_ffmpeg,      download_ffmpeg,      get_ffmpeg_version),
-                    ("deno",         "Deno",         check_deno,        download_deno,        get_deno_version),
-                    ("potprovider",  "PO Provider",  check_potprovider, download_potprovider, get_potprovider_version),
-                    ("wpc",          "WPC",          check_wpc,         install_wpc,          get_wpc_version),
-                ]
-                # Respaldos: si fallan (sin red, PyPI caído...) se marca el error en su fila
-                # y la app arranca igual; YouTube sigue funcionando con el cliente sin token.
-                optional_deps = {"wpc"}
-
-                # Pre-cargar estado inicial de todas las dependencias para mostrarlas juntas
-                initial_states = []
-                for dep_id, name, check_fn, _, version_fn in deps:
-                    installed = bool(check_fn())
-                    ver = (version_fn() or "OK") if installed else ""
-                    initial_states.append((dep_id, name, installed, ver))
-
-                self.dependencies_init.emit(initial_states)
-
-                for dep_id, name, check_fn, download_fn, version_fn in deps:
-                    if check_fn():
-                        continue  # Ya se mostró instalada con su versión
-
-                    self.dependency_started.emit(dep_id, name)
-                    self.status_update.emit(f"Descargando {name}...")
-
-                    def make_callback(did):
-                        def cb(pct):
-                            self.dependency_progress.emit(did, pct)
-                        return cb
-
-                    success, msg = download_fn(progress_callback=make_callback(dep_id))
-
-                    if not success and dep_id in optional_deps:
-                        logger.warning(f"SplashScreen: no se pudo instalar {name} (opcional): {msg}")
-                        self.dependency_finished.emit(dep_id, False, msg)
-                        continue
-                    if not success:
-                        self.dependency_finished.emit(dep_id, False, msg)
-                        self.failed.emit(QCoreApplication.translate("SplashScreen", "Error al instalar {0}: {1}").format(name, msg))
-                        return
-
-                    version = version_fn(force_check=True) or "OK"
-                    self.dependency_finished.emit(dep_id, True, version)
+            # El lanzador también los instala si lo abrieron primero: de uno en uno.
+            waiting = QCoreApplication.translate("SplashScreen", "Terminando de instalar componentes...")
+            with install_lock(lambda: self.status_update.emit(waiting)):
+                if not self._install_missing():
+                    return
 
             # macOS: completar ffprobe si falta (ver ffmpeg_setup.ensure_mac_ffprobe).
             try:
@@ -174,10 +160,9 @@ class DependencyCheckWorker(QThread):
                     local_ver = get_ytdlp_version()
                 
                     if remote_ver and local_ver:
-                        r_clean = str(remote_ver).strip().lstrip('v')
-                        l_clean = str(local_ver).strip().lstrip('v')
-                    
-                        if r_clean != l_clean and r_clean not in l_clean:
+                        if not is_newer(remote_ver, local_ver):
+                            mark_ytdlp_checked()  # el lanzador no lo repite hoy
+                        else:
                             logger.info(f"SplashScreen: Auto-actualizando yt-dlp ({channel}): {local_ver} -> {remote_ver}")
                             self.status_update.emit(f"Actualizando yt-dlp a {remote_ver}...")
                             self.dependency_started.emit("ytdlp", "yt-dlp")
@@ -185,8 +170,10 @@ class DependencyCheckWorker(QThread):
                             def ytdlp_cb(pct):
                                 self.dependency_progress.emit("ytdlp", pct)
                         
-                            success, msg = download_ytdlp(channel=channel, progress_callback=ytdlp_cb)
+                            with install_lock():
+                                success, msg = download_ytdlp(channel=channel, progress_callback=ytdlp_cb)
                             if success:
+                                mark_ytdlp_checked()
                                 self.dependency_finished.emit("ytdlp", True, remote_ver)
                                 logger.info(f"SplashScreen: yt-dlp auto-actualizado a {remote_ver}")
                             else:

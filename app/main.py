@@ -5,6 +5,21 @@ import os
 # Add 'src' to path to import modules
 sys.path.append(os.path.join(os.path.dirname(__file__), 'src'))
 
+# Antes de cargar Qt: con una actualización a medias, sus archivos son de dos versiones.
+from core.updater.guard import leave_if_updating
+leave_if_updating(quiet=len(sys.argv) > 1 and sys.argv[1].startswith("--quick-"))
+
+# Modo sin ventana para el lanzador: una descarga y termina. Va antes que todo lo demás:
+# no crea QApplication, ni toca el candado de instancia única, ni el log, ni la
+# configuración, así que puede correr con DowP abierto.
+if len(sys.argv) > 1 and sys.argv[1] == "--quick-worker":
+    from core.quick_launcher.worker import run_worker
+    run_worker()  # no vuelve
+# Los editores para el lanzador cuando DowP está cerrado (ver el módulo).
+if len(sys.argv) > 1 and sys.argv[1] == "--quick-editors":
+    from core.quick_launcher.editor_link import run_editors
+    run_editors()  # no vuelve
+
 # Primero que nada: el reloj de las marcas "Arranque: ..." del log empieza aquí.
 from core.utils import startup_timer
 
@@ -40,15 +55,6 @@ startup_timer.mark("imports base listos")
 
 
 def main():
-    # 0. Reanudar un swap de actualizacion que quedo a medias por un corte de
-    # luz, ANTES de tocar Qt. Si hay uno, se le vuelve a entregar al helper y
-    # se sale enseguida -- seguir arrancando con archivos a medio reemplazar
-    # es exactamente lo que este chequeo existe para evitar. En una
-    # instalacion sana (el caso de siempre) esto no hace nada.
-    from core.updater.launcher import resume_pending_swap
-    if resume_pending_swap():
-        sys.exit(0)
-
     # Marca de reinicio (ver core/utils/app_restart.py). Se quita de sys.argv para que
     # no llegue a Qt ni se arrastre a un reinicio posterior (que reenvía sys.argv[1:]).
     from core.utils.app_restart import RESTART_FLAG
@@ -216,8 +222,20 @@ def main():
     # Iniciar Master Manager de Editores (Adobe, DaVinci, Vegas)
     from core.services.editor_integration_manager import EditorIntegrationManager
     from core.utils.queue_manager import get_queue_manager
+    from core.quick_launcher.editor_link import EditorLink, ask_release
+    ask_release()  # el proceso de editores del lanzador usa el mismo puerto
     editor_manager = EditorIntegrationManager()
     editor_manager.start_all_services()
+    editor_link = EditorLink(editor_manager, app)
+    editor_link.listen()
+    from core.utils.download_history import download_history
+    editor_link.downloaded.connect(download_history().entries_changed)
+    from core.quick_launcher.log import LauncherLogTail
+    launcher_log = LauncherLogTail(app)  # noqa: F841
+    if getattr(sys, "frozen", False):
+        from core.quick_launcher.control import reopen_after_update
+        from core.utils.paths import get_updater_state_dir
+        reopen_after_update(get_updater_state_dir())
     editor_manager.connect_to_queue(get_queue_manager())
     startup_timer.mark("servicios de editores iniciados")
 

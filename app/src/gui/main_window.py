@@ -157,8 +157,26 @@ class HoverIconButton(QPushButton):
         super().leaveEvent(event)
 
 
-from PySide6.QtCore import Qt, QPointF, QSize, QTimer, QRectF, QVariantAnimation, QEasingCurve
+from PySide6.QtCore import Qt, QPointF, QSize, QThread, QTimer, QRectF, QVariantAnimation, QEasingCurve, Signal
 from gui.styles import apply_shapes
+
+
+class _LocateEditorsThread(QThread):
+    """Busca en segundo plano los editores activados: recorre carpetas, el registro o Spotlight."""
+    located = Signal(dict)
+
+    def __init__(self, saved_paths, parent=None):
+        super().__init__(parent)
+        self._saved_paths = saved_paths
+
+    def run(self):
+        from core.setup.editor_detection import locate_editors
+        try:
+            self.located.emit(locate_editors(self._saved_paths))
+        except Exception as e:
+            from core.logger.logger_manager import logger
+            logger.warning(f"No se pudo comprobar qué editores están instalados: {e}")
+
 
 class EditorAppWidget(QWidget):
     """Widget de editor NLE con icono nítido, animación de respiración al iniciar y línea verde cuando está conectado."""
@@ -357,11 +375,56 @@ class EditorStatusCornerWidget(QWidget):
         self.layout.addWidget(self.btn_settings)
 
         self.app_icons = {}
-        self._build_app_icons()
-
         self._active_editor = None
         self._process_status = {}
+        self._locate_thread = None
+        self._build_app_icons()
         self.update_ui_state()
+
+    def _is_app_visible(self, app_id, integrations):
+        from core.setup.editor_detection import is_editor_present
+        return is_editor_present(app_id, integrations, self._process_status, self._active_editor)
+
+    def _locate_editors(self):
+        """Ruta que ya no existe: el programa se actualizó (se guarda la nueva) o se desinstaló
+        (se oculta el ícono, sin desactivarlo: si se reinstala, vuelve solo)."""
+        if self._locate_thread is not None:
+            return
+        integrations = get_config().get('integrations', {})
+        lost = {}
+        for app_id in ("premiere", "aftereffects", "photoshop", "davinci", "vegas"):
+            path = integrations.get(f"{app_id}_path", "")
+            if integrations.get(f"{app_id}_enabled", False) and not (path and os.path.exists(path)):
+                lost[app_id] = path
+        if not lost:
+            return
+        self._locate_thread = _LocateEditorsThread(lost, self)
+        self._locate_thread.located.connect(self._on_editors_located)
+        self._locate_thread.finished.connect(self._on_locate_finished)
+        self._locate_thread.start()
+
+    def _on_editors_located(self, paths):
+        from core.logger.logger_manager import logger
+        config = get_config()
+        integrations = config.setdefault('integrations', {})
+        changed = False
+        for app_id, path in paths.items():
+            saved = integrations.get(f"{app_id}_path", "")
+            if path and not (saved and os.path.exists(saved)):  # pudo elegirse otra mientras tanto
+                logger.info(f"[Editores] {app_id}: ruta actualizada a {path}")
+                integrations[f"{app_id}_path"] = path
+                changed = True
+            elif not path:
+                logger.info(f"[Editores] {app_id}: no se encuentra en el equipo.")
+        if changed:
+            from core.utils.config_manager import save_config
+            save_config(config)
+        self._build_app_icons()
+        self.update_ui_state()
+
+    def _on_locate_finished(self):
+        self._locate_thread.deleteLater()
+        self._locate_thread = None
 
     def _build_app_icons(self):
         """Crea (o recrea) los íconos de apps habilitadas en Integraciones."""
@@ -384,7 +447,7 @@ class EditorStatusCornerWidget(QWidget):
             apps.append(("vegas", get_vegas_version_icon(), "VEGAS Pro"))
 
         for app_id, svg_name, app_name in apps:
-            is_enabled = integrations.get(f"{app_id}_enabled", False)
+            is_enabled = self._is_app_visible(app_id, integrations)
             exe_path = integrations.get(f"{app_id}_path", "")
             existing_widget = self.app_icons.get(app_id)
 
@@ -397,7 +460,11 @@ class EditorStatusCornerWidget(QWidget):
                     icons_dir=self.icons_dir,
                     parent_corner=self
                 )
-                self.editors_layout.addWidget(widget)
+                # En su sitio de siempre aunque aparezca después que los demás.
+                order = [a[0] for a in apps]
+                before = sum(1 for a in self.app_icons if order.index(a) < order.index(app_id))
+                first = self.editors_layout.indexOf(self.btn_toggle) + 1
+                self.editors_layout.insertWidget(first + before, widget)
                 self.app_icons[app_id] = widget
             elif is_enabled and existing_widget is not None:
                 existing_widget.exe_path = exe_path
@@ -414,6 +481,7 @@ class EditorStatusCornerWidget(QWidget):
         """Se llama cuando el usuario activa/desactiva una integración en Ajustes."""
         self._build_app_icons()
         self.update_ui_state()
+        self._locate_editors()
 
     def late_init(self):
         """Llamado después de que EditorIntegrationManager se inicializa en main.py"""
@@ -422,23 +490,35 @@ class EditorStatusCornerWidget(QWidget):
         if self.editor_manager:
             self.editor_manager.active_editor_changed.connect(self.on_editor_changed)
             self.editor_manager.process_status_changed.connect(self.on_process_changed)
+            self.editor_manager.auto_send_changed.connect(self.btn_toggle.setChecked)
             
             self._active_editor = self.editor_manager.active_editor
             self._process_status = self.editor_manager.process_status
             self.btn_toggle.setChecked(self.editor_manager.is_auto_send_enabled)
+        self._refresh_visible_apps()
         self.update_ui_state()
+        self._locate_editors()
+
+    def _refresh_visible_apps(self):
+        """Muestra u oculta los que solo se ven mientras están abiertos."""
+        integrations = get_config().get('integrations', {})
+        known = ("premiere", "aftereffects", "photoshop", "davinci", "vegas")
+        if {a for a in known if self._is_app_visible(a, integrations)} != set(self.app_icons):
+            self._build_app_icons()
 
     def on_editor_changed(self, editor_name):
         self._active_editor = editor_name
+        self._refresh_visible_apps()
         self.update_ui_state()
 
     def on_process_changed(self, status_dict):
         self._process_status = status_dict
+        self._refresh_visible_apps()
         self.update_ui_state()
 
     def on_toggle(self, checked):
         if hasattr(self, 'editor_manager') and self.editor_manager:
-            self.editor_manager.is_auto_send_enabled = checked
+            self.editor_manager.set_auto_send(checked)
         self.update_ui_state()
 
     def update_ui_state(self):
@@ -590,9 +670,6 @@ class EditorStatusCornerWidget(QWidget):
         self.main_window.settings_overlay.open_page(6)
 
     def on_app_icon_clicked(self, widget):
-        import subprocess
-        import os
-
         state = widget._state
         app_id = widget.app_id
         exe_path = widget.exe_path
@@ -601,20 +678,10 @@ class EditorStatusCornerWidget(QWidget):
             if exe_path and os.path.exists(exe_path):
                 widget.start_launching_animation()
                 from core.logger.logger_manager import logger
-                from PySide6.QtCore import QProcess
-                import platform
+                from core.setup.editor_detection import launch_editor
                 logger.info(f"Lanzando editor (modo desvinculado): {exe_path}")
                 try:
-                    if platform.system() == "Darwin":
-                        # En macOS, un .app es un bundle directorio que se arranca con 'open'
-                        subprocess.Popen(["open", exe_path])
-                    else:
-                        success = QProcess.startDetached(exe_path)
-                        if not success:
-                            if hasattr(os, 'startfile'):
-                                os.startfile(exe_path)
-                            else:
-                                subprocess.Popen(exe_path, creationflags=getattr(subprocess, 'DETACHED_PROCESS', 0))
+                    launch_editor(exe_path)
                 except Exception as e:
                     logger.error(f"Error lanzando {app_id}: {e}")
                     widget.stop_launching_animation()

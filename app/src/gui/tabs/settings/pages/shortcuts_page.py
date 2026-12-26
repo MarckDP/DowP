@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame, QScrollArea, QPushButton, QMessageBox,
 )
 
+from core.quick_launcher import control, hotkeys
 from core.utils import shortcuts
 from gui.styles import get_theme_token, register_theme_callback
 from gui.tabs.editing_media.editing_media_icons import get_colored_svg_icon
@@ -28,6 +29,8 @@ class KeyCaptureButton(QPushButton):
         super().__init__(parent)
         self._key = key
         self._capturing = False
+        self.hotkey = None      # lo capturado como atajo del sistema (ver hotkeys.py)
+        self._hold = None
         self.setFixedHeight(28)
         self.setMinimumWidth(96)
         self.setCursor(Qt.PointingHandCursor)
@@ -64,11 +67,16 @@ class KeyCaptureButton(QPushButton):
         self._refresh()
         self.setFocus()
         self.grabKeyboard()
+        # Con el lanzador abierto, pulsar su atajo aquí lo abriría en vez de llegar a la captura.
+        self._hold = control.connect({"hold": True})
 
     def _stop_capture(self):
         if self._capturing:
             self._capturing = False
             self.releaseKeyboard()
+            if self._hold:
+                self._hold.disconnectFromServer()
+                self._hold = None
             self._refresh()
 
     def event(self, event):
@@ -92,6 +100,7 @@ class KeyCaptureButton(QPushButton):
             self._stop_capture()
             self.captured.emit("")
             return
+        self.hotkey = hotkeys.from_event(event)
         seq = QKeySequence(event.keyCombination()).toString(QKeySequence.PortableText)
         self._stop_capture()
         self.captured.emit(seq)
@@ -116,11 +125,14 @@ class ShortcutRow(QWidget):
         row.addWidget(self.lbl, 1)
 
         self.key_buttons = []
-        for slot in range(shortcuts.MAX_KEYS_PER_ACTION):
+        for slot in range(act.max_keys):
             btn = KeyCaptureButton("")
             btn.captured.connect(lambda key, s=slot: self.page.on_key_captured(self.act, s, key))
             row.addWidget(btn)
             self.key_buttons.append(btn)
+
+        if act.max_keys < shortcuts.MAX_KEYS_PER_ACTION:
+            row.addSpacing(self.key_buttons[0].minimumWidth() + row.spacing())  # en columna con las demás
 
         # Icono y no "↺": ese carácter no existe en la fuente de la app (salía un cuadrado).
         self.btn_reset = QPushButton()
@@ -140,7 +152,10 @@ class ShortcutRow(QWidget):
         """)
         self.btn_reset.setCursor(Qt.PointingHandCursor)
         self.btn_reset.setToolTip(self.tr("Restaurar el valor por defecto"))
-        self.btn_reset.clicked.connect(lambda: shortcuts.reset(self.act.id))
+        self.btn_reset.clicked.connect(lambda: self.page.warn(shortcuts.reset(self.act.id)))
+        policy = self.btn_reset.sizePolicy()
+        policy.setRetainSizeWhenHidden(True)  # las filas fijas no lo muestran, pero siguen en columna
+        self.btn_reset.setSizePolicy(policy)
         row.addWidget(self.btn_reset)
         self.refresh()
 
@@ -194,6 +209,8 @@ class ShortcutsPage(QWidget):
         layout.addWidget(hint)
 
         for section_id, section_name in shortcuts.SECTIONS.items():
+            if section_id == shortcuts.SECTION_LAUNCHER and not control.is_shipped():
+                continue
             lbl = QLabel(QCoreApplication.translate("Shortcuts", section_name))
             lbl.setObjectName("settingsSectionTitle")
             layout.addWidget(lbl)
@@ -217,6 +234,14 @@ class ShortcutsPage(QWidget):
 
         shortcuts.registry.changed.connect(self._refresh_rows)
 
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._refresh_rows()  # el atajo del lanzador también se cambia desde su icono
+
+    def warn(self, problem: str):
+        if problem:
+            QMessageBox.information(self, self.tr("No se puede usar ese atajo"), problem)
+
     def _refresh_rows(self, *_):
         for row in self._rows:
             row.refresh()
@@ -227,9 +252,15 @@ class ShortcutsPage(QWidget):
             self.tr("¿Volver todos los atajos a sus valores por defecto?"),
             QMessageBox.Yes | QMessageBox.Cancel, QMessageBox.Cancel)
         if reply == QMessageBox.Yes:
-            shortcuts.reset_all()
+            self.warn(shortcuts.reset_all())
 
     def on_key_captured(self, act: shortcuts.ShortcutAction, slot: int, key: str):
+        problem = shortcuts.key_problem(act.id, key)
+        if problem:
+            self.warn(problem)
+            return
+        if act.is_global and not key:
+            return  # sin atajo no habría cómo abrirlo
         keys = list(shortcuts.get_keys(act.id))
         while len(keys) <= slot:
             keys.append("")
@@ -240,6 +271,9 @@ class ShortcutsPage(QWidget):
             other_id = shortcuts.find_conflict(act.section, key, exclude_id=act.id)
             if other_id is not None and not self._resolve_conflict(act, key, previous, other_id):
                 return
+        if act.is_global:
+            self.warn(shortcuts.set_hotkey(self.sender().hotkey))
+            return
         keys[slot] = key
         # Si se vacía la principal, la alternativa pasa a ser la principal.
         shortcuts.set_keys(act.id, [k for k in keys if k])
@@ -250,7 +284,7 @@ class ShortcutsPage(QWidget):
         tenía esta), o cancelar."""
         other = shortcuts.action(other_id)
         key_text = shortcuts.native_text(key)
-        if not other.editable:
+        if not other.editable or other.is_global:
             QMessageBox.information(
                 self, self.tr("Atajo reservado"),
                 self.tr("«{0}» está reservada para «{1}» y no se puede reasignar.").format(
@@ -262,7 +296,7 @@ class ShortcutsPage(QWidget):
         box.setText(self.tr("«{0}» ya la usa «{1}».").format(key_text, other.display_name()))
         btn_take = box.addButton(self.tr("Asignarla aquí"), QMessageBox.AcceptRole)
         btn_swap = None
-        if previous:
+        if previous and not act.is_global and not other.is_global:
             box.setInformativeText(self.tr(
                 "Puedes quitársela a «{0}», o intercambiarlas: «{0}» pasaría a usar «{1}».").format(
                 other.display_name(), shortcuts.native_text(previous)))
@@ -276,6 +310,8 @@ class ShortcutsPage(QWidget):
         if clicked not in (btn_take, btn_swap) or clicked is None:
             return False
         target = QKeySequence(key, QKeySequence.PortableText)
+        if other.is_global:
+            return False
         other_keys = shortcuts.get_keys(other_id)
         replacement = previous if clicked is btn_swap else ""
         new_other = [replacement if QKeySequence(k, QKeySequence.PortableText) == target else k for k in other_keys]

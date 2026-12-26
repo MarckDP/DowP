@@ -173,6 +173,24 @@ def download_ytdlp(channel=None, progress_callback=None):
         logger.error(f"Error downloading yt-dlp ({channel}): {e}")
         return False, str(e)
 
+def _version_in_zip():
+    """La versión escrita dentro del .zip, sin importarlo: no depende de config.json, que se queda
+    atrás cuando quien actualizó fue el lanzador."""
+    try:
+        import re
+        import zipfile
+        with zipfile.ZipFile(get_ytdlp_path()) as z:
+            found = re.search(r"__version__\s*=\s*['\"]([^'\"]+)", z.read("yt_dlp/version.py").decode("utf-8"))
+        return found[1] if found else None
+    except Exception as e:
+        logger.debug(f"No se pudo leer la versión dentro de yt-dlp.zip: {e}")
+        return None
+
+def is_newer(remote, local) -> bool:
+    """Si la versión publicada no es la instalada."""
+    remote, local = str(remote).strip().lstrip("v"), str(local).strip().lstrip("v")
+    return remote != local and remote not in local
+
 def get_local_version(force_check=False):
     """
     Lee la versión de yt-dlp importándolo en el mismo proceso (via sys.path
@@ -180,6 +198,11 @@ def get_local_version(force_check=False):
     """
     if not check_ytdlp():
         return None
+
+    if not force_check:
+        version = _version_in_zip()
+        if version:
+            return version
 
     config = get_config()
     versions = config.get("dependency_versions", {})
