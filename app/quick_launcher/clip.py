@@ -314,6 +314,13 @@ class ClipPanel(QWidget):
         self.muted = muted
         self.show_icons()
 
+    def set_loudness(self, value):
+        """Como mover la barra: también quita el silencio, aunque el volumen sea el mismo."""
+        if self.volume.value() == value:
+            self._on_volume()
+        else:
+            self.volume.setValue(value)
+
     def loudness(self) -> float:
         return 0 if self.muted else self.volume.value() / 100
 

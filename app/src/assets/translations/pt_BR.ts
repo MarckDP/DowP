@@ -9530,6 +9530,158 @@ Tab: opções</translation>
         <source>Ver más ({})</source>
         <translation>Ver mais ({})</translation>
     </message>
+    <message>
+        <source>Quitar de la lista</source>
+        <translation>Remover da lista</translation>
+    </message>
+    <message>
+        <source>Favoritos y últimas descargas</source>
+        <translation>Favoritos e últimos downloads</translation>
+    </message>
+    <message>
+        <source>Todo lo que puedes hacer</source>
+        <translation>Tudo o que você pode fazer</translation>
+    </message>
+    <message>
+        <source>Volver</source>
+        <translation>Voltar</translation>
+    </message>
+    <message>
+        <source>Opciones y calidades</source>
+        <translation>Opções e qualidades</translation>
+    </message>
+    <message>
+        <source>Convertir a otro formato…</source>
+        <translation>Converter para outro formato…</translation>
+    </message>
+    <message>
+        <source>Pegar</source>
+        <translation>Colar</translation>
+    </message>
+    <message>
+        <source>Reproducir</source>
+        <translation>Reproduzir</translation>
+    </message>
+    <message>
+        <source>Vista previa</source>
+        <translation>Prévia</translation>
+    </message>
+    <message>
+        <source>Reproducir o parar el tramo</source>
+        <translation>Reproduzir ou parar o trecho</translation>
+    </message>
+    <message>
+        <source>Reproducir los últimos 2 segundos</source>
+        <translation>Reproduzir os últimos 2 segundos</translation>
+    </message>
+    <message>
+        <source>Silenciar</source>
+        <translation>Silenciar</translation>
+    </message>
+    <message>
+        <source>Volumen {} %</source>
+        <translation>Volume {}%</translation>
+    </message>
+    <message>
+        <source>Editores</source>
+        <translation>Editores</translation>
+    </message>
+    <message>
+        <source>Abrir {}</source>
+        <translation>Abrir {}</translation>
+    </message>
+    <message>
+        <source>Conectar {}</source>
+        <translation>Conectar {}</translation>
+    </message>
+    <message>
+        <source>Desconectar {}</source>
+        <translation>Desconectar {}</translation>
+    </message>
+    <message>
+        <source>Enviar las descargas al editor</source>
+        <translation>Enviar os downloads para o editor</translation>
+    </message>
+    <message>
+        <source>Configuración…</source>
+        <translation>Configurações…</translation>
+    </message>
+    <message>
+        <source>‹ Volver</source>
+        <translation>‹ Voltar</translation>
+    </message>
+    <message>
+        <source>Convertir a otro…</source>
+        <translation>Converter para outro…</translation>
+    </message>
+    <message>
+        <source>Formato</source>
+        <translation>Formato</translation>
+    </message>
+    <message>
+        <source>Guardar fragmento</source>
+        <translation>Salvar trecho</translation>
+    </message>
+    <message>
+        <source>Descargar</source>
+        <translation>Baixar</translation>
+    </message>
+    <message>
+        <source>Pulsa la tecla…</source>
+        <translation>Pressione a tecla…</translation>
+    </message>
+    <message>
+        <source>Configuración de DowP Quick</source>
+        <translation>Configurações do DowP Quick</translation>
+    </message>
+    <message>
+        <source>Cerrar</source>
+        <translation>Fechar</translation>
+    </message>
+    <message>
+        <source>Cambiar…</source>
+        <translation>Alterar…</translation>
+    </message>
+    <message>
+        <source>Iniciar con el sistema</source>
+        <translation>Iniciar com o sistema</translation>
+    </message>
+    <message>
+        <source>Atajos</source>
+        <translation>Atalhos</translation>
+    </message>
+    <message>
+        <source>Teclas fijas</source>
+        <translation>Teclas fixas</translation>
+    </message>
+    <message>
+        <source>Restaurar atajos</source>
+        <translation>Restaurar atalhos</translation>
+    </message>
+    <message>
+        <source>Principal</source>
+        <translation>Principal</translation>
+    </message>
+    <message>
+        <source>Alternativa (opcional)</source>
+        <translation>Alternativa (opcional)</translation>
+    </message>
+    <message>
+        <source>Volver al de fábrica</source>
+        <translation>Restaurar o padrão</translation>
+    </message>
+    <message>
+        <source>Clic en una tecla para cambiarla · Retroceso la quita · Esc cancela</source>
+        <translation>Clique em uma tecla para alterá-la · Backspace a remove · Esc cancela</translation>
+    </message>
+    <message>
+        <source>{0} ya es «{1}»</source>
+        <translation>{0} já é “{1}”</translation>
+    </message>
+    <message>
+        <source>No se pudo cambiar el inicio con el sistema</source>
+        <translation>Não foi possível alterar o início com o sistema</translation>
+    </message>
 </context>
 <context>
     <name>LayerRow</name>
@@ -13708,6 +13860,11 @@ Você pode baixá-lo de novo quando quiser.</translation>
 <context>
     <name>Shortcuts</name>
     <message>
+        <location filename="../../core/utils/shortcuts.py" line="59"/>
+        <source>Analizar calidades</source>
+        <translation>Analisar qualidades</translation>
+    </message>
+    <message>
         <location filename="../../core/utils/shortcuts.py" line="29"/>
         <source>Lanzador</source>
         <translation>Lançador</translation>
@@ -13931,6 +14088,14 @@ Você pode baixá-lo de novo quando quiser.</translation>
         <location filename="../../core/utils/shortcuts.py" line="147"/>
         <source>Fin</source>
         <translation>End</translation>
+    </message>
+    <message>
+        <source>Menú con todo lo que se puede hacer</source>
+        <translation>Menu com tudo o que você pode fazer</translation>
+    </message>
+    <message>
+        <source>Configuración del lanzador</source>
+        <translation>Configurações do lançador</translation>
     </message>
 </context>
 <context>

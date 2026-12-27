@@ -56,6 +56,9 @@ ACTIONS = [
     ShortcutAction("launcher.cut", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Recortar un fragmento"), ("Ctrl+1",)),
     ShortcutAction("launcher.audio", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Solo audio"), ("Ctrl+2",)),
     ShortcutAction("launcher.thumb", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Solo la miniatura"), ("Ctrl+3",)),
+    ShortcutAction("launcher.analyze", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Analizar calidades"), ("Ctrl+4",)),
+    ShortcutAction("launcher.actions", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Menú con todo lo que se puede hacer"), ("Ctrl+K",)),
+    ShortcutAction("launcher.settings", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Configuración del lanzador"), ("Ctrl+,",)),
     ShortcutAction("launcher.download", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Descargar"), ("Return",), editable=False),
     ShortcutAction("launcher.options", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Opciones y calidades"), ("Tab",), editable=False),
     ShortcutAction("launcher.languages", SECTION_LAUNCHER,
@@ -63,7 +66,7 @@ ACTIONS = [
     ShortcutAction("launcher.convert", SECTION_LAUNCHER,
                    QT_TRANSLATE_NOOP("Shortcuts", "En las opciones: convertir a otro formato"), ("Left",), editable=False),
     ShortcutAction("launcher.play", SECTION_LAUNCHER,
-                   QT_TRANSLATE_NOOP("Shortcuts", "Reproducir el recorte (o solo su final)"), ("Ctrl+P", "Ctrl+Shift+P"), editable=False),
+                   QT_TRANSLATE_NOOP("Shortcuts", "Reproducir el recorte (o solo su final)"), ("Space", "Shift+Space"), editable=False),
     ShortcutAction("launcher.back", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Volver / cerrar"), ("Esc",), editable=False),
     ShortcutAction("editor.tool.select", SECTION_IMAGE_EDITOR, QT_TRANSLATE_NOOP("Shortcuts", "Seleccionar"), ("V",)),
     ShortcutAction("editor.tool.shapes_cycle", SECTION_IMAGE_EDITOR,
@@ -101,6 +104,11 @@ def action(action_id: str) -> ShortcutAction:
     return _BY_ID[action_id]
 
 
+def tell_launcher():
+    """Que use ya lo que se acaba de guardar. El lanzador la cambia por la suya: no se escribe a sí mismo."""
+    control.tell({"reload": True})
+
+
 def _overrides(section: str) -> dict:
     saved = launcher_settings.load().get("atajos") if section == SECTION_LAUNCHER else get_config().get(CONFIG_KEY)
     return dict(saved) if isinstance(saved, dict) else {}
@@ -109,7 +117,7 @@ def _overrides(section: str) -> dict:
 def _save_overrides(section: str, overrides: dict):
     if section == SECTION_LAUNCHER:
         launcher_settings.save("atajos", overrides or None)
-        control.tell({"reload": True})
+        tell_launcher()
     else:
         config = get_config()
         config[CONFIG_KEY] = overrides
@@ -209,7 +217,7 @@ def set_hotkey(spec: dict) -> str:
             return QCoreApplication.translate(_CTX, "«{0}» ya lo usa otro programa. Prueba otro.").format(
                 native_text(hotkeys.portable(spec)))
         launcher_settings.save("atajo", None if hotkeys.portable(spec) == hotkeys.portable(hotkeys.DEFAULT) else spec)
-        control.tell({"reload": True})
+        tell_launcher()
         registry.changed.emit("launcher.open")
     return ""
 
@@ -255,13 +263,16 @@ def reset(action_id: str) -> str:
     return ""
 
 
-def reset_all() -> str:
-    for section in SECTIONS:
-        if _overrides(section):
-            _save_overrides(section, {})
-    problem = set_hotkey(hotkeys.DEFAULT)
+def reset_section(section: str) -> str:
+    if _overrides(section):
+        _save_overrides(section, {})
+    problem = set_hotkey(hotkeys.DEFAULT) if section == SECTION_LAUNCHER else ""
     registry.changed.emit("")
     return problem
+
+
+def reset_all() -> str:
+    return "".join([reset_section(section) for section in SECTIONS])
 
 
 class ShortcutBinder(QObject):

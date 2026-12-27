@@ -3,7 +3,7 @@
 (core/utils/shortcuts.py) por sección, con su tecla principal y una alternativa
 opcional, y deja cambiarlas. Los cambios se aplican al momento en toda la app."""
 from PySide6.QtCore import Qt, Signal, QEvent, QCoreApplication, QSize
-from PySide6.QtGui import QKeySequence
+from PySide6.QtGui import QGuiApplication, QKeySequence
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame, QScrollArea, QPushButton, QMessageBox,
 )
@@ -233,6 +233,11 @@ class ShortcutsPage(QWidget):
         main.addWidget(scroll)
 
         shortcuts.registry.changed.connect(self._refresh_rows)
+        QGuiApplication.instance().applicationStateChanged.connect(self._on_app_state)
+
+    def _on_app_state(self, state):
+        if state == Qt.ApplicationActive and self.isVisible():
+            self._refresh_rows()  # el lanzador tiene su propia ventana para cambiarlos
 
     def showEvent(self, event):
         super().showEvent(event)

@@ -3,7 +3,7 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame
                                  QSpacerItem, QSizePolicy, QStyledItemDelegate, QScrollArea,
                                  QPushButton, QMessageBox, QToolButton, QRadioButton, QButtonGroup)
 from PySide6.QtCore import Signal, Qt, QTimer, QUrl
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QDesktopServices, QGuiApplication
 from core.logger.logger_manager import logger
 from core.utils.config_manager import get_config, save_config
 from core.version import APP_VERSION
@@ -294,6 +294,12 @@ class GeneralPage(QWidget):
         self.launcher_system_switch = rows[1][2]
         self.launcher_switch.toggled.connect(self._on_launcher_toggled)
         self.launcher_system_switch.toggled.connect(self._on_launcher_system_toggled)
+        # El lanzador tiene su propia ventana para cambiarlo.
+        QGuiApplication.instance().applicationStateChanged.connect(self._on_app_state)
+
+    def _on_app_state(self, state):
+        if state == Qt.ApplicationActive and self.isVisible():
+            self._load_launcher_settings()
 
     def _load_launcher_settings(self):
         """Se relee al mostrarse: también se cambia en el aviso y en el Administrador de tareas."""

@@ -8,7 +8,7 @@ a = Analysis(
     ['dowp_quick.py'],
     pathex=[SRC],
     binaries=[],
-    datas=[(f'{SRC}/gui/themes/*.json', 'src/gui/themes'), (f'{SRC}/assets/icons/app/DowP_Logo.ico', 'src/assets/icons/app')] + [(f'{SRC}/assets/icons/svg/{n}.svg', 'src/assets/icons/svg') for n in ('star', 'content_cut', 'music_note', 'image', 'folder', 'folder_open', 'play_arrow', 'pause', 'edit', 'volume_up', 'volume_down', 'volume_off')] + [(f'{SRC}/assets/translations/*.qm', 'src/assets/translations')],
+    datas=[(f'{SRC}/gui/themes/*.json', 'src/gui/themes'), (f'{SRC}/assets/icons/app/DowP_Logo.ico', 'src/assets/icons/app')] + [(f'{SRC}/assets/icons/svg/{n}.svg', 'src/assets/icons/svg') for n in ('star', 'content_cut', 'music_note', 'image', 'folder', 'folder_open', 'play_arrow', 'pause', 'edit', 'volume_up', 'volume_down', 'volume_off', 'tune', 'arrow_upward_alt', 'close', 'download', 'login', 'repeat', 'more_horiz', 'refresh')] + [(f'{SRC}/assets/translations/*.qm', 'src/assets/translations')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

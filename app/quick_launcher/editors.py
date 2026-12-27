@@ -271,6 +271,11 @@ class EditorBar(QWidget):
         self._row.addWidget(self.light)
         client.changed.connect(self.refresh)
 
+    def press(self, editor_id):
+        """Como un clic en su icono."""
+        if editor_id in self.icons:
+            self._on_click(self.icons[editor_id])
+
     def _on_click(self, icon):
         if icon.editor["state"] == 1:
             icon.opening()

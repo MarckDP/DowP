@@ -31,8 +31,8 @@ leave_if_updating()  # antes de Qt: con DowP a medio actualizar no cargaría
 
 from PySide6.QtCore import (QT_TRANSLATE_NOOP, QCoreApplication, QEvent, QPoint, QRectF, QSize, QStandardPaths, Qt, QTimer, QUrl,
                             QVariantAnimation, Signal)
-from PySide6.QtGui import (QAction, QColor, QCursor, QDesktopServices, QFont, QFontMetricsF, QGuiApplication, QIcon,
-                           QKeySequence, QLinearGradient, QPainter, QPixmap)
+from PySide6.QtGui import (QAction, QColor, QContextMenuEvent, QCursor, QDesktopServices, QFont, QFontMetricsF, QGuiApplication, QIcon,
+                           QKeySequence, QLinearGradient, QPainter, QPixmap, QTransform)
 from PySide6.QtNetwork import QLocalServer
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (QApplication, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
@@ -53,6 +53,7 @@ from core.version import APP_VERSION
 from downloads import Download, DownloadList, Helper, start_dowp
 from editors import EditorBar, EditorClient
 from media import PATH, MediaFinder, MediaList, Peek, paint_title, place_beside
+from settings_window import SettingsWindow
 from setup_row import SetupRow
 
 translate = QCoreApplication.translate  # con este nombre lo encuentra lupdate
@@ -74,9 +75,6 @@ MODES = {
 }
 GROUPS = ((QT_TRANSLATE_NOOP("Launcher", "Video"), ("compatible", "maxima", "1080", "720", "sin_audio")), (QT_TRANSLATE_NOOP("Launcher", "Audio"), ("audio", "audio_max", "mp3")))
 AUDIO_MODES = GROUPS[1][1]
-# Lo que se ve en la barra cuando el modo no es el habitual.
-BADGES = {"maxima": QT_TRANSLATE_NOOP("Launcher", "Máx."), "1080": "1080p", "720": "720p", "sin_audio": QT_TRANSLATE_NOOP("Launcher", "Sin audio"), "audio_max": QT_TRANSLATE_NOOP("Launcher", "Máx."),
-          "mp3": "MP3"}
 LANGUAGE = ["es"]  # el cargado: el de DowP, ver speak()
 BEST = ("compatible", "compatible", "audio")  # modo, y a qué vuelve el botón de audio en cada sentido
 STAR = "#58cf5c"  # el verde fijo de DowP para "mejor compatible": no depende del tema
@@ -92,6 +90,14 @@ def tinted(name, color, size=16) -> QPixmap:
     painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
     painter.fillRect(pixmap.rect(), QColor(color))
     painter.end()
+    pixmap.setDevicePixelRatio(2)
+    return pixmap
+
+
+def arrow(side, color) -> QPixmap:
+    """La flecha del teclado que lleva a otra lista."""
+    pixmap = tinted("arrow_upward_alt.svg", color, 24).copy(8, 8, 32, 32)  # sin el margen del icono: a 16 px no se veía
+    pixmap = pixmap.transformed(QTransform().rotate(-90 if side == "left" else 90))
     pixmap.setDevicePixelRatio(2)
     return pixmap
 
@@ -202,18 +208,26 @@ def theme():
     return resolve_theme(theme_id, effective_mode(cfg.get("theme_mode", "dark"))), resolve_shapes(theme_id)
 
 
+KEY = Qt.ItemDataRole.UserRole + 1  # la tecla de esa fila: "left", "right" o su nombre
+
+
 class PanelRows(QStyledItemDelegate):
     """Títulos con una línea hasta el borde, la estrella a la derecha y, al analizar, filas en gris."""
     muted, base, light, at = "#999", "#1e1e1e", "#333", 0.0  # colores: los pone la ventana
 
     def initStyleOption(self, option, index):
         super().initStyleOption(option, index)
-        option.decorationPosition = QStyleOptionViewItem.Position.Right
+        option.decorationPosition = QStyleOptionViewItem.Position.Left if index.data(KEY) == "left" else QStyleOptionViewItem.Position.Right
 
     def paint(self, painter, option, index):
         key, text = index.data(Qt.ItemDataRole.UserRole), index.data()
         if key and key != "!gris":
             super().paint(painter, option, index)
+            if index.data(KEY) not in (None, "left", "right"):
+                painter.save()
+                painter.setPen(QColor(self.muted))
+                painter.drawText(QRectF(option.rect).adjusted(0, 0, -10, 0), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, index.data(KEY))
+                painter.restore()
             return
         painter.save()
         area = QRectF(option.rect).adjusted(11, 0, -8, 0)
@@ -234,7 +248,8 @@ class PanelRows(QStyledItemDelegate):
 
 class OptionsPanel(QWidget):
     """Lista de modos a un lado de la barra. Nunca toma el foco: se maneja desde la caja."""
-    chosen = Signal(str)
+    chosen = Signal(str)  # con Enter
+    clicked = Signal(str)
     moved = Signal(str)
     ROW, WIDTH, MOST = 29, 180, 14.5  # media fila asomando: se nota que hay más
 
@@ -253,6 +268,8 @@ class OptionsPanel(QWidget):
         self.list = QListWidget()
         self.delegate = PanelRows(self.list)
         self.list.setItemDelegate(self.delegate)
+        self.list.setMouseTracking(True)  # para resaltar la fila bajo el mouse
+        self.list.viewport().setAttribute(Qt.WidgetAttribute.WA_Hover)
         self._pulse = QVariantAnimation(self, startValue=0.0, endValue=1.0, duration=1400, loopCount=-1)
         self._pulse.valueChanged.connect(self._on_pulse)
         self.list.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -263,7 +280,7 @@ class OptionsPanel(QWidget):
             self._star.addPixmap(tinted("star.svg", STAR), state)
         self._rows = {}
         box.addWidget(self.list)
-        self.list.itemClicked.connect(lambda item: self.key(item) and self.chosen.emit(self.key(item)))
+        self.list.itemClicked.connect(lambda item: self.key(item) and self.clicked.emit(self.key(item)))
         self.list.currentItemChanged.connect(
             lambda item, _: item and self.isVisible() and self.moved.emit(self.key(item)))
 
@@ -271,9 +288,11 @@ class OptionsPanel(QWidget):
     def key(item) -> str:
         return (item and item.data(Qt.ItemDataRole.UserRole)) or ""
 
-    def fill(self, groups, selected):
+    def fill(self, groups, selected, back="left"):
         """groups: [(título, [(clave, texto, con estrella)])]. Las claves con "!" son acciones;
-        "!gris", una fila que aún no se conoce."""
+        "!gris", una fila que aún no se conoce. back: la tecla con la que se vuelve de esta lista."""
+        keys = {"!volver": back, "!convertir": "left", "!idioma": "right",
+                "!analizar": shortcuts.display_keys("launcher.analyze").split(" / ")[0]}
         self.list.blockSignals(True)
         self.list.clear()
         self._rows = {}
@@ -285,6 +304,13 @@ class OptionsPanel(QWidget):
                 item.setData(Qt.ItemDataRole.UserRole, key)
                 if star:
                     item.setIcon(self._star)
+                elif keys.get(key):
+                    item.setData(KEY, keys[key])
+                    if keys[key] in ("left", "right"):
+                        icon, pixmap = QIcon(), arrow(keys[key], self.delegate.muted)
+                        for state in (QIcon.Mode.Normal, QIcon.Mode.Selected):
+                            icon.addPixmap(pixmap, state)
+                        item.setIcon(icon)
                 if key == "!gris":
                     item.setFlags(Qt.ItemFlag.NoItemFlags)
                 else:
@@ -314,7 +340,7 @@ class OptionsPanel(QWidget):
 
     def select(self, key):
         self.list.setCurrentRow(self._rows.get(key, -1))
-        if self.list.currentRow() <= 1:
+        if self.list.currentRow() <= 2:  # el título y, si lo hay, "Volver"
             self.list.scrollToTop()  # con el título a la vista
 
     def step(self, delta):
@@ -346,6 +372,24 @@ class Grip(QWidget):
                 painter.drawEllipse(QRectF(x - 1.3, y - 1.3, 2.6, 2.6))
 
 
+class ModeButton(QPushButton):
+    """El de las calidades: con la estrella del menú en la esquina si lo elegido es lo mejor compatible."""
+    def __init__(self):
+        super().__init__(objectName="tool", checkable=True)
+        self.starred, self.star, self.edge = False, QPixmap(), QPixmap()
+
+    def set_starred(self, on):
+        self.starred = on
+        self.update()
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        if self.starred:
+            painter = QPainter(self)
+            painter.drawPixmap(self.width() - 14, 0, self.edge)  # un borde del color del fondo la separa del icono
+            painter.drawPixmap(self.width() - 12, 2, self.star)
+
+
 class QuickWindow(QWidget):
     painted = Signal(float)
     selected = Signal(list)  # lo del Explorador, si tardó en contestar
@@ -361,11 +405,14 @@ class QuickWindow(QWidget):
         self.setAcceptDrops(True)
         self._hide_on_blur = hide_on_blur
         self._pressed_at = None
-        self._hotkey, self._spec, self._capturing = hotkey, spec, False
+        self._hotkey, self._spec = hotkey, spec
+        self._settings = None  # la ventana de configuración, si está abierta
         self._last_url = ""
         self._mode, self._video_mode, self._audio_mode = BEST  # como DowP: no se recuerda el último
         self._cut, self._thumb = False, False
         self._own, self._taken = "", 0  # el archivo del usuario que se recorta, y cuántos tramos se enviaron
+        self._picked = False    # se eligió una fila: el espacio reproduce en vez de escribirse
+        self._chain = False     # escuchando: al pasar de una fila a otra, suena la nueva
         self._home = False      # con la caja vacía: favoritos y últimas descargas
         self._news = ("", 0)    # el último cambio de una colección, y hasta cuándo se cuenta
         self._collecting = {}   # número de pedido -> qué decir cuando se cumpla
@@ -397,34 +444,26 @@ class QuickWindow(QWidget):
         self.input = QLineEdit()
         self.input.setAcceptDrops(False)  # lo recoge la ventana entera
         self.list = QListWidget()
+        self.list.setMouseTracking(True)
+        self.list.viewport().setAttribute(Qt.WidgetAttribute.WA_Hover)
         self.list.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.hint = QLabel(objectName="hint")
         bar = QHBoxLayout()
         bar.setSpacing(4)
         self.grip = Grip()
-        bar.addWidget(self.grip)
-        bar.addWidget(self.input, 1)
+        self.mode_button, self.go_button = self._tool("tune.svg", self.toggle_options, ModeButton()), QPushButton(objectName="go")
+        self.go_button.setFixedSize(28, 28)
+        self.go_button.setIconSize(QSize(18, 18))
+        self.go_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.go_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.go_button.clicked.connect(lambda: self.go())
+        self.split = QFrame(objectName="split")  # a la izquierda, lo de este enlace; a la derecha, lo de siempre
+        self.split.setFixedSize(9, 18)
         self.cut_button = self._tool("content_cut.svg", self.toggle_cut)
         self.audio_button = self._tool("music_note.svg", self.toggle_audio)
         self.thumb_button = self._tool("image.svg", self.toggle_thumb)
         self.tools = (self.cut_button, self.audio_button, self.thumb_button)
-        for button in self.tools:
-            bar.addWidget(button)
-        self.badge = QLabel(objectName="hint")
-        bar.insertWidget(2, self.badge)  # tras el texto
-        self.folder_button = QPushButton(objectName="tool")
-        self.folder_button.setFixedSize(28, 28)
-        self.folder_button.setIconSize(QSize(17, 17))
-        self.folder_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.folder_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.folder_button.clicked.connect(self.folder_menu)
-        self.split = line = QFrame(objectName="split")  # lo de la derecha no son modos, como los otros tres
-        line.setFixedSize(1, 18)
-        bar.addSpacing(4)
-        bar.addWidget(line)
-        bar.addSpacing(4)
-        bar.addWidget(self.folder_button)
         self.dowp_button = QPushButton(objectName="tool")
         self.dowp_button.setFixedSize(28, 28)
         self.dowp_button.setIconSize(QSize(20, 20))
@@ -432,8 +471,13 @@ class QuickWindow(QWidget):
         self.dowp_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.dowp_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.dowp_button.clicked.connect(self.open_dowp)
-        bar.addSpacing(4)
-        bar.addWidget(self.dowp_button)
+        self.home_button = self._tool("star.svg", self.toggle_home)
+        self.more_button = self._tool("more_horiz.svg", self.show_actions)
+        self.more_button.setCheckable(False)
+        bar.addWidget(self.grip)
+        bar.addWidget(self.input, 1)
+        for widget in (self.mode_button, *self.tools, self.go_button, self.split, self.home_button, self.dowp_button, self.more_button):
+            bar.addWidget(widget)
         box.addLayout(bar)
         box.addWidget(self.list)
         self.finder = MediaFinder(self)
@@ -442,6 +486,9 @@ class QuickWindow(QWidget):
         self.media.used.connect(self.use_media)
         self.media.played.connect(self.listen_to)
         self.media.currentItemChanged.connect(lambda *_: self._on_pick())
+        self.media.itemClicked.connect(lambda _: setattr(self, "_picked", True))
+        self._next = QTimer(self, singleShot=True, interval=150)  # con la flecha pulsada no suena cada fila
+        self._next.timeout.connect(self._listen_next)
         self.peek = Peek(self)
         self.media.customContextMenuRequested.connect(self.media_menu)
         self.finder.found.connect(self._on_media)
@@ -472,6 +519,7 @@ class QuickWindow(QWidget):
         self.list.itemClicked.connect(lambda _: self.run_selected())
         self.options = OptionsPanel(self)
         self.options.chosen.connect(self._on_chosen)
+        self.options.clicked.connect(self._on_clicked)
         self.options.moved.connect(self._on_moved)
         self.link = EditorClient(self._log("editores.log"), self)
         self.link.said.connect(self.say)
@@ -496,6 +544,8 @@ class QuickWindow(QWidget):
         for button, name in ((self.cut_button, translate("Launcher", "Recortar un fragmento")),
                              (self.audio_button, translate("Launcher", "Solo audio")),
                              (self.thumb_button, translate("Launcher", "Solo la miniatura")),
+                             (self.home_button, translate("Launcher", "Favoritos y últimas descargas")),
+                             (self.more_button, translate("Launcher", "Todo lo que puedes hacer")),
                              (self.dowp_button, translate("Launcher", "Abrir DowP"))):
             button.setToolTip(name)
             button.setAccessibleName(name)
@@ -503,12 +553,11 @@ class QuickWindow(QWidget):
         self.load_keys()
         self.clip.retranslate()
         self.setup.retranslate()
-        self._show_folder()
         self.refresh()
 
     @staticmethod
-    def _tool(icon, slot):
-        button = QPushButton(objectName="tool", checkable=True)
+    def _tool(icon, slot, button=None):
+        button = button or QPushButton(objectName="tool", checkable=True)
         button.setProperty("svg", icon)
         button.setFixedSize(28, 28)
         button.setIconSize(QSize(17, 17))
@@ -519,14 +568,16 @@ class QuickWindow(QWidget):
 
     def apply_theme(self):
         c, s = theme()
-        for button in self.tools:
+        for button in (self.mode_button, *self.tools, self.home_button, self.more_button):
             icon, name = QIcon(), button.property("svg")
             icon.addPixmap(tinted(name, c["texto_medio"], 17), QIcon.Mode.Normal, QIcon.State.Off)
             icon.addPixmap(tinted(name, c["texto_activo"], 17), QIcon.Mode.Active, QIcon.State.Off)
             for mode in (QIcon.Mode.Normal, QIcon.Mode.Active):
                 icon.addPixmap(tinted(name, c["acento_primario"], 17), mode, QIcon.State.On)
             button.setIcon(icon)
-        self.folder_button.setIcon(QIcon(tinted("folder_managed.svg", c["texto_medio"], 17)))
+        self.mode_button.star, self.mode_button.edge = tinted("star.svg", STAR, 10), tinted("star.svg", c["fondo_secundario"], 14)
+        self._go_icons = {key: QIcon(tinted(name, c["boton_texto"], 18)) for key, name in
+                          (("save", "download.svg"), ("send", "login.svg"), ("convert", "repeat.svg"))}
         self.downloads.folder_icon = QIcon(tinted("folder_open.svg", c["texto_medio"]))
         self.clip.icons = {key: QIcon(tinted(name, c["texto_principal"], 18)) for key, name in
                            (("play", "play_arrow.svg"), ("stop", "pause.svg"))}
@@ -555,6 +606,7 @@ class QuickWindow(QWidget):
                          color: {c['texto_activo']}; selection-background-color: {c['seleccion_fondo']}; }}
             QListWidget {{ background: transparent; border: none; outline: 0; }}
             QListWidget::item {{ height: 29px; padding-left: 8px; border-radius: {s['radio']}px; }}
+            QListWidget::item:hover {{ background: {c['fondo_elemento']}; color: {c['texto_activo']}; }}
             QListWidget::item:selected {{ background: {c['seleccion_fondo']}; color: {c['texto_activo']}; }}
             QListWidget::item:disabled {{ color: {c['texto_medio']}; }}
             QScrollBar:vertical {{ background: transparent; width: 8px; margin: 0; }}
@@ -568,7 +620,7 @@ class QuickWindow(QWidget):
             #row {{ border-radius: {s['radio_chico']}px; }}
             #row[done="true"]:hover {{ background: {c['fondo_elemento']}; }}
             #shot {{ background: {c['fondo_principal']}; color: {c['texto_medio']}; font-size: 11px; }}
-            #split {{ background: {c['borde_fuerte']}; border: none; }}
+            #split {{ background: {c['borde_fuerte']}; border: none; margin: 0 4px; }}
             #range {{ font-size: 14px; background: {c['fondo_elemento']}; border: 1px solid {c['borde_normal']};
                       border-radius: {s['radio_chico']}px; padding: 3px 7px; }}
             #range:focus {{ border-color: {c['acento_primario']}; }}
@@ -581,7 +633,16 @@ class QuickWindow(QWidget):
             #hotkey {{ color: {c['texto_medio']}; font-size: 11px; background: {c['fondo_elemento']};
                        border: 1px solid {c['borde_normal']}; border-radius: {s['radio_chico']}px; padding: 2px 7px; }}
             #hotkey:hover {{ color: {c['texto_activo']}; border-color: {c['acento_primario']}; }}
+            #go {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {c['boton_fondo_inicio']}, stop:1 {c['boton_fondo_fin']});
+                   border: none; border-radius: {s['radio_chico']}px; padding: 0; }}
+            #go:hover {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {c['boton_fondo_fin']}, stop:1 {c['boton_fondo_inicio']}); }}
+            QMenu {{ background: {c['fondo_secundario']}; border: 1px solid {c['borde_fuerte']}; padding: 4px; }}
+            QMenu::item {{ padding: 5px 22px; border-radius: {s['radio_chico']}px; }}
+            QMenu::item:selected {{ background: {c['seleccion_fondo']}; color: {c['texto_activo']}; }}
+            QMenu::item:disabled {{ color: {c['texto_medio']}; }}
+            QMenu::separator {{ height: 1px; background: {c['borde_normal']}; margin: 4px 8px; }}
         """)
+        self._show_mode()
 
     def load_keys(self):
         """Los atajos que se cambian en DowP (Ajustes > Atajos de teclado)."""
@@ -590,6 +651,11 @@ class QuickWindow(QWidget):
             self._keys.append((button.click, shortcuts.get_sequences(name)))
             keys = shortcuts.display_keys(name)
             button.setToolTip(button.accessibleName() + (f" ({keys})" if keys else ""))
+        self._keys.append((self.analyze_link, shortcuts.get_sequences("launcher.analyze")))
+        self._always = [(slot, shortcuts.get_sequences(name)) for slot, name in
+                        ((lambda: self.show_actions(True), "launcher.actions"), (self.open_settings, "launcher.settings"))]
+        keys = shortcuts.display_keys("launcher.actions")
+        self.more_button.setToolTip(self.more_button.accessibleName() + (f" ({keys})" if keys else ""))
 
     def open_dowp(self):
         """Lo abre, o trae delante el que ya esté abierto."""
@@ -599,10 +665,8 @@ class QuickWindow(QWidget):
     def reload_settings(self):
         """DowP cambió los ajustes."""
         self.load_keys()
-        self._show_folder()
+        self._show_mode()
         spec = settings.load_hotkey()
-        if self._capturing:
-            return
         if not self._hotkey.set(spec):
             logger.warning(f"El atajo {hotkeys.label(spec)} lo usa otro programa.")
         self._spec = spec
@@ -610,6 +674,33 @@ class QuickWindow(QWidget):
 
     def release_hotkey(self):
         self._hotkey.set(None)
+
+    def open_settings(self):
+        """La ventana de configuración: cambia lo mismo que DowP en sus Ajustes."""
+        self.hide()
+        if not self._settings:
+            color = theme()[0]["texto_medio"]
+            self._settings = SettingsWindow(self, lambda name: QIcon(tinted(name, color, 17)))
+            self._settings.destroyed.connect(self._on_settings_closed)
+            self._settings.adjustSize()
+            area = (QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()).availableGeometry()
+            self._settings.move(area.center() - self._settings.rect().center())
+        self._settings.show()
+        self._settings.raise_()
+        self._settings.activateWindow()
+
+    def _on_settings_closed(self):
+        self._settings = None
+
+    @staticmethod
+    def folder() -> tuple:
+        """(dónde descarga, si es una propia del lanzador)"""
+        return own_folder() or dowp_folder(), bool(own_folder())
+
+    @staticmethod
+    def keep_active():
+        """Para arrancar con el sistema tiene que constar como activado en DowP."""
+        settings.save("activado", True)
 
     def active_downloads(self) -> int:
         return sum(row.download.state in Download.ACTIVE for row in self.downloads.rows)
@@ -665,7 +756,7 @@ class QuickWindow(QWidget):
         self.options.hide()
         self._convert = ""
         self._forget_file()
-        self._home = False
+        self._home = self._picked = self._chain = False
         self.stop_listening()
         if self._own:
             self._set_cut(False)
@@ -688,6 +779,9 @@ class QuickWindow(QWidget):
         text = self.input.text().strip()
         return text if classify(text)[0] == "texto" and not re.match(r"https?:|www\.", text, re.IGNORECASE) else ""
 
+    def _empty(self) -> bool:
+        return not self.input.text().strip() and not self._own
+
     def _looking(self) -> bool:
         return bool(self._searched()) or self._home and not self.input.text().strip()
 
@@ -695,6 +789,15 @@ class QuickWindow(QWidget):
         """Los favoritos y lo último descargado, sin escribir nada."""
         self._home = True
         self.finder.search("")
+
+    def toggle_home(self):
+        if self._home:
+            self._home = False
+            self.media.fill([])
+            self.refresh()
+        else:
+            self.show_home()
+            self.home_button.setChecked(True)
 
     def _on_media(self, text, groups):
         if text != self._searched() or not self._looking():
@@ -716,7 +819,7 @@ class QuickWindow(QWidget):
         """Se marcó otra fila."""
         if self.media.path() != self.media.playing:
             self.stop_listening()
-        self.cut_button.setVisible(self._is_link() or bool(self._cuttable()))
+        self._show_cut()
 
     def _on_editors(self):
         if self.link.linked() != self._linked:
@@ -766,7 +869,13 @@ class QuickWindow(QWidget):
         path = item and item.data(PATH)
         if not path:
             return
-        menu, actions = QMenu(self), self._actions(path)
+        menu = QMenu(self)
+        self._fill_file_menu(menu, path)
+        menu.exec(self.media.viewport().mapToGlobal(at))
+        menu.deleteLater()
+
+    def _fill_file_menu(self, menu, path):
+        actions = self._actions(path)
         for key in ("send", "cut", "convert", "open", "reveal"):
             if key in actions:
                 menu.addAction(self._action_name(key), lambda k=key: self._file_action(k, path))
@@ -786,7 +895,83 @@ class QuickWindow(QWidget):
                     action.setCheckable(True)
                     action.setChecked(name in members)
                     action.triggered.connect(lambda on, n=name: self._collect(n, path, on))
-        menu.exec(self.media.viewport().mapToGlobal(at))
+
+    # --- el menú con todo ---
+
+    def show_actions(self, with_keys=False):
+        """Todo lo que se puede hacer ahora mismo, con el mouse o con el teclado."""
+        menu, link = QMenu(self), self._is_link()
+        text = self.input.text().strip()
+        file = "" if self._own else self._dropped() or (text.strip('"') if self._actions(text) else self.media.path() if self.media.isVisible() else "")
+
+        def add(name, slot, keys="", to=menu, on=None):
+            action = to.addAction(name.replace("&", "&&") + (f"\t{keys}" if keys else ""))
+            if on is not None:
+                action.setCheckable(True)
+                action.setChecked(on)
+            action.triggered.connect(lambda _=False: slot())
+
+        def keys_of(name):
+            return shortcuts.display_keys("launcher." + name)
+
+        if self.go_button.isVisible():
+            add(self.go_button.accessibleName(), self.go, keys_of("download"))
+        if self._own:
+            if self._linked:
+                add(translate("Launcher", "Guardar el fragmento en Subclips"), lambda: self.take_own(save=True))
+            add(translate("Launcher", "Volver"), self.toggle_cut, keys_of("back"))
+        elif link:
+            add(translate("Launcher", "Opciones y calidades"), self.toggle_options, keys_of("options"))
+            if not self._analysis:
+                add(translate("Launcher", "Analizar calidades"), self.analyze_link, keys_of("analyze"))
+            add(translate("Launcher", "Convertir a otro formato…"), self.convert_link)
+            for button, slot, name in ((self.cut_button, self.toggle_cut, "cut"), (self.audio_button, self.toggle_audio, "audio"),
+                                       (self.thumb_button, self.toggle_thumb, "thumb")):
+                add(button.accessibleName(), slot, keys_of(name), on=button.isChecked())
+        elif not text:
+            add(translate("Launcher", "Favoritos y últimas descargas"), self.toggle_home, "↓", on=self._home)
+            add(translate("Launcher", "Pegar"), lambda: self.paste() or self.input.paste(), shortcuts.native_text("Ctrl+V"))
+        if file:
+            menu.addSeparator()
+            if self.media.isVisible() and self.media.kind() in ("video", "audio"):
+                add(translate("Launcher", "Reproducir"), lambda: self.listen_to(file), shortcuts.native_text("Space"))
+            self._fill_file_menu(menu, file)
+        if self.clip.isVisible():
+            sound = menu.addMenu(translate("Launcher", "Vista previa"))
+            add(translate("Launcher", "Reproducir o parar el tramo"), self.clip.listen, shortcuts.native_text("Space"), sound)
+            add(translate("Launcher", "Reproducir los últimos 2 segundos"), lambda: self.clip.listen(ending=True), shortcuts.native_text("Shift+Space"), sound)
+            sound.addSeparator()
+            add(translate("Launcher", "Silenciar"), self.clip.toggle_mute, to=sound, on=not self.clip.loudness())
+            for volume in (25, 50, 75, 100):
+                add(translate("Launcher", "Volumen {} %").format(volume), lambda v=volume: self.clip.set_loudness(v), to=sound)
+            if not self._own and self.clip.editor.isEnabled():
+                add(translate("Launcher", "Abrir el editor, para varios fragmentos"), self.open_editor)
+
+        rows = [(row, row.actions()) for row in self.downloads.rows if row.actions()]
+        if rows or self.setup.failed:
+            menu.addSeparator()
+        if self.setup.failed:
+            add(translate("Launcher", "Reintentar"), self.setup.need)
+        for row, actions in rows:
+            title = self.fontMetrics().elidedText(row.title.toolTip(), Qt.TextElideMode.ElideRight, 260)
+            sub = menu.addMenu(title.replace("&", "&&"))
+            for name, slot in actions:
+                add(name, slot, to=sub)
+
+        menu.addSeparator()
+        if self.link.editors:
+            sub = menu.addMenu(translate("Launcher", "Editores"))
+            for editor in self.link.editors:
+                name = {1: translate("Launcher", "Abrir {}"), 2: translate("Launcher", "Conectar {}"), 3: translate("Launcher", "Desconectar {}")}[editor["state"]]
+                add(name.format(editor["name"]), lambda i=editor["id"]: self.editors.press(i), to=sub)
+            sub.addSeparator()
+            add(translate("Launcher", "Enviar las descargas al editor"), lambda: self.link.set_auto(not self.link.auto), to=sub, on=self.link.auto)
+        self._fill_folder_menu(menu.addMenu(translate("Launcher", "Carpeta de descarga")))
+        add(translate("Launcher", "Abrir DowP"), self.open_dowp)
+        add(translate("Launcher", "Configuración…"), self.open_settings, keys_of("settings"))
+        if with_keys:
+            menu.setActiveAction(menu.actions()[0])
+        menu.exec(self.more_button.mapToGlobal(self.more_button.rect().bottomLeft()))
         menu.deleteLater()
 
     def _collect(self, name, path, on):
@@ -806,7 +991,8 @@ class QuickWindow(QWidget):
 
     def listen_to(self, path):
         """Reproduce uno de la lista, o lo calla si es el que suena."""
-        if path == self.media.playing:
+        self._chain = path != self.media.playing
+        if not self._chain:
             self.stop_listening()
             return
         if not os.path.isfile(path):
@@ -818,6 +1004,11 @@ class QuickWindow(QWidget):
         if self._open_player(path, "", self.peek.SIZE):
             self.media.set_playing(path)
             self._player.send(json.dumps({"play": [0, None]}))
+
+    def _listen_next(self):
+        path = self.media.path()
+        if self._chain and self.media.isVisible() and self.media.kind() in ("video", "audio") and path != self.media.playing:
+            self.listen_to(path)
 
     def stop_listening(self):
         if self.media.playing:
@@ -1000,6 +1191,12 @@ class QuickWindow(QWidget):
 
     # --- calidades del video ---
 
+    def analyze_link(self):
+        """El atajo: abre el panel y lee el enlace; si ya se leyó, solo lo enseña."""
+        if not self.options.isVisible():
+            self.show_options()
+        self.analyze()
+
     def analyze(self):
         if self._analysis:
             return
@@ -1117,8 +1314,9 @@ class QuickWindow(QWidget):
             self._convert = self._convert or rows[0][1][0][0][1:]
         else:
             rows.insert(0, (translate("Launcher", "Convertir a"), [(">", translate("Launcher", "Sin convertir"), False)]))
+        rows[0][1].insert(0, ("!volver", translate("Launcher", "Volver"), False))
         self._choosing_convert, self._choosing_lang = True, False
-        self.options.fill(rows, ">" + self._convert)
+        self.options.fill(rows, ">" + self._convert, back=shortcuts.display_keys("launcher.back") if dropped else "right")
         if self.options.isVisible():
             self.options.place()
 
@@ -1135,9 +1333,10 @@ class QuickWindow(QWidget):
         """langs: los idiomas del video, o con only_mode, solo los de la calidad marcada."""
         if langs:
             spoken = self._found[self._mode]["requests"] if only_mode and self._mode in self._found else dict(self._langs)
-            self.options.fill([(translate("Launcher", "Idioma"), [("!" + code, translate("constants", name) + (" (original)" if i == 0 else ""), False)
+            self.options.fill([(translate("Launcher", "Idioma"), [("!volver", translate("Launcher", "Volver"), False)] + [("!" + code, translate("constants", name) + (" (original)" if i == 0 else ""), False)
                                            for i, (code, name) in enumerate(self._langs) if code in spoken])], "!" + self._lang)
         elif self._found:
+            to_convert = ("!convertir", translate("Launcher", "Convertir a otro…"), False)
             text = lambda row: " · ".join(x for x in (row["name"], row["detail"]) if x)
             groups = []
             for title, kind in ((translate("Launcher", "Video"), "video"), (translate("Launcher", "Audio"), "audio")):
@@ -1148,13 +1347,16 @@ class QuickWindow(QWidget):
                     groups.append((title, rows))
             if self._langs:
                 groups.append((translate("Launcher", "Idioma"), [("!idioma", translate("constants", dict(self._langs)[self._lang]), False)]))
+            groups.append((translate("Launcher", "Formato"), [to_convert]))
             self.options.fill(groups, self._mode)
         else:
             groups = [(translate("Launcher", title), [(m, translate("Launcher", MODES[m][0]), m in BEST) for m in modes]) for title, modes in GROUPS]
             if self._analysis:  # del mismo alto, para que nada salte
-                self.options.fill([(translate("Launcher", "Analizando…"), [("!gris", "", False)] * (sum(len(g[1]) + 1 for g in groups) + 1))], "")
+                self.options.fill([(translate("Launcher", "Analizando…"), [("!gris", "", False)] * (sum(len(g[1]) + 1 for g in groups) + 2))], "")
             else:
-                self.options.fill(groups + [(translate("Launcher", "Este video"), [("!analizar", translate("Launcher", "Analizar calidades"), False)])], self._mode)
+                self.options.fill(groups + [(translate("Launcher", "Este video"), [
+                    ("!analizar", translate("Launcher", "Analizar calidades"), False),
+                    ("!convertir", translate("Launcher", "Convertir a otro…"), False)])], self._mode)
         self._choosing_lang, self._choosing_convert = langs, False
         if self.options.isVisible():
             self.options.place()
@@ -1165,6 +1367,32 @@ class QuickWindow(QWidget):
             self.refresh()
         elif key and not key.startswith("!"):
             self.set_mode(key)
+
+    def toggle_options(self):
+        if self.options.isVisible():
+            self.options.hide()
+            self.refresh()
+        elif self._is_link():
+            self.show_options()
+        elif self._dropped():
+            self._convert_before = ""
+            self.show_conversions()
+
+    def convert_link(self):
+        """Directo a los formatos, sin pasar por las calidades."""
+        if not self.options.isVisible():
+            self.show_options()
+        if not self._choosing_convert and (self._found or not self._analysis):
+            self._on_chosen("!convertir")
+
+    def _on_clicked(self, key):
+        """Un clic en una calidad solo la elige; descargar es cosa del botón o de Enter."""
+        if key.startswith((">", "!")):
+            self._on_chosen(key)
+        else:
+            self.set_mode(key)
+            self.options.hide()
+            self.refresh()
 
     def _on_chosen(self, key):
         if key.startswith(">"):  # elige y vuelve, como en los idiomas; el siguiente Enter ya empieza
@@ -1180,6 +1408,13 @@ class QuickWindow(QWidget):
             self._restore_modes()
             self.refresh()
             self.analyze()
+        elif key == "!convertir":
+            self._restore_modes()
+            self.refresh()
+            self._convert_before = self._convert
+            self._fill_conversions()
+        elif key == "!volver":
+            self._leave_conversions() if self._choosing_convert else self._fill_options()
         elif key == "!idioma":
             self._restore_modes()
             self.refresh()
@@ -1295,19 +1530,11 @@ class QuickWindow(QWidget):
         self.link.want(True)
         self.editors.place()
 
-    def _show_folder(self):
-        folder = own_folder() or dowp_folder()
-        self.folder_button.setToolTip(translate("Launcher", "Se guarda en {}").format(os.path.normpath(folder)))
-        self.folder_button.setAccessibleName(translate("Launcher", "Carpeta de descarga"))
-
-    def folder_menu(self):
-        menu = QMenu(self)
+    def _fill_folder_menu(self, menu):
         menu.addAction(translate("Launcher", "Cambiar carpeta…"), self.choose_folder)
         menu.addAction(translate("Launcher", "Abrir carpeta"), self.open_folder)
         if own_folder():
             menu.addAction(translate("Launcher", "Usar la de DowP"), lambda: self.set_folder(""))
-        menu.exec(self.folder_button.mapToGlobal(self.folder_button.rect().bottomLeft()))
-        menu.deleteLater()
 
     def open_folder(self):
         folder = own_folder() or dowp_folder()
@@ -1329,7 +1556,7 @@ class QuickWindow(QWidget):
             settings.save("carpeta", folder)
         except OSError:
             self.say(translate("Launcher", "No se pudo guardar el cambio de carpeta"))
-        self._show_folder()
+        self._show_mode()
 
     def _stop_preview(self):
         self._drop_player()
@@ -1389,17 +1616,49 @@ class QuickWindow(QWidget):
         elif self.options.isVisible():
             self.options.select(self._mode)
 
-    def _badge(self):
-        """Solo si no es lo habitual: el modo se recuerda, y descargar en 720p sin saberlo sería un chasco."""
+    def _starred(self) -> bool:
+        """Si lo elegido lleva la estrella en el menú, y se baja tal cual."""
+        star = self._found[self._mode].get("star") if self._mode in self._found else not self._found and self._mode in BEST
+        return bool(star and not self._convert and not self._thumb)
+
+    def _mode_name(self):
+        """Lo que se va a descargar, entero: calidad, idioma y conversión."""
         if self._thumb:
-            return ""
-        name = self._found[self._mode]["name"] if self._mode in self._found else translate("Launcher", BADGES.get(self._mode, ""))
-        parts = [name] if name else []
+            return translate("Launcher", "Miniatura")
+        if not self._is_link():
+            return "→ " + PRESETS[self._convert][1]
+        name = (self._found.get(self._mode) or {}).get("name") or translate("Launcher", MODES[self._mode][0])
+        parts = [translate("Launcher", "Audio"), name] if self._is_audio(self._mode) and self._mode != "mp3" else [name]
         if self._langs and self._lang != self._langs[0][0]:
             parts.append(self._lang.split("-")[0].upper())
         if self._convert:
-            parts.append("→ " + PRESETS[self._convert][1])
+            return " · ".join(parts) + " → " + PRESETS[self._convert][1]
         return " · ".join(parts)
+
+    def _show_mode(self):
+        """Lo que decide cómo se descarga, y el botón que lo hace."""
+        link = self._is_link() and not self._own
+        converting = bool(self._dropped() and self._convert) and not self._own
+        for widget in (self.go_button, self.split):
+            widget.setVisible(link or bool(self._own) or converting)
+        self.mode_button.setVisible(link or converting)
+        self.mode_button.setChecked((link or converting) and not self._thumb)  # siempre hay una calidad elegida, salvo con la miniatura
+        self.mode_button.set_starred(link and self._starred())
+        self.mode_button.setAccessibleName(translate("Launcher", "Opciones y calidades"))
+        now = "\n" + self._mode_name() if link or converting else ""
+        self.mode_button.setToolTip(f"{self.mode_button.accessibleName()} ({shortcuts.display_keys('launcher.options')}){now}")
+        if self._own:
+            icon, name = ("send", translate("Launcher", "Enviar a {}").format(self._linked)) if self._linked else ("save", translate("Launcher", "Guardar fragmento"))
+        else:
+            icon, name = ("convert", translate("Launcher", "Convertir")) if converting else ("save", translate("Launcher", "Descargar"))
+        self.go_button.setIcon(self._go_icons[icon])
+        self.go_button.setAccessibleName(name)
+        where = "\n" + translate("Launcher", "Se guarda en {}").format(os.path.normpath(own_folder() or dowp_folder())) if link else ""
+        self.go_button.setToolTip(f"{name} ({shortcuts.display_keys('launcher.download')}){where}")
+
+    def _show_cut(self):
+        """Con un enlace, con un video o audio marcado en la lista, o encendida mientras se recorta uno."""
+        self.cut_button.setVisible(self._is_link() or bool(self._cuttable()))
 
     def refresh(self):
         text = self.input.text().strip().strip('"')
@@ -1408,28 +1667,24 @@ class QuickWindow(QWidget):
         self.list.clear()
         for key in actions:
             QListWidgetItem(self._action_name(key), self.list).setData(Qt.ItemDataRole.UserRole, key)
+        self.home_button.setVisible(not text and not self._own)
+        self.home_button.setChecked(self._home)
         self.media.setVisible(self._looking() and not self._own and self.media.count() > 0)
         self.list.setVisible(bool(actions))
         self.list.setFixedHeight(len(actions) * 29 + 2)
         if actions:
             self.list.setCurrentRow(0)
         for button, on in zip(self.tools, (self._cut, self._is_audio(self._mode) and not self._thumb, self._thumb)):
-            button.setVisible(link)
             button.setChecked(on)
-        self.cut_button.setVisible(link or bool(self._cuttable()))
+            button.setVisible(link and not self._own)
         self.cut_button.setChecked(cutting)
-        self.folder_button.setVisible(link)
-        self.split.setVisible(link)
-        badge = self._badge() if link else "→ " + PRESETS[self._convert][1] if self._convert and not self._own else ""
-        self.badge.setText(badge)
-        self.badge.setVisible(bool(badge))
+        self._show_cut()
+        self._show_mode()
         self.clip.setVisible(cutting)
         if self._own:
             self.clip.set_file(self._own, bool(self._linked))
         if link:
-            name = (translate("Launcher", "Miniatura") if self._thumb else (self._found.get(self._mode) or {}).get("name")
-                    or translate("Launcher", MODES[self._mode][0]))
-            self.input.setToolTip(translate("Launcher", "Enter: {}\nTab: opciones").format(name))
+            self.input.setToolTip(translate("Launcher", "Enter: {}\nTab: opciones").format(self._mode_name()))
         else:
             self.input.setToolTip("" if text else translate("Launcher", "Flecha abajo: favoritos y últimas descargas"))
         if self._own:
@@ -1441,44 +1696,6 @@ class QuickWindow(QWidget):
         else:
             self.say("")
 
-    def toggle_capture(self):
-        if self._capturing:
-            self.end_capture()
-            return
-        self._capturing = True
-        self._hotkey.set(None)  # si no, pulsar el atajo actual cerraría la ventana
-        self.say(translate("Launcher", "Pulsa el atajo nuevo · Esc para cancelar"))
-        self.input.setFocus()
-
-    def capture(self, event):
-        spec = hotkeys.from_event(event)
-        if spec is None:
-            return
-        if event.key() == Qt.Key.Key_Escape and not spec["mods"]:
-            self.end_capture()
-            return
-        reason = hotkeys.problem(spec)
-        if not reason and not self._hotkey.set(spec):
-            reason = translate("Launcher", "{} ya está en uso.").format(hotkeys.label(spec))
-        if reason:
-            self.say(reason)
-            return
-        self._spec = spec
-        self.end_capture()
-        try:
-            settings.save("atajo", spec)
-            self.say(translate("Launcher", "Atajo guardado: {}").format(hotkeys.label(spec)))
-        except OSError:
-            self.say(translate("Launcher", "Atajo activo, pero no se pudo guardar"))
-        self.hotkey_changed.emit(hotkeys.label(spec))
-
-    def end_capture(self):
-        """Sale de la captura y deja activo el atajo vigente (el nuevo o el de antes)."""
-        self._capturing = False
-        self.refresh()
-        if not self._hotkey.set(self._spec):
-            self.say(translate("Launcher", "El atajo actual lo usa otro programa"))
-
     def hideEvent(self, event):
         super().hideEvent(event)
         self._pressing.stop()
@@ -1488,8 +1705,6 @@ class QuickWindow(QWidget):
         self.clip.silence()
         self.stop_listening()
         self._drop_player()  # con la ventana cerrada, que no ocupe memoria
-        if self._capturing:
-            self.end_capture()
 
     def open_at(self, pressed_at, pick=True):
         if self.isVisible():
@@ -1502,11 +1717,11 @@ class QuickWindow(QWidget):
         if speak():
             self.retranslate()
             self.language_changed.emit()
-        self._show_folder()  # pudo cambiar en DowP
+        self._show_mode()  # pudo cambiar en DowP
         if self._editor:  # vuelve al recorte que dejó abierto
             self.reappear()
             return
-        self._thumb = self._home = False
+        self._thumb = self._home = self._picked = self._chain = False
         self._set_cut(False)
         text, problem = clipboard_candidate(), refusal(files) if files else ""
         self.input.setText(files[0] if files and not problem else "" if text == self._last_url else text)  # ese ya se pidió
@@ -1587,16 +1802,23 @@ class QuickWindow(QWidget):
             if helper:
                 helper.stop()
 
+    def go(self):
+        """El botón: lo que dice, sin importar qué fila esté marcada."""
+        if self._dropped() and self._convert and not self._own:
+            self._convert_file(self._dropped())
+        else:
+            self.run_selected()
+
     def run_selected(self):
         if self._own:
             self.take_own()
             return
         url = self.input.text().strip()
-        if self._dropped() and self._convert:
-            self._convert_file(self._dropped())
-            return
         if not self._is_link():
             key = self.list.currentItem() and self.list.currentItem().data(Qt.ItemDataRole.UserRole)
+            if self._dropped() and self._convert and key in (None, "convert"):  # "Abrir" y las demás siguen siendo lo suyo
+                self._convert_file(self._dropped())
+                return
             if key == "convert":
                 self._convert_before = ""
                 self.show_conversions()
@@ -1694,10 +1916,8 @@ class QuickWindow(QWidget):
             QTimer.singleShot(0, lambda: self.painted.emit((time.perf_counter() - start) * 1000))
 
     def eventFilter(self, obj, event):
-        if self._capturing and event.type() in (QEvent.Type.KeyPress, QEvent.Type.ShortcutOverride):
-            event.accept()
-            if event.type() == QEvent.Type.KeyPress and not event.isAutoRepeat():
-                self.capture(event)
+        if event.type() == QEvent.Type.ContextMenu and event.reason() == QContextMenuEvent.Reason.Keyboard:
+            self.show_actions(True)
             return True
         if event.type() == QEvent.Type.ContextMenu and obj is self.input:
             menu = self.input.createStandardContextMenu()
@@ -1712,22 +1932,30 @@ class QuickWindow(QWidget):
             key = event.key()
             if obj is self.input and event.matches(QKeySequence.StandardKey.Paste) and self.paste():
                 return True
+            pressed = QKeySequence((event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier).value | key)
+            always = next((slot for slot, keys in self._always if pressed in keys), None)
+            if always:
+                always()
+                return True
             if key == Qt.Key.Key_Tab:
                 if self._own:
                     pass
-                elif self.options.isVisible():
-                    self.options.hide()
-                    self.refresh()
-                elif self._is_link():
-                    self.show_options()
-                elif self._dropped():
-                    self._convert_before = ""
-                    self.show_conversions()
+                elif self.options.isVisible() or self._is_link() or self._dropped():
+                    self.toggle_options()
                 elif self.media.isVisible() and "convert" in classify(self.media.path())[1]:
                     self._convert_media(self.media.path())
                 return True
+            if key == Qt.Key.Key_Space and not event.modifiers() & ~(Qt.KeyboardModifier.ShiftModifier | Qt.KeyboardModifier.KeypadModifier):
+                listing = self.media.isVisible() and (self._picked or self._empty())
+                if self.clip.isVisible() or listing:
+                    if event.isAutoRepeat():
+                        pass
+                    elif self.clip.isVisible():
+                        self.clip.listen(ending=bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier))
+                    elif self.media.kind() in ("video", "audio"):
+                        self.listen_to(self.media.path())
+                    return True
             if self._is_link() or self._cuttable():
-                pressed = QKeySequence((event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier).value | key)
                 keys = self._keys if self._is_link() else self._keys[:1]  # de un archivo, solo se recorta
                 slot = next((slot for slot, keys in keys if pressed in keys), None)
                 if key == Qt.Key.Key_P and event.modifiers() & Qt.KeyboardModifier.ControlModifier:
@@ -1766,8 +1994,9 @@ class QuickWindow(QWidget):
                 if key == Qt.Key.Key_Left and self._choosing_lang:
                     self._fill_options()
                 elif self._choosing_convert:
-                    if key == Qt.Key.Key_Right and self._is_link():
-                        self._fill_options()
+                    if key == Qt.Key.Key_Right and self._is_link():  # sobre "Volver" es lo mismo que Enter; si no, con lo elegido
+                        on_back = self.options.key(self.options.list.currentItem()) == "!volver"
+                        self._leave_conversions() if on_back else self._fill_options()
                 elif key == Qt.Key.Key_Left:
                     if self._found or not self._analysis:  # analizando, la lista va a cambiar
                         self._convert_before = self._convert
@@ -1785,6 +2014,9 @@ class QuickWindow(QWidget):
                     return True
                 if self.media.isVisible():
                     self.media.step(step)
+                    self._picked = True
+                    if self._chain:
+                        self._next.start()
                     return True
                 if step > 0 and not self.input.text().strip() and not self._own:
                     self.show_home()
@@ -1950,20 +2182,17 @@ def main() -> int:
     tray = QSystemTrayIcon(icon, app)
     menu = QMenu()
 
-    def change_hotkey():
-        show_now()
-        if not window._capturing:
-            window.toggle_capture()
+    shortcuts.tell_launcher = window.reload_settings  # aquí mismo, sin escribirse por el canal
 
     actions = []
-    for slot in (show_now, change_hotkey, app.quit):
+    for slot in (show_now, window.open_settings, app.quit):
         actions.append(QAction(menu))
         actions[-1].triggered.connect(slot)
         menu.addAction(actions[-1])
 
     def name_tray(*_):
         tray.setToolTip(translate("Launcher", "DowP rápido") + " · " + hotkeys.label(window._spec))
-        for action, text in zip(actions, (translate("Launcher", "Abrir"), translate("Launcher", "Cambiar atajo…"), translate("Launcher", "Salir"))):
+        for action, text in zip(actions, (translate("Launcher", "Abrir"), translate("Launcher", "Configuración…"), translate("Launcher", "Salir"))):
             action.setText(text)
     window.hotkey_changed.connect(name_tray)
     window.language_changed.connect(name_tray)

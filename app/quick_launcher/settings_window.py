@@ -1,0 +1,284 @@
+"""La configuración del lanzador sin abrir DowP. No guarda nada propio: cambia lo mismo que DowP en
+Ajustes > Atajos de teclado (launcher.json, con las reglas de core/utils/shortcuts.py), así que lo que se
+toca en un lado se ve en el otro."""
+import os
+
+from PySide6.QtCore import QCoreApplication, QEvent, Qt, QSize, Signal
+from PySide6.QtGui import QKeySequence
+from PySide6.QtWidgets import (QCheckBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton,
+                               QVBoxLayout, QWidget)
+
+from core.quick_launcher import hotkeys, startup
+from core.utils import shortcuts
+
+translate = QCoreApplication.translate  # con este nombre lo encuentra lupdate
+
+
+class KeyButton(QPushButton):
+    """Enseña una tecla; al pulsarlo espera la nueva. Esc cancela y Retroceso la deja vacía."""
+    captured = Signal(str)   # PortableText; "" = vaciar
+    waiting = Signal(bool)
+
+    def __init__(self):
+        self._key, self._on, self.spec = "", False, None  # antes: event() ya los usa al crearse
+        super().__init__(objectName="hotkey")
+        self.setMinimumWidth(92)
+        self.setFixedHeight(26)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setAutoDefault(False)
+        self.clicked.connect(self._start)
+
+    def set_key(self, key):
+        self._key = key
+        if not self._on:
+            self.setText(shortcuts.native_text(key) if key else "—")
+
+    def _start(self):
+        if self._on:
+            return
+        self._on = True
+        self.setText(translate("Launcher", "Pulsa la tecla…"))
+        self.setFocus()
+        self.grabKeyboard()
+        self.waiting.emit(True)
+
+    def stop(self):
+        if self._on:
+            self._on = False
+            self.releaseKeyboard()
+            self.set_key(self._key)
+            self.waiting.emit(False)
+
+    def event(self, event):
+        # Sin esto, Qt usa Tab para pasar al siguiente botón.
+        if self._on and event.type() == QEvent.Type.KeyPress and event.key() in (Qt.Key.Key_Tab, Qt.Key.Key_Backtab):
+            self.keyPressEvent(event)
+            return True
+        return super().event(event)
+
+    def keyPressEvent(self, event):
+        if not self._on:
+            super().keyPressEvent(event)
+            return
+        key, alone = event.key(), event.modifiers() == Qt.KeyboardModifier.NoModifier
+        if key in hotkeys.MODIFIER_KEYS:
+            return
+        if key == Qt.Key.Key_Escape and alone:
+            self.stop()
+            return
+        text = ""
+        if not (key == Qt.Key.Key_Backspace and alone):
+            self.spec = hotkeys.from_event(event)
+            text = QKeySequence(event.keyCombination()).toString(QKeySequence.SequenceFormat.PortableText)
+        self.stop()
+        self.captured.emit(text)
+
+    def focusOutEvent(self, event):
+        self.stop()
+        super().focusOutEvent(event)
+
+
+class SettingsWindow(QWidget):
+    def __init__(self, bar, icon):
+        """bar: la barra, que tiene la carpeta y el atajo global. icon(nombre): un SVG con el color del tema."""
+        super().__init__(None, Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.setWindowTitle(translate("Launcher", "Configuración de DowP Quick"))
+        self.setStyleSheet(bar.styleSheet())
+        self._bar, self._rows = bar, []
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        panel = QFrame(objectName="panel")
+        panel.setFixedWidth(500)
+        outer.addWidget(panel)
+        box = QVBoxLayout(panel)
+        box.setContentsMargins(16, 10, 12, 14)
+        box.setSpacing(8)
+
+        top = QHBoxLayout()
+        title = QLabel(translate("Launcher", "Configuración de DowP Quick"))
+        title.setStyleSheet("font-size: 15px; font-weight: bold;")
+        close = QPushButton(objectName="tool")
+        close.setFixedSize(28, 28)
+        close.setIcon(icon("close.svg"))
+        close.setIconSize(QSize(17, 17))
+        close.setCursor(Qt.CursorShape.PointingHandCursor)
+        close.setToolTip(translate("Launcher", "Cerrar"))
+        close.setAccessibleName(translate("Launcher", "Cerrar"))
+        close.clicked.connect(self.close)
+        top.addWidget(title, 1)
+        top.addWidget(close)
+        box.addLayout(top)
+
+        self._folder = QLabel(objectName="hint")
+        change = self._button(translate("Launcher", "Cambiar…"), self._choose_folder)
+        self._default = self._button(translate("Launcher", "Usar la de DowP"), lambda: self._set_folder(""))
+        folder = QHBoxLayout()
+        folder.addWidget(QLabel(translate("Launcher", "Carpeta de descarga")))
+        folder.addStretch(1)
+        folder.addWidget(self._default)
+        folder.addWidget(change)
+        box.addLayout(folder)
+        box.addWidget(self._folder)
+        self._system = None
+        if startup.available():
+            self._system = QCheckBox(translate("Launcher", "Iniciar con el sistema"))
+            self._system.setChecked(startup.enabled() and startup.with_system())
+            self._system.toggled.connect(self._on_system)
+            box.addWidget(self._system)
+
+        grid = QGridLayout()
+        grid.setColumnStretch(0, 1)
+        grid.setHorizontalSpacing(6)
+        grid.setVerticalSpacing(5)
+        mine = [a for a in shortcuts.ACTIONS if a.section == shortcuts.SECTION_LAUNCHER]
+        editable = [a for a in mine if a.editable]
+        grid.addWidget(self._heading(translate("Launcher", "Atajos")), 0, 0, 1, 4)
+        for row, action in enumerate(editable, 1):
+            self._add_row(grid, row, action, icon)
+        row = len(editable) + 1
+        grid.addWidget(self._heading(translate("Launcher", "Teclas fijas")), row, 0, 1, 4)
+        for row, action in enumerate((a for a in mine if not a.editable), row + 1):
+            grid.addWidget(QLabel(action.display_name(), objectName="hint"), row, 0)
+            grid.addWidget(QLabel(shortcuts.display_keys(action.id), objectName="hint"), row, 1, 1, 3)
+        box.addLayout(grid)
+
+        self._note = QLabel(objectName="hint", wordWrap=True)
+        bottom = QHBoxLayout()
+        bottom.addWidget(self._note, 1)
+        bottom.addWidget(self._button(translate("Launcher", "Restaurar atajos"), self._reset_all), 0, Qt.AlignmentFlag.AlignBottom)
+        box.addLayout(bottom)
+        self._help()
+        self._show_folder()
+        shortcuts.registry.changed.connect(self.refresh)
+        self.refresh()
+
+    @staticmethod
+    def _heading(text):
+        label = QLabel(text)
+        label.setStyleSheet("font-weight: bold; margin-top: 6px;")
+        return label
+
+    @staticmethod
+    def _button(text, slot):
+        button = QPushButton(text, objectName="hotkey")
+        button.setFixedHeight(26)
+        button.setCursor(Qt.CursorShape.PointingHandCursor)
+        button.clicked.connect(lambda: slot())
+        return button
+
+    def _add_row(self, grid, row, action, icon):
+        name = QLabel(action.display_name())
+        name.setWordWrap(True)
+        grid.addWidget(name, row, 0)
+        keys = []
+        for slot in range(action.max_keys):
+            button = KeyButton()
+            button.setToolTip(translate("Launcher", "Principal") if slot == 0 else translate("Launcher", "Alternativa (opcional)"))
+            button.waiting.connect(self._on_waiting)
+            button.captured.connect(lambda key, b=button, a=action, s=slot: self._on_key(a, s, key, b.spec))
+            grid.addWidget(button, row, 1 + slot, 1, 3 - action.max_keys)  # el global, con tres teclas, ocupa los dos huecos
+            keys.append(button)
+        reset = QPushButton(objectName="tool")
+        reset.setFixedSize(26, 26)
+        reset.setIcon(icon("refresh.svg"))
+        reset.setIconSize(QSize(15, 15))
+        reset.setCursor(Qt.CursorShape.PointingHandCursor)
+        reset.setToolTip(translate("Launcher", "Volver al de fábrica"))
+        reset.setAccessibleName(translate("Launcher", "Volver al de fábrica"))
+        reset.clicked.connect(lambda: self._say(shortcuts.reset(action.id)))
+        policy = reset.sizePolicy()
+        policy.setRetainSizeWhenHidden(True)
+        reset.setSizePolicy(policy)
+        grid.addWidget(reset, row, 3)
+        self._rows.append((action, keys, reset))
+
+    def _help(self):
+        self._note.setText(translate("Launcher", "Clic en una tecla para cambiarla · Retroceso la quita · Esc cancela"))
+
+    def _say(self, problem):
+        self._note.setText(problem) if problem else self._help()
+
+    def refresh(self, *_):
+        for action, buttons, reset in self._rows:
+            keys = shortcuts.get_keys(action.id)
+            for slot, button in enumerate(buttons):
+                button.set_key(keys[slot] if slot < len(keys) else "")
+            reset.setVisible(shortcuts.is_customized(action.id))
+
+    # --- atajos ---
+
+    def _on_waiting(self, on):
+        """Mientras se espera la tecla, el atajo global no puede abrir la barra."""
+        self._bar.release_hotkey() if on else self._bar.reload_settings()
+
+    def _on_key(self, action, slot, key, spec):
+        problem = shortcuts.key_problem(action.id, key) if not action.is_global else ""
+        if problem or action.is_global and not key:  # sin atajo no habría cómo abrirlo
+            self._say(problem)
+            return
+        other = key and shortcuts.find_conflict(action.section, key, exclude_id=action.id)
+        if other:
+            self._say(translate("Launcher", "{0} ya es «{1}»").format(shortcuts.native_text(key), shortcuts.action(other).display_name()))
+            return
+        if action.is_global:
+            self._say(shortcuts.set_hotkey(spec))
+            return
+        keys = (shortcuts.get_keys(action.id) + [""] * action.max_keys)[:action.max_keys]
+        if key and key in keys:
+            return
+        keys[slot] = key
+        shortcuts.set_keys(action.id, [k for k in keys if k])
+        self._help()
+
+    def _reset_all(self):
+        self._say(shortcuts.reset_section(shortcuts.SECTION_LAUNCHER))
+
+    # --- lo demás ---
+
+    def _show_folder(self):
+        folder, own = self._bar.folder()
+        text = os.path.normpath(folder)
+        self._folder.setText(self._folder.fontMetrics().elidedText(text, Qt.TextElideMode.ElideMiddle, 450))
+        self._folder.setToolTip(text)
+        self._default.setVisible(own)
+
+    def _set_folder(self, folder):
+        self._bar.set_folder(folder)
+        self._show_folder()
+
+    def _choose_folder(self):
+        folder = QFileDialog.getExistingDirectory(self, translate("Launcher", "Dónde guardar las descargas"), self._bar.folder()[0])
+        if folder:
+            self._set_folder(os.path.normpath(folder))
+
+    def _on_system(self, on):
+        if on:
+            self._bar.keep_active()
+        if not startup.set_with_system(on):
+            self._say(translate("Launcher", "No se pudo cambiar el inicio con el sistema"))
+
+    # --- ventana ---
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.ActivationChange and self.isActiveWindow() and self._rows:
+            self.refresh()  # pudo cambiar en DowP
+            self._show_folder()
+
+    def keyPressEvent(self, event):
+        if event.key() == Qt.Key.Key_Escape:
+            self.close()
+        else:
+            super().keyPressEvent(event)
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self.windowHandle():
+            self.windowHandle().startSystemMove()
+
+    def closeEvent(self, event):
+        for _, buttons, _ in self._rows:
+            for button in buttons:
+                button.stop()
+        super().closeEvent(event)

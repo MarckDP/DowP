@@ -9532,6 +9532,158 @@ Tab: options</translation>
         <source>Ver más ({})</source>
         <translation>Show more ({})</translation>
     </message>
+    <message>
+        <source>Quitar de la lista</source>
+        <translation>Remove from the list</translation>
+    </message>
+    <message>
+        <source>Favoritos y últimas descargas</source>
+        <translation>Favorites and latest downloads</translation>
+    </message>
+    <message>
+        <source>Todo lo que puedes hacer</source>
+        <translation>Everything you can do</translation>
+    </message>
+    <message>
+        <source>Volver</source>
+        <translation>Back</translation>
+    </message>
+    <message>
+        <source>Opciones y calidades</source>
+        <translation>Options and qualities</translation>
+    </message>
+    <message>
+        <source>Convertir a otro formato…</source>
+        <translation>Convert to another format…</translation>
+    </message>
+    <message>
+        <source>Pegar</source>
+        <translation>Paste</translation>
+    </message>
+    <message>
+        <source>Reproducir</source>
+        <translation>Play</translation>
+    </message>
+    <message>
+        <source>Vista previa</source>
+        <translation>Preview</translation>
+    </message>
+    <message>
+        <source>Reproducir o parar el tramo</source>
+        <translation>Play or stop the section</translation>
+    </message>
+    <message>
+        <source>Reproducir los últimos 2 segundos</source>
+        <translation>Play the last 2 seconds</translation>
+    </message>
+    <message>
+        <source>Silenciar</source>
+        <translation>Mute</translation>
+    </message>
+    <message>
+        <source>Volumen {} %</source>
+        <translation>Volume {}%</translation>
+    </message>
+    <message>
+        <source>Editores</source>
+        <translation>Editors</translation>
+    </message>
+    <message>
+        <source>Abrir {}</source>
+        <translation>Open {}</translation>
+    </message>
+    <message>
+        <source>Conectar {}</source>
+        <translation>Connect {}</translation>
+    </message>
+    <message>
+        <source>Desconectar {}</source>
+        <translation>Disconnect {}</translation>
+    </message>
+    <message>
+        <source>Enviar las descargas al editor</source>
+        <translation>Send downloads to the editor</translation>
+    </message>
+    <message>
+        <source>Configuración…</source>
+        <translation>Settings…</translation>
+    </message>
+    <message>
+        <source>‹ Volver</source>
+        <translation>‹ Back</translation>
+    </message>
+    <message>
+        <source>Convertir a otro…</source>
+        <translation>Convert to another…</translation>
+    </message>
+    <message>
+        <source>Formato</source>
+        <translation>Format</translation>
+    </message>
+    <message>
+        <source>Guardar fragmento</source>
+        <translation>Save clip</translation>
+    </message>
+    <message>
+        <source>Descargar</source>
+        <translation>Download</translation>
+    </message>
+    <message>
+        <source>Pulsa la tecla…</source>
+        <translation>Press the key…</translation>
+    </message>
+    <message>
+        <source>Configuración de DowP Quick</source>
+        <translation>DowP Quick settings</translation>
+    </message>
+    <message>
+        <source>Cerrar</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <source>Cambiar…</source>
+        <translation>Change…</translation>
+    </message>
+    <message>
+        <source>Iniciar con el sistema</source>
+        <translation>Start with the system</translation>
+    </message>
+    <message>
+        <source>Atajos</source>
+        <translation>Shortcuts</translation>
+    </message>
+    <message>
+        <source>Teclas fijas</source>
+        <translation>Fixed keys</translation>
+    </message>
+    <message>
+        <source>Restaurar atajos</source>
+        <translation>Reset shortcuts</translation>
+    </message>
+    <message>
+        <source>Principal</source>
+        <translation>Primary</translation>
+    </message>
+    <message>
+        <source>Alternativa (opcional)</source>
+        <translation>Alternative (optional)</translation>
+    </message>
+    <message>
+        <source>Volver al de fábrica</source>
+        <translation>Restore the default</translation>
+    </message>
+    <message>
+        <source>Clic en una tecla para cambiarla · Retroceso la quita · Esc cancela</source>
+        <translation>Click a key to change it · Backspace clears it · Esc cancels</translation>
+    </message>
+    <message>
+        <source>{0} ya es «{1}»</source>
+        <translation>{0} is already “{1}”</translation>
+    </message>
+    <message>
+        <source>No se pudo cambiar el inicio con el sistema</source>
+        <translation>Couldn't change starting with the system</translation>
+    </message>
 </context>
 <context>
     <name>LayerRow</name>
@@ -13710,6 +13862,11 @@ You can download it again whenever you want.</translation>
 <context>
     <name>Shortcuts</name>
     <message>
+        <location filename="../../core/utils/shortcuts.py" line="59"/>
+        <source>Analizar calidades</source>
+        <translation>Analyze qualities</translation>
+    </message>
+    <message>
         <location filename="../../core/utils/shortcuts.py" line="29"/>
         <source>Lanzador</source>
         <translation>Launcher</translation>
@@ -13933,6 +14090,14 @@ You can download it again whenever you want.</translation>
         <location filename="../../core/utils/shortcuts.py" line="147"/>
         <source>Fin</source>
         <translation>End</translation>
+    </message>
+    <message>
+        <source>Menú con todo lo que se puede hacer</source>
+        <translation>Menu with everything you can do</translation>
+    </message>
+    <message>
+        <source>Configuración del lanzador</source>
+        <translation>Launcher settings</translation>
     </message>
 </context>
 <context>

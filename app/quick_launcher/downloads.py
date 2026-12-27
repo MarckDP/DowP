@@ -294,6 +294,16 @@ class DownloadRow(QWidget):
             self.download.cancel()
 
 
+    def actions(self) -> list:
+        """[(texto, qué hacer)]: lo mismo que los botones de la fila, para el menú de acciones."""
+        state = self.download.state
+        if state == "done":
+            return [(translate("Launcher", "Abrir"), self._open), (translate("Launcher", "Mostrar en su carpeta"), self._show_folder),
+                    (translate("Launcher", "Quitar de la lista"), lambda: self.remove.emit(self))]
+        if state in ("error", "cancelled"):
+            return [(translate("Launcher", "Quitar"), self._on_click)]
+        return [] if state == "cancelling" else [(translate("Launcher", "Cancelar"), self._on_click)]
+
     def _missing(self):
         if os.path.isfile(self.download.path):
             return False
