@@ -564,7 +564,7 @@ class IntegrationsPage(QWidget):
         
         card_layout.addLayout(settings_layout)
         
-        desc = QLabel(self.tr("La integración de DaVinci usa la API nativa de scripting. Asegúrate de tener DaVinci abierto y permitir scripts (Preferencias -> Sistema -> General -> External scripting = Local)."))
+        desc = QLabel(self.tr("La integración de DaVinci usa la API nativa de scripting. Asegúrate de tener DaVinci abierto y permitir scripts (Preferencias -> Sistema -> General -> External scripting = Local). Desde la versión 21.1 hace falta DaVinci Resolve Studio: la gratuita ya no permite conectarse."))
         desc.setWordWrap(True)
         set_themed_style(desc, lambda: f"color: {get_theme_token('texto_gris', '#aaaaaa')}; margin-top: 10px;")
         card_layout.addWidget(desc)

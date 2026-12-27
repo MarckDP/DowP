@@ -1,7 +1,7 @@
 # src/gui/tabs/editing_media/editing_media_freesound.py
 from PySide6.QtCore import QCoreApplication
 import os
-from PySide6.QtCore import Qt, QThread, Signal, QSize
+from PySide6.QtCore import Qt, QThread, QTimer, Signal, QSize
 from PySide6.QtWidgets import QMessageBox
 from core.logger.logger_manager import logger
 from core.tabs.editing_media.editing_media_logic import resolve_filter_type
@@ -463,15 +463,51 @@ class FreesoundMixin:
 
         if self.current_page == 1:
             self.online_results = []
+            self._web_pages_unseen = self._web_empty_pages = 0
 
-        self.online_results.extend(data.get("results", []))
+        found = data.get("results", [])
+        # Una vacía no basta: Wikimedia y Openverse filtran la licencia después de pedir la página.
+        self._web_empty_pages = 0 if found else getattr(self, "_web_empty_pages", 0) + 1
+        self._web_ended = self._web_empty_pages >= 3
+        self.online_results.extend(found)
         self._update_media_list()
+        self._fill_web_view_soon()
+
+    def _fill_web_view_soon(self):
+        """Con la vista ya colocada (ver _fill_web_view)."""
+        if not hasattr(self, "_web_fill_timer"):
+            self._web_fill_timer = QTimer(self)
+            self._web_fill_timer.setSingleShot(True)
+            self._web_fill_timer.setInterval(150)
+            self._web_fill_timer.timeout.connect(self._fill_web_view)
+        self._web_fill_timer.start()
+
+    def _fill_web_view(self):
+        """Si todo lo cargado cabe en pantalla no hay barra que mover, y sin ella nadie pedía la
+        página siguiente: con la ventana grande la lista se quedaba en la primera tanda. Se piden
+        solas hasta que la barra aparezca o el origen no tenga más."""
+        selected = self.tree_folders.currentItem()
+        data = selected.data(0, Qt.UserRole) if selected else None
+        view = self.media_stack.currentWidget()
+        if (not data or data.get("tipo") != "web_source" or view not in (self.media_table, self.media_list)
+                or not view.isVisible() or view.verticalScrollBar().maximum() > 0
+                or not self.online_results or getattr(self, "_web_ended", False) or self.loading_next_page
+                or (self.online_search_thread and self.online_search_thread.isRunning())):
+            return
+        # Con un filtro que descarta casi todo se recorrería el origen entero.
+        self._web_pages_unseen = getattr(self, "_web_pages_unseen", 0) + 1
+        if self._web_pages_unseen > 8:
+            return
+        self.loading_next_page = True
+        self.current_page += 1
+        self._exec_online_search()
 
     def _on_online_search_error(self, error_msg):
         self.loading_next_page = False
         if hasattr(self, "search_spinner"):
             self.search_spinner.stop()
         logger.error(f"EditingMediaTab: Error en búsqueda online: {error_msg}")
+        self._web_pages_unseen = 99  # que no insista sola: solo si el usuario mueve la lista
         if self.current_page == 1:
             self.online_results = []
         self._update_media_list()
@@ -488,7 +524,7 @@ class FreesoundMixin:
                 max_scroll = scroll_widget.verticalScrollBar().maximum()
                 # Si llega casi al final y no hay búsqueda activa, cargar la siguiente página
                 if value >= max_scroll - 15 and max_scroll > 0:
-                    if not self.loading_next_page:
+                    if not self.loading_next_page and not getattr(self, "_web_ended", False):
                         if hasattr(self, "online_search_thread") and self.online_search_thread and self.online_search_thread.isRunning():
                             return
                         # Recordar la posición de scroll actual para restaurarla tras cargar la

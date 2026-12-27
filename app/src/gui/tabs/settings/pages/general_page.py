@@ -143,6 +143,8 @@ class GeneralPage(QWidget):
         self.lang_row.addWidget(self.lang_combo)
         self.content_layout.addLayout(self.lang_row)
 
+        self._build_launcher_section()
+
         # --- SECCIÓN: COMPORTAMIENTO ---
         self.comp_label = QLabel(self.tr("Comportamiento"))
         self.comp_label.setObjectName("settingsSectionTitle")
@@ -261,6 +263,74 @@ class GeneralPage(QWidget):
         self.adobe_switch.toggled.connect(self.on_adobe_compat_toggled)
         self.combo_wheel_switch.toggled.connect(self.on_combo_wheel_toggled)
 
+
+    # ── SECCIÓN: DOWP QUICK (ver core/quick_launcher/startup.py) ─────────────
+    def _build_launcher_section(self):
+        from core.quick_launcher import hotkeys, settings, startup
+        self.launcher_switch = self.launcher_system_switch = None
+        if not startup.available():
+            return
+        title = QLabel(self.tr("DowP Quick"))
+        title.setObjectName("settingsSectionTitle")
+        self.content_layout.addWidget(title)
+        rows = []
+        for name, text in (
+            (self.tr("Lanzador rápido"), self.tr("Una barra que se abre con {0} encima de cualquier programa para descargar, recortar o convertir. El atajo se cambia en Atajos de teclado.").format(hotkeys.label(settings.load_hotkey()))),
+            (self.tr("Iniciar con el sistema"), self.tr("Queda listo al encender el equipo, junto al reloj. Si lo apagas, se abre junto con DowP.")),
+        ):
+            row, column = QHBoxLayout(), QVBoxLayout()
+            label, description, switch = QLabel(name), QLabel(text), ToggleSwitch()
+            label.setObjectName("settingsLabel")
+            description.setWordWrap(True)
+            set_themed_style(description, lambda: f"color: {get_theme_token('texto_tenue', '#888888')}; font-size: 11px;")
+            column.addWidget(label)
+            column.addWidget(description)
+            row.addLayout(column, 1)
+            row.addWidget(switch)
+            self.content_layout.addLayout(row)
+            rows.append((label, description, switch))
+        self.launcher_switch = rows[0][2]
+        self._launcher_system_row = rows[1]
+        self.launcher_system_switch = rows[1][2]
+        self.launcher_switch.toggled.connect(self._on_launcher_toggled)
+        self.launcher_system_switch.toggled.connect(self._on_launcher_system_toggled)
+
+    def _load_launcher_settings(self):
+        """Se relee al mostrarse: también se cambia en el aviso y en el Administrador de tareas."""
+        if not self.launcher_switch:
+            return
+        from core.quick_launcher import startup
+        on = startup.enabled()
+        for switch, value in ((self.launcher_switch, on), (self.launcher_system_switch, on and startup.with_system())):
+            if switch.isChecked() != value:
+                loading, self._is_loading = self._is_loading, True
+                switch.setChecked(value)
+                self._is_loading = loading
+        for widget in self._launcher_system_row:
+            widget.setEnabled(on)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._load_launcher_settings()
+
+    def _on_launcher_toggled(self, checked):
+        if self._is_loading: return
+        from core.quick_launcher import control, startup
+        if checked:
+            if not startup.enable(True):
+                startup.disable()
+                QMessageBox.warning(self, self.tr("DowP Quick"), self.tr("No se pudo abrir el lanzador."))
+        elif not control.active_downloads() or QMessageBox.question(
+                self, self.tr("DowP Quick"),
+                self.tr("El lanzador está descargando. Si lo apagas, se cancela lo que tiene en curso. ¿Apagarlo?")) == QMessageBox.StandardButton.Yes:
+            startup.disable()
+        self._load_launcher_settings()
+
+    def _on_launcher_system_toggled(self, checked):
+        if self._is_loading: return
+        from core.quick_launcher import startup
+        startup.set_with_system(checked)
+        self._load_launcher_settings()
 
     # ── SECCIÓN: SONIDOS (ver core/utils/sound_notifier.py) ──────────────────
     def _build_sounds_section(self):
@@ -460,6 +530,9 @@ class GeneralPage(QWidget):
         self.adobe_switch.setTrackColors(off, accent)
         if hasattr(self, "combo_wheel_switch"):
             self.combo_wheel_switch.setTrackColors(off, accent)
+        if getattr(self, "launcher_switch", None):
+            self.launcher_switch.setTrackColors(off, accent)
+            self.launcher_system_switch.setTrackColors(off, accent)
         if hasattr(self, "sound_switch"):
             self.sound_switch.setTrackColors(off, accent)
 
@@ -484,6 +557,7 @@ class GeneralPage(QWidget):
         self.adobe_switch.setChecked(config.get("adobe_compat_default", True))
         self.combo_wheel_switch.setChecked(config.get("combobox_wheel_scroll", False))
         self._load_sound_settings()
+        self._load_launcher_settings()
 
     def _make_radio(self, text, code):
         rb = QRadioButton(text)

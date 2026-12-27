@@ -1,295 +1,136 @@
+/* El fondo es el del programa (main.js, followHostTheme), para que el panel se camufle con el. Botones y bordes
+   son capas sobre ese fondo, asi valen para cualquier tono; textos y colores tienen version clara y oscura. */
+:root {
+    --back: #1d1d1d;
+    --text: #e0e0e0; --soft: #a0a0a0; --dim: #888888; --icon: #cccccc; --strong: #ffffff;
+    --button: rgba(255, 255, 255, .055); --hover: rgba(255, 255, 255, .13); --line: rgba(255, 255, 255, .12); --field: rgba(0, 0, 0, .3);
+    --accent: #B9E640; --good: #40d66b; --warn: #d8c94a; --bad: #ff6b5f; --busy: #3498db; --bar: #555555;
+}
+:root.light {
+    --text: #222222; --soft: #5a5a5a; --dim: #6a6a6a; --icon: #464646; --strong: #000000;
+    --button: rgba(0, 0, 0, .06); --hover: rgba(0, 0, 0, .13); --line: rgba(0, 0, 0, .16); --field: rgba(255, 255, 255, .7);
+    --accent: #587500; --good: #14803a; --warn: #856404; --bad: #c62f1f; --busy: #1068b8; --bar: #a8a8a8;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
-    background-color: #1d1d1d;
-    color: #dcdcdc;
-    font-family: sans-serif;
     margin: 0;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    overflow-y: hidden;
+    padding: 6px 2px 2px 6px;
+    background: var(--back);
+    color: var(--text);
+    font: 12px "Segoe UI", -apple-system, "Helvetica Neue", sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
 }
-.container {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-#status-indicator {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    transition: background-color 0.3s ease;
-}
-.disconnected { background-color: #070707; }
-.linked-elsewhere { background-color: #f39c12; } 
-.connected { background-color: #2ecc71; }
-.dowp-closed { 
-    background-color: #e74c3c; 
-}
-.launching {
-    background: linear-gradient(45deg, #3498db, #74c0fc);
-    animation: pulse-launching 1.5s ease-in-out infinite;
-}
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: var(--bar); border-radius: 4px; border: 2px solid var(--back); }
 
-.connecting {
-    background-color: #74c0fc;
-    animation: pulse-connecting 1s ease-in-out infinite;
-}
+/* Una sola fila de iconos, que baja de linea cuando no cabe: el panel vale en horizontal, en vertical o en un hueco. */
+.bar { display: flex; flex-wrap: wrap; align-items: center; }
+.bar > * { margin: 0 4px 4px 0; }
+.row { display: flex; align-items: center; margin-bottom: 8px; }
+.title { flex: 1; min-width: 0; margin-left: 6px; font-weight: 600; }
+#log-text { margin: 2px 4px 2px 0; color: var(--soft); line-height: 1.35; overflow-wrap: break-word; word-wrap: break-word; }
+#log-text:empty { display: none; }
+#log-text.warning { color: var(--warn); }
+#log-text.error { color: var(--bad); }
+#log-text.success { color: var(--good); }
+
+button { font: inherit; color: inherit; border: none; outline: none; cursor: pointer; }
 .icon-button {
-    width: 32px;
-    height: 32px;
-    background-color: #4a4a4a;
-    border-radius: 8px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 18px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-.icon-button:hover,
-.checkbox-container:hover {
-    background-color: #6a6a6a;
-    transform: scale(1.1);
-}
-.icon-button:active {
-    background-color: #3a3a3a;
-    transform: scale(1.0);
-}
-.log-area {
-    padding-top: 2px;
-    flex-grow: 1;
-}
-#log-text {
-    font-size: 12px;
-    color: #999;
-}
-@keyframes pulse-animation {
-  0% { opacity: 1; }
-  50% { opacity: 0.5; }
-  100% { opacity: 1; }
-}
-.loading {
-  background-color: #f39c12;
-  animation: pulse-animation 1.5s infinite ease-in-out;
-}
-.checkbox-container {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    background-color: #4a4a4a; 
-    border-radius: 8px;
-    transition: all 0.2s ease;
-}
-
-.checkbox-container:hover {
-    background-color: #6a6a6a;
-}
-
-.checkbox-container.is-active {
-    background-color: #2680eb;
-}
-.checkbox-container.is-active:hover {
-    background-color: #4a9eef;
-    transform: scale(1.1);
-}
-
-#add-to-timeline-label {
-    font-size: 18px;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--button);
+    color: var(--icon);
     cursor: pointer;
-    opacity: 0.7; 
-    transition: opacity 0.2s ease;
+    transition: background-color .15s, color .15s;
 }
+.icon-button svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+.icon-button.plain { width: 26px; height: 26px; border-color: transparent; background: transparent; }
+.icon-button:hover { background: var(--hover); color: var(--strong); }
 
-#add-to-timeline-checkbox:checked + #add-to-timeline-label {
-    opacity: 1;
+/* Lo que pasa se ve en el propio boton: gira, y al acabar un visto o en rojo. */
+.busy > svg, .done > svg, .fail > svg { visibility: hidden; }
+.busy::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--bar);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: turn .7s linear infinite;
 }
+.mark { display: none; position: absolute; }
+.done .mark, .fail .mark { display: flex; }
+.done, .done:hover { color: var(--good) !important; }
+.fail, .fail:hover { color: var(--bad) !important; border-color: var(--bad); }
+.fail > svg { visibility: visible; }
+.fail .mark { display: none; }
+@keyframes turn { to { transform: rotate(360deg); } }
+button:focus-visible, input:focus-visible + label { box-shadow: 0 0 0 2px rgba(185, 230, 64, .5); }
+.is-disabled { opacity: .35; pointer-events: none; }
 
-#add-to-timeline-checkbox:disabled + #add-to-timeline-label {
-    cursor: not-allowed;
-    opacity: 0.2;
+/* --- Estado --- */
+#status-indicator { flex: none; width: 10px; height: 10px; margin: 0 8px 4px 2px; border-radius: 50%; background: var(--bar); transition: background-color .3s; }
+#status-indicator.linked-elsewhere { background: var(--warn); }
+#status-indicator.connected { background: var(--good); }
+#status-indicator.dowp-closed { background: var(--bad); }
+#status-indicator.launching, #status-indicator.connecting { background: var(--busy); animation: breathe 1.2s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .35; } }
+
+
+/* El boton de DowP se llena segun el estado: se ve de reojo, mas que el punto. */
+#btn-check.state-connecting, #btn-check.state-connected, #btn-check.state-linked-other, #btn-check.state-linked-me { border-color: transparent; color: #ffffff !important; }
+#btn-check.state-connecting { background: var(--busy); animation: breathe 1.2s ease-in-out infinite; }
+#btn-check.state-connected { background: #2680eb; }
+#btn-check.state-linked-other { background: #e08a00; }
+#btn-check.state-linked-me { background: #1fa855; }
+#btn-check.state-connected:hover, #btn-check.state-linked-other:hover, #btn-check.state-linked-me:hover { filter: brightness(1.15); }
+#btn-check.fail { background: #d8402f; color: #ffffff !important; }
+
+.toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.toggle input:checked + label { color: var(--accent); border-color: var(--accent); background: var(--button); }
+.toggle input:disabled + label { opacity: .35; cursor: not-allowed; }
+
+/* --- Ajustes --- */
+h2 { margin: 12px 0 6px; padding-bottom: 3px; border-bottom: 1px solid var(--line); font-size: 11px; font-weight: 600; color: var(--dim); }
+.option { display: flex; align-items: flex-start; margin: 5px 0; line-height: 1.35; cursor: pointer; }
+.option input { accent-color: var(--accent); flex: none; margin: 1px 6px 0 0; }
+.field span { display: block; margin-bottom: 4px; }
+input[type="text"] {
+    width: 100%;
+    padding: 5px 7px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--field);
+    color: var(--strong);
+    font: inherit;
+    outline: none;
 }
+input[type="text"]:focus { border-color: var(--accent); }
+.path { display: flex; align-items: center; margin: 5px 0; }
+.path span { flex: 1; min-width: 0; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.small { flex: none; padding: 4px 9px; border-radius: 4px; background: var(--button); }
+.path .small + .small, .path span + .small { margin-left: 6px; }
+.small:hover { background: var(--hover); }
+#versions { margin: 6px 0; color: var(--dim); line-height: 1.4; }
+#versions.warning { color: var(--warn); }
 
-#add-to-timeline-checkbox:disabled ~ .checkbox-container {
-    background-color: #333333;
-    cursor: not-allowed;
+/* Mas alto que ancho: en columna, si caben todos (si no, siguen bajando de linea). */
+@media (max-width: 75px) {
+    #status-indicator { margin: 0 12px 6px 10px; }
 }
-
-.checkbox-container input[type="checkbox"] {
-    display: none;
-}
-
-@keyframes pulse-launching {
-    0%, 100% {
-        transform: scale(1);
-        opacity: 0.8;
-    }
-    50% {
-        transform: scale(1.2);
-        opacity: 1;
-    }
-}
-
-@keyframes pulse-connecting {
-    0%, 100% {
-        opacity: 0.5;
-    }
-    50% {
-        opacity: 1;
-    }
-
-}
-@media (max-width: 160px) {
-    .container {
-        flex-direction: column; 
-        align-items: stretch;   
-        gap: 8px;               
-    }
-
-    .log-area {
-        padding-top: 8px;
-    }
-}
-
-#btn-launch {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;               
-  height: 32px;
-  padding: 0;
-  border-radius: 6px;
-  border: none;
-  cursor: pointer;
-  color: white;
-  font-size: 18px;
-  box-sizing: border-box;   
-  transition: transform .14s ease, box-shadow .18s ease, background-color .18s ease;
-  vertical-align: middle;    
-  background: transparent;   
-}
-
-#btn-launch.state-closed {
-  background: #4a4a4f; 
-  box-shadow: none;
-  transform: none; 
-}
-
-#btn-launch.state-open {
-  background: #2ecc71; 
-  box-shadow: 0 8px 22px rgba(46,204,113,0.14);
-  transform: none;
-}
-
-#btn-launch:hover {
-  transform: scale(1.06); 
-  box-shadow: 0 12px 30px rgba(0,0,0,0.08); 
-}
-
-#btn-launch.state-open:hover {
-  box-shadow: 0 14px 36px rgba(46,204,113,0.20); 
-  transform: scale(1.08);
-}
-
-#btn-launch:focus {
-  outline: 3px solid rgba(255,255,255,0.06);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-#btn-launch .icon {
-  display: inline-block;
-  width: 18px;
-  height: 18px;
-  line-height: 1;
-  text-align: center;
-}
-
-#btn-check.state-disconnected { background: #3a3a3f; box-shadow: none; }   /* gris oscuro */
-#btn-check.state-connecting   { background: #030423; box-shadow: 0 6px 18px rgba(127,179,255,0.12); color:#022b44; }
-#btn-check.state-connected    { background: #2680eb; box-shadow: 0 6px 18px rgba(47,111,214,0.12); } /* azul */
-#btn-check.state-linked-other { background: #f39c12; box-shadow: 0 6px 18px rgba(243,156,18,0.12); } /* naranja */
-#btn-check.state-linked-me    { background: #2ecc71; box-shadow: 0 6px 18px rgba(46,204,113,0.12); } /* verde */
-
-@keyframes link-pulse {
-  0% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
-  100% { transform: translateY(0); }
-}
-#btn-check.state-connecting { animation: link-pulse 1.2s infinite ease-in-out; }
-
-#btn-check .icon {
-  display: inline-flex;          
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  line-height: 1;
-  font-size: 18px;               
-  vertical-align: middle;
-  transform: translateY(0);      
-}
-
-#btn-check:focus { outline: 3px solid rgba(255,255,255,0.06); outline-offset: 2px; border-radius:6px; }
-
-.glow-active {
-  box-shadow: 0 10px 28px rgba(46,204,113,0.16), inset 0 1px 0 rgba(255,255,255,0.03);
-  transform: translateY(-1px);
-  transition: box-shadow .22s ease, transform .14s ease;
-}
-
-.glow-strong {
-  box-shadow: 0 14px 40px rgba(46,204,113,0.22), 0 2px 8px rgba(46,204,113,0.08);
-  transform: translateY(-2px);
-}
-
-@keyframes active-pulse {
-  0% { box-shadow: 0 8px 22px rgba(46,204,113,0.12); transform: translateY(0); }
-  50% { box-shadow: 0 14px 36px rgba(46,204,113,0.18); transform: translateY(-1px); }
-  100% { box-shadow: 0 8px 22px rgba(46,204,113,0.12); transform: translateY(0); }
-}
-.glow-pulse {
-  animation: active-pulse 1.6s infinite ease-in-out;
-}
-
-.glow-blue { box-shadow: 0 10px 28px rgba(47,111,214,0.14); }
-.glow-orange { box-shadow: 0 10px 28px rgba(243,156,18,0.14); }
-
-.is-disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-    pointer-events: none;
-}
-
-/* --- Estilo Botón de Envío --- */
-#btn-send-to-dowp {
-    background-color: #6F42C1; /* Morado (Color de proceso) */
-    color: white;
-    transition: all 0.2s ease;
-    opacity: 1;
-    pointer-events: auto;
-}
-
-#btn-send-to-dowp:hover {
-    background-color: #845ef7; /* Morado más claro */
-    transform: scale(1.05);
-    box-shadow: 0 0 8px rgba(111, 66, 193, 0.5);
-}
-
-#btn-send-to-dowp:active {
-    transform: scale(0.95);
-    background-color: #59369a;
-}
-
-/* Clase para deshabilitar visualmente (cuando no hay conexión) */
-#btn-send-to-dowp.is-disabled {
-    background-color: #3a3a3f; /* Gris oscuro */
-    color: #777;
-    cursor: not-allowed;
-    opacity: 0.5;
-    pointer-events: none;
-    box-shadow: none;
-    transform: none;
+@media (orientation: portrait) and (min-height: 232px) {
+    .bar { flex-direction: column; flex-wrap: nowrap; }
+    #status-indicator { margin: 2px 4px 8px 0; }
+    #log-text { text-align: center; }
 }

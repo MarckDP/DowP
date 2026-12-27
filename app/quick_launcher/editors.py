@@ -22,12 +22,14 @@ class EditorClient(QObject):
     """Habla con DowP si está abierto; si no, con un proceso suyo sin ventana, que lanza él mismo."""
     changed = Signal()
     said = Signal(str)
-    sent = Signal(int, bool, str)
+    sent = Signal(int, bool, str, bool)
+    collected = Signal(int, bool)
 
     def __init__(self, log_path, parent=None):
         super().__init__(parent)
         self.editors, self.auto = [], True
         self._log_path, self._wanted, self._launched, self._data, self._last_id = log_path, False, 0, b"", 0
+        self._waiting = []  # cambios de colecciones pedidos antes de estar conectado
         self._retry = QTimer(self, singleShot=True)
         self._retry.timeout.connect(self._connect)
         self._socket, self._probe = QLocalSocket(self), QLocalSocket(self)
@@ -58,6 +60,9 @@ class EditorClient(QObject):
     def _on_connected(self):
         self._retry.stop()
         self._launched = 0
+        waiting, self._waiting = self._waiting, []
+        for order in waiting:
+            self._tell(**order)
 
     def _on_error(self, _):
         # Si se cortó estando conectado, _on_lost ya se encarga.
@@ -93,7 +98,40 @@ class EditorClient(QObject):
             elif "say" in d:
                 self.said.emit(d["say"])
             elif "sent" in d:
-                self.sent.emit(d["sent"], d["ok"], d["editor"])
+                self.sent.emit(d["sent"], d["ok"], d["editor"], d.get("rejected", False))
+            elif "collected" in d:
+                self.collected.emit(d["collected"], d["ok"])
+
+    def linked(self) -> str:
+        """El nombre del editor conectado, o nada."""
+        return next((e["name"] for e in self.editors if e["state"] == 3), "")
+
+    def send_own(self, path) -> int:
+        """Un medio elegido a mano. -> número del envío, o 0 si no hay a quién"""
+        if not self.linked():
+            return 0
+        self._last_id += 1
+        self._tell(send=path, own=True, id=self._last_id)
+        return self._last_id
+
+    def send_span(self, path, span, name) -> int:
+        """Un tramo de un archivo, marcado sobre el original: no se crea ninguno. -> como send_own"""
+        if not self.linked():
+            return 0
+        self._last_id += 1
+        self._tell(send=path, own=True, span=list(span), name=name, id=self._last_id)
+        return self._last_id
+
+    def collect(self, name, path, on) -> int:
+        """Pone o quita el archivo de una colección del Gestor de Medios. Lo hace quien esté al otro lado; si aún
+        está arrancando, en cuanto conteste."""
+        self._last_id += 1
+        order = {"collect": name, "path": path, "on": on, "id": self._last_id}
+        if self._socket.state() == QLocalSocket.LocalSocketState.ConnectedState:
+            self._tell(**order)
+        else:
+            self._waiting.append(order)
+        return self._last_id
 
     def _tell(self, **order):
         if self._socket.state() == QLocalSocket.LocalSocketState.ConnectedState:
@@ -108,6 +146,9 @@ class EditorClient(QObject):
 
     def in_use(self) -> bool:
         return any(e["state"] >= 2 for e in self.editors)
+
+    def vegas_linked(self) -> bool:
+        return any(e["id"] == "vegas" and e["state"] == 3 for e in self.editors)
 
     def send(self, path, mode) -> int:
         """Manda el archivo al editor conectado. -> número del envío, o 0 si no hay a quién"""

@@ -12,7 +12,7 @@
                 try {
                     if (obj === null) return "null";
                     if (obj === undefined) return "null";
-                    if (typeof obj === "string") return '"' + obj.replace(/"/g, '\\"').replace(/\\/g, '\\\\') + '"';
+                    if (typeof obj === "string") return '"' + obj.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
                     if (typeof obj === "number") {
                         if (isNaN(obj) || !isFinite(obj)) return "null";
                         return obj.toString();
@@ -104,8 +104,19 @@ function getHostAppName() {
 var PHOTOSHOP_IMAGE_EXTS = [
     ".jpg", ".jpeg", ".png", ".gif", ".tif", ".tiff", ".psd", ".psb",
     ".bmp", ".webp", ".heic", ".heif", ".raw", ".dng", ".cr2", ".nef",
-    ".arw", ".exr", ".tga", ".ico", ".svg", ".pdf", ".eps"
+    ".arw", ".exr", ".tga", ".ico", ".svg", ".pdf", ".eps", ".avif"
 ];
+
+// Photoshop abre AVIF por si solo desde la 26.8. Mayor y menor por separado: como decimal, 26.10 seria 26.1.
+function photoshopOpensAvif() {
+    try {
+        var v = String(app.version).split(".");
+        var major = parseInt(v[0], 10), minor = parseInt(v[1], 10) || 0;
+        return major > 26 || (major === 26 && minor >= 8);
+    } catch (e) {
+        return false;
+    }
+}
 
 function isPhotoshopImage(path) {
     try {
@@ -416,7 +427,8 @@ function isFileRecentlyModified(filePath, thresholdMinutes) {
     }
 }
 
-function importFiles(fileListJSON, addToTimeline, playheadTime, importImagesToTimeline, targetBinName) {
+// ready: el archivo no acaba de descargarse, no hace falta esperar a que se suelte (pegar).
+function importFiles(fileListJSON, addToTimeline, playheadTime, importImagesToTimeline, targetBinName, ready) {
     try {
         var filePaths = null;
 
@@ -436,9 +448,9 @@ function importFiles(fileListJSON, addToTimeline, playheadTime, importImagesToTi
 
         var host = getHostAppName();
         if (host === "Adobe After Effects") {
-            return importForAfterEffects(filePaths, addToTimeline, playheadTime, importImagesToTimeline, targetBinName);
+            return importForAfterEffects(filePaths, addToTimeline, playheadTime, importImagesToTimeline, targetBinName, ready);
         } else if (host === "Adobe Premiere Pro") {
-            return importForPremiere(filePaths, addToTimeline, playheadTime, importImagesToTimeline, targetBinName);
+            return importForPremiere(filePaths, addToTimeline, playheadTime, importImagesToTimeline, targetBinName, ready);
         } else if (host === "Adobe Photoshop") {
             return importForPhotoshop(filePaths, addToTimeline);
         } else {
@@ -464,6 +476,8 @@ function importForPhotoshop(filePaths, placeInActiveDocument) {
     var imported = 0;
     var ignored = [];
     var errors = [];
+    var avifRefused = 0;
+    var opensAvif = photoshopOpensAvif();
 
     var doc = getPhotoshopActiveDocument();
     // Sin documento abierto no hay donde colocar nada: se abre cada imagen como
@@ -474,6 +488,10 @@ function importForPhotoshop(filePaths, placeInActiveDocument) {
         var path = filePaths[i];
         if (!isPhotoshopImage(path)) {
             ignored.push(path);
+            continue;
+        }
+        if (!opensAvif && /\.avif$/i.test(path)) {
+            avifRefused++;
             continue;
         }
 
@@ -495,6 +513,10 @@ function importForPhotoshop(filePaths, placeInActiveDocument) {
         }
     }
 
+    if (avifRefused > 0) {
+        logToDowP("Photoshop " + app.version + ": " + avifRefused + " AVIF sin importar (hace falta la 26.8); importadas: " + imported, "warning");
+        return "Error: Esta versión de Photoshop no abre AVIF: hace falta la 26.8 o posterior.";
+    }
     if (imported === 0) {
         if (errors.length > 0) return "Error: " + errors.join(" | ");
         if (ignored.length > 0) return "Error: Photoshop solo acepta imágenes.";
@@ -551,7 +573,7 @@ function importSubclipsForAfterEffects(filePath, subclipsJSON, addToTimeline, pl
         app.beginUndoGroup("Importar subclips desde DowP");
 
         var project = app.project;
-        var mainBinName = "DowP Imports";
+        var mainBinName = importBinName();
         var mainBin = null;
 
         for (var i = 1; i <= project.numItems; i++) {
@@ -663,7 +685,7 @@ function importSubclipsForPremiere(filePath, subclipsJSON, addToTimeline, playhe
         if (!subclips || !subclips.length) return "Error: Lista de subclips vacía.";
 
         var project = app.project;
-        var mainBinName = "DowP Imports";
+        var mainBinName = importBinName();
         var mainBin = null;
 
         for (var i = 0; i < project.rootItem.children.numItems; i++) {
@@ -912,12 +934,12 @@ function getTrackIndex(trackCollection, track) {
     return -1;
 }
 
-function importForPremiere(filePaths, addToTimeline, playheadTime, importImagesToTimeline, targetBinName) {
+function importForPremiere(filePaths, addToTimeline, playheadTime, importImagesToTimeline, targetBinName, ready) {
     try {
         if (!app.project) return "Error: No hay un proyecto abierto en Premiere Pro.";
 
         var project = app.project;
-        var mainBinName = "DowP Imports";
+        var mainBinName = importBinName();
         var mainBin = null;
 
         for (var i = 0; i < project.rootItem.children.numItems; i++) {
@@ -949,7 +971,7 @@ function importForPremiere(filePaths, addToTimeline, playheadTime, importImagesT
                 // Intento 1: 500ms (para sumar al cooldown de Python)
                 // Intento 2: 750ms
                 // Intento 3: 1500ms
-                var currentDelay = (attempt === 1) ? 500 : (retryDelay * (attempt - 1));
+                var currentDelay = (attempt === 1) ? (ready ? 0 : 500) : (retryDelay * (attempt - 1));
                 $.sleep(currentDelay);
 
                 $.writeln("[Premiere] Intento de importación en lote " + attempt + "/" + maxRetries + " (Pausa: " + currentDelay + "ms)");
@@ -1346,13 +1368,13 @@ function findAvailableAudioTrack(sequence, playheadTimeObject, mediaItem) {
     return null;
 }
 
-function importForAfterEffects(filePaths, addToTimeline, playheadTime, importImagesToTimeline, targetBinName) {
+function importForAfterEffects(filePaths, addToTimeline, playheadTime, importImagesToTimeline, targetBinName, ready) {
     try {
         if (!app.project) return "Error: No hay un proyecto abierto en After Effects.";
 
         app.beginUndoGroup("Importar desde DowP");
         var project = app.project;
-        var mainBinName = "DowP Imports";
+        var mainBinName = importBinName();
         var mainBin = null;
 
         for (var i = 1; i <= project.numItems; i++) {
@@ -1394,7 +1416,7 @@ function importForAfterEffects(filePaths, addToTimeline, playheadTime, importIma
                     // Intento 1: 250ms
                     // Intento 2: 500ms
                     // Intento 3: 1000ms
-                    $.sleep((attempt === 1) ? 250 : (retryDelay * (attempt - 1)));
+                    $.sleep((attempt === 1) ? (ready ? 0 : 250) : (retryDelay * (attempt - 1)));
 
                     var importOptions = new ImportOptions(new File(currentPath));
 
@@ -1599,6 +1621,7 @@ function saveConfig(key, value) {
         if (!configPath) return "error";
 
         var configFile = new File(configPath);
+        configFile.encoding = "UTF-8"; // antes de abrir, o las tildes de una ruta se pierden
         var config = {};
 
         if (configFile.exists) {
@@ -1618,7 +1641,6 @@ function saveConfig(key, value) {
         config[key] = value;
 
         configFile.open("w");
-        configFile.encoding = "UTF-8";
         configFile.write(JSON.stringify(config, null, 2));
         configFile.close();
 
@@ -1639,6 +1661,7 @@ function loadConfig(key) {
             return null;
         }
 
+        configFile.encoding = "UTF-8";
         configFile.open("r");
         var content = configFile.read();
         configFile.close();
@@ -1648,10 +1671,41 @@ function loadConfig(key) {
         }
 
         var config = JSON.parse(content);
-        return config[key] || null;
+        return config[key] === undefined ? null : config[key]; // false es un ajuste, no una falta
     } catch (e) {
         return null;
     }
+}
+
+function loadAllConfig(keys) {
+    var out = {};
+    for (var i = 0; i < keys.length; i++) out[keys[i]] = loadConfig(keys[i]);
+    return JSON.stringify(out);
+}
+
+function importBinName() {
+    return loadConfig("binName") || "DowP Imports";
+}
+
+// Donde esta guardado el proyecto, o "" si aun no se guardo; y los documentos del usuario.
+function getProjectPlace() {
+    var folder = "";
+    try {
+        var host = getHostAppName();
+        if (host === "Adobe Premiere Pro") {
+            folder = new File(String(app.project.path).replace(/^\\\\\?\\UNC\\/, "\\\\").replace(/^\\\\\?\\/, "")).parent.fsName;
+        } else if (host === "Adobe After Effects") {
+            folder = app.project.file ? app.project.file.parent.fsName : "";
+        } else if (host === "Adobe Photoshop") {
+            folder = app.activeDocument.path.fsName;
+        }
+    } catch (e) { folder = ""; }
+    return JSON.stringify({ project: folder, documents: Folder.myDocuments.fsName });
+}
+
+function chooseFolder(title) {
+    var folder = Folder.selectDialog(title);
+    return folder ? folder.fsName : "";
 }
 
 function findDowPExecutable() {
@@ -1893,6 +1947,7 @@ function getSelectionForDowP() {
                     skip(docName, "el documento no se ha guardado todavia");
                 } else {
                     addItem(docPath, null, null, docName);
+                    try { out.unsaved = psDoc.saved === false; } catch (eSV) {}
                 }
             }
         } else {

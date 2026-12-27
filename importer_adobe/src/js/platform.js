@@ -136,6 +136,126 @@ var DowPPlatform = (function () {
         return win;
     }
 
+    // ── Portapapeles ────────────────────────────────────────────────────
+    // Lo lee el sistema, no el panel: asi sirve igual para el boton y para el teclado, llegan las
+    // rutas de los archivos copiados y las imagenes conservan su transparencia.
+    // Imprime "F<ruta>" por archivo copiado, o "S<ruta>" si guardo la imagen en `file`.
+    var READ_WIN = [
+        "$ErrorActionPreference='Stop'; $out=@()",
+        "try {",
+        "Add-Type -AssemblyName System.Windows.Forms,System.Drawing",
+        "$d=[Windows.Forms.Clipboard]::GetDataObject(); $to=$env:DOWP_PASTE",
+        "if($d -and $d.GetDataPresent('FileDrop')){ $out=@($d.GetData('FileDrop') | ForEach-Object { 'F'+$_ }) }",
+        "elseif($d){ $png=$d.GetData('PNG'); $image=$null",
+        "if($png -isnot [IO.MemoryStream]){ $png=$null; $image=[Windows.Forms.Clipboard]::GetImage() }",
+        "if($png -or $image){ [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($to))",
+        "if($png){ [IO.File]::WriteAllBytes($to,$png.ToArray()) }else{ $image.Save($to,[Drawing.Imaging.ImageFormat]::Png) }",
+        "$out=@('S'+$to) } }",
+        "} catch { $out=@('E'+($_.Exception.Message -replace '\\s+',' ')) }",
+        "[IO.File]::WriteAllLines($env:DOWP_ANSWER+'.tmp',[string[]]$out); [IO.File]::Move($env:DOWP_ANSWER+'.tmp',$env:DOWP_ANSWER)"
+    ].join("\n");
+    var RUN_MAC = 'if /usr/bin/osascript -l JavaScript -e "$1" "$DOWP_PASTE" > "$DOWP_ANSWER.tmp" 2> "$DOWP_ANSWER.err"; ' +
+        'then rm -f "$DOWP_ANSWER.err"; else { printf E; head -n 1 "$DOWP_ANSWER.err"; } > "$DOWP_ANSWER.tmp"; rm -f "$DOWP_ANSWER.err"; fi; ' +
+        'mv "$DOWP_ANSWER.tmp" "$DOWP_ANSWER"';
+    var READ_MAC = [
+        "ObjC.import('AppKit');",
+        "function run(argv) {",
+        "  var board = $.NSPasteboard.generalPasteboard, out = [];",
+        "  var urls = board.readObjectsForClassesOptions($.NSArray.arrayWithObject($.NSURL), $());",
+        "  for (var i = 0; urls.js && i < urls.count; i++) { var u = urls.objectAtIndex(i); if (u.isFileURL) out.push('F' + u.path.js); }",
+        "  if (out.length) return out.join('\\n');",
+        "  var data = board.dataForType('public.png');",
+        "  if (data.isNil()) {",
+        "    var tiff = board.dataForType('public.tiff');",
+        "    if (tiff.isNil()) return '';",
+        "    data = $.NSBitmapImageRep.imageRepWithData(tiff).representationUsingTypeProperties(4, $());",
+        "  }",
+        "  var to = $(argv[0]);",
+        "  $.NSFileManager.defaultManager.createDirectoryAtPathWithIntermediateDirectoriesAttributesError(to.stringByDeletingLastPathComponent, true, $(), null);",
+        "  if (!data.writeToFileAtomically(to, true)) throw new Error('no se pudo escribir en ' + argv[0]);",
+        "  return 'S' + argv[0];",
+        "}"
+    ].join("\n");
+
+    // callback(error, { files: [rutas copiadas], saved: ruta de la imagen guardada o "" })
+    // El resultado llega por un archivo y se mira cada poco: en CEP, el aviso de que un proceso termino
+    // (callback de execFile, evento close) a veces no llega nunca, y pegar se quedaba esperando.
+    function readClipboard(file, callback) {
+        var cp = nodeRequire('child_process'), fs = nodeRequire('fs');
+        if (!cp || !fs) { callback('Node'); return; }
+        var env = cleanEnv() || {}, answer = join(nodeRequire('os').tmpdir(), 'dowp_paste_' + Date.now() + '.txt');
+        env.DOWP_PASTE = file;
+        env.DOWP_ANSWER = answer;
+        var options = { env: env, windowsHide: true, stdio: 'ignore' }, child, failure = '', started = Date.now();
+        try {
+            if (IS_MAC) {
+                child = cp.spawn('/bin/sh', ['-c', RUN_MAC, 'sh', READ_MAC], options);
+            } else {
+                var shell = (env.SystemRoot || 'C:\\Windows') + '\\System32\\WindowsPowerShell\\v1.0\\powershell.exe';
+                child = cp.spawn(shell, ['-NoProfile', '-NonInteractive', '-Sta', '-ExecutionPolicy', 'Bypass', '-Command', READ_WIN], options);
+            }
+            child.on('error', function (e) { failure = e.message; });
+        } catch (e) { callback(e.message); return; }
+
+        var timer = setInterval(function () {
+            var ready = fs.existsSync(answer);
+            if (!ready && !failure && child.exitCode === null && Date.now() - started < 15000) return;
+            // Pudo escribir y cerrarse entre las dos miradas.
+            if (!ready && !failure && fs.existsSync(answer)) ready = true;
+            clearInterval(timer);
+            if (!ready) {
+                try { child.kill(); } catch (e) { }
+                callback(failure || 'timeout');
+                return;
+            }
+            var found = { files: [], saved: '' }, problem = '';
+            fs.readFileSync(answer, 'utf8').split(/\r?\n/).forEach(function (line) {
+                if (line[0] === 'F') found.files.push(line.slice(1));
+                if (line[0] === 'S') found.saved = line.slice(1);
+                if (line[0] === 'E') problem = line.slice(1);
+            });
+            try { fs.unlinkSync(answer); } catch (e) { }
+            callback(problem || null, found);
+        }, 30);
+    }
+
+    // Un archivo copiado desde una carpeta temporal desapareceria del proyecto: se queda una copia.
+    function keepFile(path, folder) {
+        var fs = nodeRequire('fs'), os = nodeRequire('os'), lib = nodeRequire('path');
+        var temp = [os.tmpdir(), '/private' + os.tmpdir(), '/tmp', '/private/tmp'];
+        var inside = temp.some(function (t) { return path.toLowerCase().indexOf((lib.normalize(t) + lib.sep).toLowerCase()) === 0; });
+        if (!inside) return path;
+        makeFolder(folder);
+        var to = freeName(folder, lib.basename(path));
+        fs.copyFileSync(path, to);
+        return to;
+    }
+
+    function makeFolder(folder) {
+        var fs = nodeRequire('fs'), lib = nodeRequire('path');
+        if (fs.existsSync(folder)) return;
+        makeFolder(lib.dirname(folder));
+        fs.mkdirSync(folder);
+    }
+
+    function join(folder, name) { return folder.replace(/[\/\\]+$/, '') + (IS_MAC ? '/' : '\\') + name; }
+
+    function freeName(folder, name) {
+        var dot = name.lastIndexOf('.'), base = name.slice(0, dot), end = name.slice(dot), path = join(folder, name);
+        for (var i = 2; nodeRequire('fs').existsSync(path); i++) path = join(folder, base + ' ' + i + end);
+        return path;
+    }
+
+    // El idioma de DowP; sin DowP configurado, el que diga `fallback`.
+    function language(fallback) {
+        try {
+            var env = nodeEnv(), base = IS_MAC ? env.HOME + '/Library/Application Support' : env.APPDATA;
+            return JSON.parse(nodeRequire('fs').readFileSync(join(base, join('DowP2', 'config.json')), 'utf8')).language || 'es';
+        } catch (e) {
+            return fallback;
+        }
+    }
+
     // Etiqueta para los mensajes de la UI.
     function targetLabel() { return IS_MAC ? 'DowP.app' : 'DowP.exe'; }
 
@@ -234,6 +354,11 @@ var DowPPlatform = (function () {
     }
 
     return {
+        readClipboard: readClipboard,
+        keepFile: keepFile,
+        join: join,
+        freeName: freeName,
+        language: language,
         isMac: function () { return IS_MAC; },
         isWindows: function () { return IS_WIN; },
         hasNode: hasNode,

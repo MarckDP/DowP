@@ -675,6 +675,9 @@ class QueueWorker(QThread):
 
         # Iniciar la descarga
         config_to_use = job.request_data if job.request_data else job.config
+        # Antes de copiarla: la pestaña deduce el nombre final con la del trabajo.
+        from core.utils.editor_audio import adapt_audio
+        adapt_audio(config_to_use)
         
         # Sobreescribir opciones según el modo de miniatura en lote
         from core.utils.config_manager import get_config
@@ -941,6 +944,7 @@ class QueueWorker(QThread):
                 "remove_sponsors": job.config.get("remove_sponsors", False),
                 "is_playlist": True,
                 "force_audio_extract": (mode == "audio_only"),
+                "audio_best_compatible": mode == "audio_only" and quality == "best_compatible",
                 "audio_ext": "mp3" if mode == "audio_only" and quality in ["320", "192", "128"] else None,
                 "audio_bitrate": quality if mode == "audio_only" and quality in ["320", "192", "128"] else None,
                 "video_ext": "mp4" if mode != "audio_only" else None,

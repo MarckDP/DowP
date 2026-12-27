@@ -10,6 +10,8 @@ import subprocess
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
+from core.logger.logger_manager import logger
+
 translate = QCoreApplication.translate  # con este nombre lo encuentra lupdate
 
 # clave: (grupo, nombre, extensión, Mbps a 1080p30 o None). La lista también la usa la ventana del lanzador.
@@ -189,6 +191,64 @@ def convert(key: str, source: str, folder: str, stem: str, cancelled, progress) 
         final, _ = resolve_conflict(os.path.join(folder, f"{stem}.{ext}"), "conservar")
         os.replace(working, final)
         return final
+    finally:
+        if os.path.exists(working):
+            os.remove(working)
+
+
+# En estos cada fotograma es completo: se corta por donde sea sin recodificar.
+WHOLE_FRAMES = {"prores", "dnxhd", "cfhd", "hap", "mjpeg", "png", "qtrle", "utvideo", "huffyuv", "ffvhuff", "ffv1", "magicyuv",
+                "rawvideo", "v210", "dvvideo", "gif"}
+
+
+def cut(source: str, start: float, end: float, folder: str, cancelled) -> str:
+    """-> el tramo, en `folder`; "" si se canceló. El audio se copia; el video se recodifica como en los fragmentos de
+    enlaces, porque copiándolo solo se puede empezar en un fotograma clave, a veces varios segundos antes. Y sin
+    copypriorss, en WebM y MKV el audio copiado trae también esos segundos."""
+    from core.setup.ffmpeg_setup import get_ffmpeg_path
+    from core.tabs.video_tools.codec_profiles import precise_cut_args
+    from core.utils.hardware_detector import detect_hardware
+    from core.utils.subclip_export import unique_subclip_path
+    meta = probe(source)
+    stem, ext = os.path.splitext(os.path.basename(source))
+    os.makedirs(folder, exist_ok=True)
+    final = unique_subclip_path(folder, stem, ext)
+    working = f"{os.path.splitext(final)[0]}.cortando{ext}"
+    if not meta["video"] or meta["video"] in WHOLE_FRAMES:
+        ways = [["-c", "copy"], []]
+    else:
+        gpu = None
+        if ext.lower() in (".mp4", ".mov", ".m4v", ".mkv") and not meta["alpha"]:
+            try:
+                gpu = detect_hardware().get("preferred_encoder")
+            except Exception as e:  # sin GPU también se corta
+                logger.warning(f"No se pudo consultar el encoder de GPU: {e}")
+        ways = [[*precise_cut_args(name, 18), "-c:a", "copy"] for name in ([gpu] if gpu and gpu != "libx264" else []) + [None]]
+        ways.append(precise_cut_args(None, 18))  # hay contenedores que no admiten copiar ese audio
+    problem = ""
+    try:
+        for way in ways:
+            flags = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+            maps = ["-map", "0:v:0", "-map", "0:a?"] if meta["video"] else ["-map", "0:a"]
+            run = subprocess.Popen([get_ffmpeg_path(), "-v", "error", "-nostdin", "-y", "-ss", f"{start:.3f}", "-i", source,
+                                    "-t", f"{end - start:.3f}", *maps, "-map_metadata", "0", *way,
+                                    "-copypriorss", "0", working],
+                                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                                   encoding="utf-8", errors="replace", **flags)
+            while True:
+                try:
+                    problem = run.communicate(timeout=0.2)[1]
+                    break
+                except subprocess.TimeoutExpired:
+                    if cancelled.is_set():
+                        run.kill()
+                        run.communicate()
+                        return ""
+            if run.returncode == 0 and os.path.getsize(working) > 0:
+                os.replace(working, final)
+                return os.path.normpath(final)
+            logger.warning(f"No se pudo cortar con {way}: {problem.strip()[-300:]}")
+        raise ValueError(translate("Launcher", "No se pudo cortar."))
     finally:
         if os.path.exists(working):
             os.remove(working)

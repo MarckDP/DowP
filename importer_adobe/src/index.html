@@ -1,33 +1,58 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="utf-8">
     <title>DowP Importer</title>
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-    <div class="container">
-        <div id="status-indicator" class="disconnected" title="Estado de Conexión"></div>
-        <div class="icon-button" id="btn-launch" title="Abrir DowP">🚀</div>
-        <div class="icon-button" id="btn-check" title="Comprobar Conexión">🔗</div>
-        <div class="icon-button" id="btn-send-to-dowp" title="Enviar selección a DowP">📤</div>
-
-        <div class="checkbox-container" id="add-to-timeline-container" title="Añadir a la línea de tiempo activa">
-            <input type="checkbox" id="add-to-timeline-checkbox" disabled>
-            <label for="add-to-timeline-checkbox" id="add-to-timeline-label">🎬</label>
+    <div id="main-view">
+        <div class="bar">
+            <span id="status-indicator" class="disconnected"></span>
+            <button class="icon-button" id="btn-paste" data-icon="content_paste" title="Importa la imagen o los archivos que copiaste (Ctrl+V)"></button>
+            <button class="icon-button" id="btn-send-to-dowp" data-icon="send" title="Enviar selección a DowP"></button>
+            <button class="icon-button" id="btn-check" data-icon="power" title="Abrir DowP"></button>
+            <div class="toggle" id="add-to-timeline-container" title="Añadir a la línea de tiempo activa">
+                <input type="checkbox" id="add-to-timeline-checkbox" disabled>
+                <label class="icon-button" for="add-to-timeline-checkbox" data-icon="movie"></label>
+            </div>
+            <div class="toggle" id="import-images-container" title="Añadir también las imágenes a la línea de tiempo">
+                <input type="checkbox" id="import-images-checkbox" disabled>
+                <label class="icon-button" for="import-images-checkbox" data-icon="image"></label>
+            </div>
+            <button class="icon-button" id="btn-settings" data-icon="settings" title="Ajustes"></button>
         </div>
-        <div class="checkbox-container" id="import-images-container" title="Añadir imágenes a la línea de tiempo">
-            <input type="checkbox" id="import-images-checkbox" disabled>
-            <label for="import-images-checkbox" id="import-images-label">🖼️</label>
+        <p id="log-text"></p>
+    </div>
+
+    <div id="settings-view" hidden>
+        <div class="row">
+            <button class="icon-button plain" id="btn-back" data-icon="arrow_back" title="Volver"></button>
+            <span class="title">Ajustes</span>
         </div>
 
-        <div class="icon-button" id="btn-settings" title="Configurar ruta de DowP">⚙️</div>
-        
+        <h2>Imágenes pegadas</h2>
+        <label class="option"><input type="radio" name="paste-place" id="paste-project"><span>Junto al proyecto</span></label>
+        <label class="option"><input type="radio" name="paste-place" id="paste-fixed"><span>Siempre en esta carpeta</span></label>
+        <div class="path"><span id="paste-folder"></span><button class="small" id="btn-paste-folder">Elegir…</button></div>
+        <label class="option"><input type="checkbox" id="paste-timeline"><span>Pegar en la línea de tiempo</span></label>
+
+        <h2 class="no-photoshop">Al importar</h2>
+        <label class="field no-photoshop"><span>Carpeta en el proyecto</span><input type="text" id="bin-name" maxlength="60" spellcheck="false"></label>
+
+        <h2>Conexión</h2>
+        <label class="option" title="Si no hay otro editor vinculado"><input type="checkbox" id="auto-link"><span>Vincular al abrir el panel</span></label>
+
+        <h2>DowP</h2>
+        <div class="path"><span id="dowp-path"></span></div>
+        <div class="path"><button class="small" id="btn-find">Detectar</button><button class="small" id="btn-browse">Buscar…</button></div>
+        <p id="versions"></p>
     </div>
-    <div class="log-area">
-        <p id="log-text">Hola, haz clic en ⚙️ para configurar DowP.</p>
-    </div>
+
     <script type="text/javascript" src="./js/CSInterface.js"></script>
     <script type="text/javascript" src="./js/platform.js"></script>
+    <script type="text/javascript" src="./js/icons.js"></script>
+    <script type="text/javascript" src="./js/i18n.js"></script>
     <script type="text/javascript" src="./js/socket.io.js"></script>
     <script type="text/javascript" src="./js/main.js"></script>
 </body>

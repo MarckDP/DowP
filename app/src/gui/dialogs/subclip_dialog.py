@@ -270,7 +270,7 @@ class SubclipEditorDialog(QDialog):
                 },
                 {
                     "title": self.tr("Enviar al Editor"),
-                    "desc": self.tr("¿Prefieres no renderizar? Si usas Premiere, DaVinci, After Effects o Photoshop, envía tus recortes con un solo clic directamente a la línea de tiempo de tu programa."),
+                    "desc": self.tr("¿Prefieres no renderizar? Si usas Premiere, After Effects, VEGAS o DaVinci, envía tus recortes con un solo clic directamente a la línea de tiempo de tu programa."),
                     "widgets": [self.btn_send]
                 }
             ]

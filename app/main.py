@@ -94,6 +94,9 @@ def main():
     if local_socket.waitForConnected(500):
         # Ya existe una instancia activa en este equipo (sea Windows, macOS o Linux)
         logger.info("Otra instancia de DowP ya está en ejecución. Activando la ventana existente...")
+        if sys.platform == "win32":
+            import ctypes  # Windows solo deja ponerse delante a quien reciba permiso de quien lo tiene
+            ctypes.windll.user32.AllowSetForegroundWindow(-1)
         local_socket.write(b"ACTIVATE\n")
         local_socket.flush()
         local_socket.disconnectFromServer()
@@ -177,6 +180,15 @@ def main():
         from PySide6.QtCore import QTimer
         QTimer.singleShot(0, lambda: startup_timer.finish("ventana principal pintada"))
 
+        # Fuera de esta llamada: viene de la animación con la que se va el splash, y una ventana abierta
+        # desde ahí dentro deja congeladas todas las animaciones hasta que se cierra.
+        QTimer.singleShot(0, lambda: show_first_windows(main_window))
+
+    def show_first_windows(main_window):
+        # El lanzador, una sola vez y lo primero. El tutorial espera a que se cierren estas ventanas.
+        from gui.dialogs.quick_launcher_dialog import offer_once
+        offer_once(main_window)
+
         # Novedades de la version: se muestran UNA sola vez por version instalada
         # (no en cada arranque). __version__ es APP_VERSION -- ver core/version.py.
         if config.get("last_seen_version", "") != __version__:
@@ -222,20 +234,34 @@ def main():
     # Iniciar Master Manager de Editores (Adobe, DaVinci, Vegas)
     from core.services.editor_integration_manager import EditorIntegrationManager
     from core.utils.queue_manager import get_queue_manager
-    from core.quick_launcher.editor_link import EditorLink, ask_release
+    from core.quick_launcher.editor_link import EditorLink, ask_release, keep_pushed
     ask_release()  # el proceso de editores del lanzador usa el mismo puerto
     editor_manager = EditorIntegrationManager()
+    # Hasta que la ventana se conecta (ver MainWindow.showEvent), lo que envíe un editor se guarda para ella.
+    editor_manager.media_pushed_from_editor.connect(
+        lambda items, app_id: None if getattr(window_holder[0], "_editor_push_connected", False) else keep_pushed(items, app_id))
     editor_manager.start_all_services()
     editor_link = EditorLink(editor_manager, app)
     editor_link.listen()
     from core.utils.download_history import download_history
     editor_link.downloaded.connect(download_history().entries_changed)
+
+    def on_send_failed(editor, name, rejected):
+        window = window_holder[0]
+        if window:
+            from core.quick_launcher.editor_link import NAMES
+            text = (app.translate("main", "{0} no pudo abrir «{1}». Quedó guardado en tu carpeta.") if rejected
+                    else app.translate("main", "No se pudo enviar «{1}» a {0}. Quedó guardado en tu carpeta."))
+            window.say(text.format(NAMES.get(editor, editor), name))
+    editor_manager.send_failed.connect(on_send_failed)
     from core.quick_launcher.log import LauncherLogTail
     launcher_log = LauncherLogTail(app)  # noqa: F841
     if getattr(sys, "frozen", False):
         from core.quick_launcher.control import reopen_after_update
         from core.utils.paths import get_updater_state_dir
-        reopen_after_update(get_updater_state_dir())
+        if not reopen_after_update(get_updater_state_dir()):
+            from core.quick_launcher import startup
+            startup.on_dowp_start()
     editor_manager.connect_to_queue(get_queue_manager())
     startup_timer.mark("servicios de editores iniciados")
 

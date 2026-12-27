@@ -91,7 +91,7 @@ class AdobeSocketServer(QThread):
 
             # Respond with current active target
             active_app = self.clients.get(self.active_target_sid) if self.active_target_sid else None
-            await self.sio.emit('active_target_update', {'activeTarget': active_app}, to=sid)
+            await self.sio.emit('active_target_update', {'activeTarget': active_app, 'linkedEditor': self._linked_editor()}, to=sid)
 
             # ── Handshake de versión ──
             # El panel no consulta ningún servidor de actualizaciones: comparte número de
@@ -116,7 +116,7 @@ class AdobeSocketServer(QThread):
         @self.sio.event
         async def get_active_target(sid):
             active_app = self.clients.get(self.active_target_sid) if self.active_target_sid else None
-            await self.sio.emit('active_target_update', {'activeTarget': active_app}, to=sid)
+            await self.sio.emit('active_target_update', {'activeTarget': active_app, 'linkedEditor': self._linked_editor()}, to=sid)
 
         @self.sio.event
         async def set_active_target(sid, data):
@@ -198,6 +198,14 @@ class AdobeSocketServer(QThread):
                 logger.warning(formatted_msg)
             else:
                 logger.info(formatted_msg)
+
+    @staticmethod
+    def _linked_editor():
+        """El editor vinculado, sea o no de Adobe: activeTarget no cuenta VEGAS ni DaVinci, y un panel que se
+        vincula solo al abrirse les quitaría el vínculo."""
+        from core.services.editor_integration_manager import EditorIntegrationManager
+        manager = EditorIntegrationManager.get_instance()
+        return manager.active_editor if manager else None
 
     def force_active_target(self, app_identifier):
         """Forces the active target to the given app_identifier if it is currently connected. Pass None to disconnect."""

@@ -105,6 +105,8 @@ El panel viene incluido en DowP. Para instalarlo:
 
 El panel se configura solo al conectarse con DowP y se actualiza junto con la app.
 
+Con **Pegar** (o Ctrl+V dentro del panel) importa la imagen o los archivos que hayas copiado, aunque DowP esté cerrado. En sus ajustes eliges dónde se guardan: junto al proyecto o siempre en la misma carpeta.
+
 ## Estructura del repositorio
 
 ```

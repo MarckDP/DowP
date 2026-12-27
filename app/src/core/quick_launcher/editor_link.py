@@ -7,13 +7,19 @@ solo saben hablar con un puerto, y ese puerto es de uno.
 Una línea JSON por mensaje.
   Al lanzador: {"editors": [{"id", "name", "icon", "state"}], "auto": bool}, donde state es 1 cerrado,
   2 abierto sin conectar, 3 conectado; {"say": texto}; {"sent": id, "ok": bool}
-  Del lanzador: {"click": editor}, {"auto": bool}, {"send": ruta, "mode", "id"}
+  Del lanzador: {"click": editor}, {"auto": bool}, {"send": ruta, "mode", "id"}, o con "own" un medio
+  elegido a mano, que se envía aunque el envío automático esté apagado; con "span": [s, s], solo ese tramo, marcado
+  sobre el archivo original; {"collect": colección, "path", "on": bool, "id"} lo pone o lo quita (ver media_groups.py),
+  y se contesta {"collected": id, "ok": bool}
   De DowP al proceso sin ventana: {"release": true}
   De una descarga del lanzador: {"downloaded": true}
 """
 import json
 import os
 import platform
+import subprocess
+import sys
+import time
 
 from PySide6.QtCore import QCoreApplication, QObject, QThread, QTimer, Signal
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
@@ -21,6 +27,7 @@ from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from core.logger.logger_manager import logger
 from core.setup.editor_detection import is_editor_present, launch_editor, locate_editors
 from core.utils.config_manager import get_config
+from core.utils.paths import get_cache_dir
 
 translate = QCoreApplication.translate  # con este nombre lo encuentra lupdate
 LINK_NAME = os.environ.get("DOWP_EDITOR_LINK") or "com.dowp.app.editor_link"  # otro: para pruebas
@@ -89,19 +96,31 @@ class EditorLink(QObject):
             client.disconnected.connect(lambda c=client: self._on_gone(c))
             self._write(client, self.state())
             self._on_data(client)  # quien solo deja un aviso puede haber escrito, y hasta salido, ya
+            if client.state() == QLocalSocket.LocalSocketState.UnconnectedState:
+                self._on_gone(client)  # se fue antes de conectar su señal: nadie más avisará
+
+    def watch_alone(self, timer):
+        """`timer` corre solo mientras no haya nadie conectado."""
+        self._server.newConnection.connect(lambda: timer.stop() if self._clients else None)
+        self.emptied.connect(timer.start)
 
     def _on_gone(self, client):
-        if client in self._clients and client.bytesAvailable():
-            self._on_data(client)
-        self._clients.pop(client, None)
+        if client not in self._clients:
+            return
         try:
+            if client.bytesAvailable():
+                self._on_data(client)
             client.deleteLater()
         except RuntimeError:
             return  # DowP se está cerrando y Qt ya lo destruyó
+        finally:
+            self._clients.pop(client, None)
         if not self._clients:
             self.emptied.emit()
 
     def _on_data(self, client):
+        if client not in self._clients:
+            return  # ya se fue: volver a apuntarlo lo dejaría contado para siempre
         *lines, rest = (self._clients.get(client, b"") + client.readAll().data()).split(b"\n")
         self._clients[client] = rest
         for line in lines:
@@ -120,11 +139,27 @@ class EditorLink(QObject):
             self.manager.set_auto_send(bool(order["auto"]))
         elif "click" in order:
             self._on_click(client, order["click"])
+        elif "collect" in order:
+            from core.quick_launcher import media_groups
+            try:
+                ok = media_groups.change(str(order["collect"]), str(order["path"]), bool(order["on"]))
+            except (OSError, ValueError, AttributeError) as e:
+                logger.error(f"[Lanzador] No se pudo cambiar la colección: {e}")
+                ok = False
+            self._write(client, {"collected": order.get("id"), "ok": ok})
         elif "send" in order:
             path, editor = str(order["send"]), self.manager.active_editor
-            ok = bool(editor and self.manager.is_auto_send_enabled and os.path.isfile(path)
-                      and self.manager.process_raw_download(path, {"mode": order.get("mode")}))
-            self._write(client, {"sent": order.get("id"), "ok": ok, "editor": NAMES.get(editor, "")})
+            if order.get("span"):
+                start, end = map(float, order["span"])
+                ok = bool(editor and os.path.isfile(path) and self.manager.send_subclips({
+                    "filePath": path.replace("\\", "/"), "subclips": [{"name": str(order.get("name")), "in": start, "out": end}]}))
+            elif order.get("own"):
+                ok = bool(editor and os.path.isfile(path) and self.manager.send_own_media(path))
+            else:
+                ok = bool(editor and self.manager.is_auto_send_enabled and os.path.isfile(path)
+                          and self.manager.process_raw_download(path, {"mode": order.get("mode")}))
+            self._write(client, {"sent": order.get("id"), "ok": ok, "editor": NAMES.get(editor, ""),
+                                 "rejected": bool(editor) and not ok and not order.get("span") and os.path.isfile(path) and self.manager.was_rejected()})
 
     def _on_click(self, client, app):
         found = next((e for e in self.state()["editors"] if e["id"] == app), None)
@@ -134,7 +169,8 @@ class EditorLink(QObject):
             self.manager.force_adobe_target(None)
         elif found["state"] == 2:
             if not self.manager.force_adobe_target(app):
-                self._write(client, {"say": translate("Launcher", "Abre el panel de DowP en {} para conectarlo").format(found["name"])})
+                self._write(client, {"say": translate("Launcher", "DaVinci no deja conectar: activa su External scripting (desde la 21.1, solo en Studio)") if app == "davinci"
+                                     else translate("Launcher", "Abre el panel de DowP en {} para conectarlo").format(found["name"])})
         else:
             path = get_config().get("integrations", {}).get(f"{app}_path", "")
             if not launch_editor(path):
@@ -146,6 +182,7 @@ def tell_downloaded() -> None:
     socket = QLocalSocket()
     socket.connectToServer(LINK_NAME)
     if socket.waitForConnected(200):
+        socket.waitForReadyRead(1000)  # saluda al atender: si se va antes, el aviso puede perderse
         socket.write(b'{"downloaded": true}\n')
         socket.waitForBytesWritten(500)
         socket.disconnectFromServer()
@@ -162,6 +199,54 @@ def ask_release(timeout_ms=3000) -> None:
             logger.warning("[Lanzador] El proceso de editores no soltó el puerto a tiempo.")
 
 
+def _pushed_path() -> str:
+    return os.path.join(get_cache_dir(), "pushed_from_editor.jsonl")
+
+
+def keep_pushed(items, app_id) -> None:
+    """Lo enviado desde un editor cuando aún no hay ventana que lo reciba. Lo recoge take_pushed()."""
+    try:
+        with open(_pushed_path(), "a", encoding="utf-8") as f:
+            f.write(json.dumps({"at": time.time(), "app": app_id, "items": items}) + "\n")
+    except OSError as e:
+        logger.error(f"[Editores] No se pudo guardar lo enviado desde {app_id}: {e}")
+
+
+def take_pushed(max_age=300) -> list:
+    """[(elementos, editor)] pendientes, una sola vez. Lo viejo es de un arranque que falló: no se abre por sorpresa."""
+    try:
+        with open(_pushed_path(), encoding="utf-8") as f:
+            lines = f.readlines()
+        os.remove(_pushed_path())
+    except OSError:
+        return []
+    found = []
+    for line in lines:
+        try:
+            d = json.loads(line)
+            if 0 <= time.time() - d["at"] <= max_age:
+                found.append((d["items"], d["app"]))
+        except (ValueError, KeyError, TypeError):
+            pass
+    return found
+
+
+def open_dowp() -> bool:
+    """Desde el proceso sin ventana: abre DowP, que al arrancar le pide el puerto."""
+    if getattr(sys, "frozen", False):
+        command = [sys.executable]
+    else:
+        command = [sys.executable, os.path.abspath(sys.argv[0])]
+    env = {k: v for k, v in os.environ.items() if k != "DOWP_NO_FILE_LOG" and not k.startswith("_PYI")}
+    options = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {"start_new_session": True}
+    try:
+        subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **options)
+        return True
+    except OSError as e:
+        logger.error(f"[Editores] No se pudo abrir DowP: {e}")
+        return False
+
+
 class _Locate(QThread):
     """Rutas que ya no existen: el programa se actualizó o se desinstaló."""
     located = Signal(dict)
@@ -176,7 +261,6 @@ class _Locate(QThread):
 
 def run_editors():
     """DowP --quick-editors: los editores sin la ventana de DowP. Vive lo que el lanzador quiera."""
-    import sys
     os.environ["DOWP_NO_FILE_LOG"] = "1"
     from core.utils import config_manager
     config_manager.save_config = lambda config: None  # la configuración es de DowP: aquí solo se lee
@@ -205,11 +289,15 @@ def run_editors():
     alone = QTimer(link, singleShot=True, interval=5000)
     alone.timeout.connect(leave)
     alone.start()
-    link._server.newConnection.connect(alone.stop)
-    link.emptied.connect(alone.start)
+    link.watch_alone(alone)
     link.released.connect(leave)
-    manager.media_pushed_from_editor.connect(lambda *_: [link._write(c, {
-        "say": translate("Launcher", "Abre DowP para recibir lo que envías desde el editor")}) for c in link._clients])
+    opened_at = [-60.0]
+
+    def on_pushed(items, app_id):
+        keep_pushed(items, app_id)
+        if time.monotonic() - opened_at[0] > 30 and open_dowp():  # si no, ya está arrancando
+            opened_at[0] = time.monotonic()
+    manager.media_pushed_from_editor.connect(on_pushed)
 
     integrations = get_config().setdefault("integrations", {})
     lost = {a: integrations.get(f"{a}_path", "") for a in NAMES if integrations.get(f"{a}_enabled")

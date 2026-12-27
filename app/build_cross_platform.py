@@ -281,7 +281,7 @@ def build_quick_launcher(dist_root, work_root):
     work = os.path.join(work_root, "quick_launcher")
     os.environ["DOWP_QUICK_VERSION_FILE"] = write_windows_version_file(
         os.path.join(work, "version_info.txt"), APP_VERSION,
-        "DowP Quick Launcher", LAUNCHER_NAME, exe_name)
+        "DowP Quick", LAUNCHER_NAME, exe_name)
     PyInstaller.__main__.run([
         LAUNCHER_SPEC, "--clean", "--noconfirm",
         "--distpath", os.path.join(work, "dist"), "--workpath", os.path.join(work, "work"),
@@ -492,7 +492,7 @@ else:
 if IS_WINDOWS:
     args.extend(["--version-file", write_windows_version_file(
         os.path.join(BUILD_DIR, "version_info.txt"), APP_VERSION,
-        "DowP - Media downloader and toolkit", APP_NAME, f"{APP_NAME}.exe")])
+        "DowP", APP_NAME, f"{APP_NAME}.exe")])
 
 stamp_importer_version(APP_VERSION)
 

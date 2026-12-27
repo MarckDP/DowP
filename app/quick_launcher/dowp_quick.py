@@ -1,7 +1,7 @@
-"""PROTOTIPO del lanzador de DowP (Windows y macOS). Ver LEEME.txt.
+"""El lanzador de DowP (Windows y macOS). Ver LEEME.txt.
 
 Descarga enlaces con el motor de DowP en un proceso aparte (downloads.py y
-DowP --quick-worker). Lo demás (archivos, búsqueda) sigue simulado. Solo LEE la configuración
+DowP --quick-worker) y busca en los medios del usuario (media.py). Solo LEE la configuración
 de DowP; no escribe nada en ella.
 
     python dowp_quick.py            uso normal
@@ -11,6 +11,7 @@ de DowP; no escribe nada en ella.
 import time
 T0 = time.perf_counter()
 
+import base64
 import ctypes
 import json
 import os
@@ -28,7 +29,7 @@ if not FROZEN:
 from core.updater.guard import leave_if_updating
 leave_if_updating()  # antes de Qt: con DowP a medio actualizar no cargaría
 
-from PySide6.QtCore import (QT_TRANSLATE_NOOP, QCoreApplication, QEvent, QRectF, QSize, QStandardPaths, Qt, QTimer, QUrl,
+from PySide6.QtCore import (QT_TRANSLATE_NOOP, QCoreApplication, QEvent, QPoint, QRectF, QSize, QStandardPaths, Qt, QTimer, QUrl,
                             QVariantAnimation, Signal)
 from PySide6.QtGui import (QAction, QColor, QCursor, QDesktopServices, QFont, QFontMetricsF, QGuiApplication, QIcon,
                            QKeySequence, QLinearGradient, QPainter, QPixmap)
@@ -39,24 +40,23 @@ from PySide6.QtWidgets import (QApplication, QFileDialog, QFrame, QHBoxLayout, Q
                                QVBoxLayout, QWidget)
 
 from core.logger.logger_manager import logger
-from core.quick_launcher import control, hotkeys, log, settings
+from core.quick_launcher import control, hotkeys, log, media_groups, selection, settings
 from core.quick_launcher.convert import AUDIO as TO_AUDIO, PRESETS, estimate_gb, is_audio
 from core.tabs.quick_mode.quick_mode_logic import reveal_in_file_manager
 from core.utils import shortcuts
 from core.utils.i18n import load_language
 from core.utils.paths import get_src_dir
+from core.utils.media_files import get_media_type
 from core.utils.theme_loader import effective_mode, resolve_shapes, resolve_theme
-from clip import ClipPanel
+from clip import ClipPanel, time_text
 from core.version import APP_VERSION
 from downloads import Download, DownloadList, Helper, start_dowp
 from editors import EditorBar, EditorClient
+from media import PATH, MediaFinder, MediaList, Peek, paint_title, place_beside
 from setup_row import SetupRow
 
 translate = QCoreApplication.translate  # con este nombre lo encuentra lupdate
 
-VIDEO = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".mxf", ".m4v"}
-AUDIO = {".mp3", ".wav", ".flac", ".aac", ".m4a", ".ogg", ".opus"}
-IMAGE = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".heic", ".psd", ".tif", ".tiff", ".bmp"}
 URL_RE = re.compile(r"^https?://[^\s/$.?#][^\s]*$", re.IGNORECASE)
 
 
@@ -109,32 +109,40 @@ def bring_old_settings():
 
 
 def classify(text: str):
-    """-> (tipo, acciones)"""
+    """-> (tipo, lo que se puede hacer con ese archivo)"""
     text = text.strip().strip('"')
     if not text:
         return "vacio", []
     if URL_RE.match(text):
         return "enlace", []
     if os.path.isfile(text):
-        ext = os.path.splitext(text)[1].lower()
-        if ext in VIDEO:
-            return "video", [translate("Launcher", "Convertir"), translate("Launcher", "Comprimir"), translate("Launcher", "Extraer audio"), translate("Launcher", "Enviar al editor activo")]
-        if ext in AUDIO:
-            return "audio", [translate("Launcher", "Convertir"), translate("Launcher", "Transcribir"), translate("Launcher", "Enviar al editor activo")]
-        if ext in IMAGE:
-            return "imagen", [translate("Launcher", "Convertir"), translate("Launcher", "Quitar fondo"), translate("Launcher", "Reescalar"), translate("Launcher", "Enviar al editor activo")]
-        return "archivo", [translate("Launcher", "Abrir en DowP")]
-    return "texto", [translate("Launcher", "Buscar «{}» en YouTube").format(text), translate("Launcher", "Buscar «{}» en Freesound").format(text)]
+        kind = get_media_type(os.path.splitext(text)[1].lower())
+        if kind in ("video", "audio"):
+            return kind, ["convert", "cut", "send", "open", "reveal"]
+        if kind == "imagen":
+            return kind, ["send", "open", "reveal"]
+        return "archivo", ["open", "reveal"]
+    return "texto", []
+
+
+def local_files(mime) -> list:
+    return [os.path.normpath(url.toLocalFile()) for url in mime.urls() if url.isLocalFile()]
+
+
+def refusal(files) -> str:
+    """Por qué no se puede usar eso, o ""."""
+    if len(files) > 1:
+        return translate("Launcher", "Solo un archivo a la vez")
+    return "" if "send" in classify(files[0])[1] else translate("Launcher", "Eso no es un video, audio o imagen")
 
 
 def clipboard_candidate() -> str:
     mime = QGuiApplication.clipboard().mimeData()
     if mime is None:
         return ""
-    if mime.hasUrls():
-        for url in mime.urls():
-            if url.isLocalFile():
-                return os.path.normpath(url.toLocalFile())
+    files = local_files(mime)
+    if files:
+        return "" if refusal(files) else files[0]
     text = (mime.text() or "").strip()
     return text if URL_RE.match(text) else ""  # texto suelto no: podría ser algo privado
 
@@ -220,16 +228,7 @@ class PanelRows(QStyledItemDelegate):
             width = area.width() * (0.72, 0.5, 0.6, 0.42, 0.66)[index.row() % 5]
             painter.drawRoundedRect(QRectF(area.left(), area.center().y() - 5, width, 10), 4, 4)
         else:
-            font = QFont(option.font)
-            font.setPixelSize(10)
-            font.setBold(True)
-            painter.setFont(font)
-            painter.setPen(QColor(self.muted))
-            painter.drawText(area, Qt.AlignmentFlag.AlignVCenter, text)
-            line = QColor(self.muted)
-            line.setAlpha(110)
-            start = area.left() + QFontMetricsF(font).horizontalAdvance(text) + 8
-            painter.fillRect(QRectF(start, round(area.center().y()), area.right() - start, 1), line)
+            paint_title(painter, option.rect, option.font, self.muted, text)
         painter.restore()
 
 
@@ -326,16 +325,30 @@ class OptionsPanel(QWidget):
         self.list.setCurrentRow(rows[(at + delta) % len(rows)])
 
     def place(self):
-        bar = self.parentWidget().frameGeometry()
-        area = self.parentWidget().screen().availableGeometry()
-        x = bar.left() - self.width() - 8
-        if x < area.left():
-            x = bar.right() + 9
-        self.move(x, max(area.top(), min(bar.top(), area.bottom() - self.height())))
+        place_beside(self)
+
+
+class Grip(QWidget):
+    """Seis puntos para arrastrar la barra. El clic lo atiende la ventana, como en cualquier hueco libre."""
+    def __init__(self):
+        super().__init__()
+        self.color = "#999"
+        self.setFixedSize(14, 28)
+        self.setCursor(Qt.CursorShape.SizeAllCursor)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(self.color))
+        for x in (3.5, 8.5):
+            for y in (9, 14, 19):
+                painter.drawEllipse(QRectF(x - 1.3, y - 1.3, 2.6, 2.6))
 
 
 class QuickWindow(QWidget):
     painted = Signal(float)
+    selected = Signal(list)  # lo del Explorador, si tardó en contestar
 
     hotkey_changed = Signal(str)
     language_changed = Signal()
@@ -352,6 +365,11 @@ class QuickWindow(QWidget):
         self._last_url = ""
         self._mode, self._video_mode, self._audio_mode = BEST  # como DowP: no se recuerda el último
         self._cut, self._thumb = False, False
+        self._own, self._taken = "", 0  # el archivo del usuario que se recorta, y cuántos tramos se enviaron
+        self._home = False      # con la caja vacía: favoritos y últimas descargas
+        self._news = ("", 0)    # el último cambio de una colección, y hasta cuándo se cuenta
+        self._collecting = {}   # número de pedido -> qué decir cuando se cumpla
+        self._player_on = None  # lo que tiene abierto el reproductor
         self._keep_modes()
         self._preview, self._preview_url, self._editor, self._player = None, "", None, None
         self._seen = []         # lo que ha contado ese proceso, por si el recorte se abre después
@@ -360,7 +378,11 @@ class QuickWindow(QWidget):
         self._convert, self._convert_before, self._choosing_convert = "", "", False  # la conversión: solo para lo que hay escrito
         self._probe, self._file = None, {}                 # quien lee el archivo soltado, y lo que dijo
         self._found, self._lang, self._usual = {}, "", None  # calidades, idioma y los modos de antes
+        self._place, self._drag, self._moved = None, None, False  # dónde quiere estar, y de dónde se agarró
         self._choosing = False  # con el selector de carpeta abierto no se esconde
+        self.selected.connect(self._on_selected)
+        self._pressing = QTimer(self, interval=30)  # se pulsó fuera: ¿un clic, o traen algo arrastrando?
+        self._pressing.timeout.connect(self._on_pressing)
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -373,12 +395,15 @@ class QuickWindow(QWidget):
         box.setContentsMargins(10, 8, 10, 8)
         box.setSpacing(5)
         self.input = QLineEdit()
+        self.input.setAcceptDrops(False)  # lo recoge la ventana entera
         self.list = QListWidget()
         self.list.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.hint = QLabel(objectName="hint")
         bar = QHBoxLayout()
         bar.setSpacing(4)
+        self.grip = Grip()
+        bar.addWidget(self.grip)
         bar.addWidget(self.input, 1)
         self.cut_button = self._tool("content_cut.svg", self.toggle_cut)
         self.audio_button = self._tool("music_note.svg", self.toggle_audio)
@@ -387,14 +412,18 @@ class QuickWindow(QWidget):
         for button in self.tools:
             bar.addWidget(button)
         self.badge = QLabel(objectName="hint")
-        bar.insertWidget(1, self.badge)
+        bar.insertWidget(2, self.badge)  # tras el texto
         self.folder_button = QPushButton(objectName="tool")
         self.folder_button.setFixedSize(28, 28)
         self.folder_button.setIconSize(QSize(17, 17))
         self.folder_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.folder_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.folder_button.clicked.connect(self.folder_menu)
-        bar.addSpacing(6)  # no es un modo, como los otros tres
+        self.split = line = QFrame(objectName="split")  # lo de la derecha no son modos, como los otros tres
+        line.setFixedSize(1, 18)
+        bar.addSpacing(4)
+        bar.addWidget(line)
+        bar.addSpacing(4)
         bar.addWidget(self.folder_button)
         self.dowp_button = QPushButton(objectName="tool")
         self.dowp_button.setFixedSize(28, 28)
@@ -407,9 +436,21 @@ class QuickWindow(QWidget):
         bar.addWidget(self.dowp_button)
         box.addLayout(bar)
         box.addWidget(self.list)
+        self.finder = MediaFinder(self)
+        self.media = MediaList(self.finder)
+        self.media.hide()
+        self.media.used.connect(self.use_media)
+        self.media.played.connect(self.listen_to)
+        self.media.currentItemChanged.connect(lambda *_: self._on_pick())
+        self.peek = Peek(self)
+        self.media.customContextMenuRequested.connect(self.media_menu)
+        self.finder.found.connect(self._on_media)
+        self.finder.refreshed.connect(self._on_media_read)
+        box.addWidget(self.media)
         self.clip = ClipPanel()
         self.clip.range.installEventFilter(self)
         self.clip.editor_requested.connect(self.open_editor)
+        self.clip.save_requested.connect(lambda: self.take_own(save=True))
         self.clip.play_requested.connect(self.play)
         self.clip.player_needed.connect(self._start_player)
         self.clip.frame_requested.connect(self._ask_frame)
@@ -435,6 +476,9 @@ class QuickWindow(QWidget):
         self.link = EditorClient(self._log("editores.log"), self)
         self.link.said.connect(self.say)
         self.link.sent.connect(self._on_sent)
+        self.link.collected.connect(self._on_collected)
+        self.link.changed.connect(self._on_editors)
+        self._linked = ""  # el editor conectado
         self.editors = EditorBar(self, self.link)
         self._sending = {}  # número de envío -> fila
         self.downloads.finished.connect(self._deliver)
@@ -447,14 +491,15 @@ class QuickWindow(QWidget):
 
     def retranslate(self):
         """Los textos fijos, en el idioma cargado."""
-        self.setWindowTitle(translate("Launcher", "DowP rápido (prototipo)"))
-        self.input.setPlaceholderText(translate("Launcher", "Enlace, archivo o búsqueda"))
+        self.setWindowTitle(translate("Launcher", "DowP Quick"))
+        self.input.setPlaceholderText(translate("Launcher", "Pega un enlace o busca en tus medios"))
         for button, name in ((self.cut_button, translate("Launcher", "Recortar un fragmento")),
                              (self.audio_button, translate("Launcher", "Solo audio")),
                              (self.thumb_button, translate("Launcher", "Solo la miniatura")),
                              (self.dowp_button, translate("Launcher", "Abrir DowP"))):
             button.setToolTip(name)
             button.setAccessibleName(name)
+        self.grip.setToolTip(translate("Launcher", "Arrastra para mover la barra. Doble clic: vuelve a su sitio"))
         self.load_keys()
         self.clip.retranslate()
         self.setup.retranslate()
@@ -481,15 +526,23 @@ class QuickWindow(QWidget):
             for mode in (QIcon.Mode.Normal, QIcon.Mode.Active):
                 icon.addPixmap(tinted(name, c["acento_primario"], 17), mode, QIcon.State.On)
             button.setIcon(icon)
-        self.folder_button.setIcon(QIcon(tinted("folder.svg", c["texto_medio"], 17)))
+        self.folder_button.setIcon(QIcon(tinted("folder_managed.svg", c["texto_medio"], 17)))
         self.downloads.folder_icon = QIcon(tinted("folder_open.svg", c["texto_medio"]))
         self.clip.icons = {key: QIcon(tinted(name, c["texto_principal"], 18)) for key, name in
                            (("play", "play_arrow.svg"), ("stop", "pause.svg"))}
         self.clip.icons["tail"] = QIcon(until_end(c["texto_principal"], 18))
         self.clip.editor.setIcon(QIcon(tinted("edit.svg", c["texto_principal"], 18)))
+        self.clip.save.setIcon(QIcon(tinted("download.svg", c["texto_principal"], 18)))
         self.clip.icons.update({key: QIcon(tinted(f"volume_{key}.svg", c["texto_medio"], 18)) for key in ("up", "down", "off")})
         self.clip.show_icons()
         rows = self.options.delegate
+        self.grip.color = c["texto_medio"]
+        self.media.delegate.muted, self.media.delegate.base = c["texto_medio"], c["fondo_elemento"]
+        self.media.delegate.icons = {kind: tinted(icon, c["texto_medio"]) for kind, icon in
+                                     (("video", "play_arrow.svg"), ("audio", "music_note.svg"), ("imagen", "image.svg"))}
+        self.media.delegate.icons.update(play=tinted("play_arrow.svg", "white", 18), stop=tinted("pause.svg", "white", 18))
+        self.media.delegate.accent = c["acento_primario"]
+        self.finder.wave_color = "0x" + QColor(c["acento_primario"]).name()[1:]
         rows.muted, rows.base, rows.light = (c[k] for k in ("texto_medio", "fondo_elemento", "borde_normal"))
         for shot in self.clip.shots:
             shot.colors = (c["fondo_elemento"], c["borde_normal"])
@@ -504,12 +557,18 @@ class QuickWindow(QWidget):
             QListWidget::item {{ height: 29px; padding-left: 8px; border-radius: {s['radio']}px; }}
             QListWidget::item:selected {{ background: {c['seleccion_fondo']}; color: {c['texto_activo']}; }}
             QListWidget::item:disabled {{ color: {c['texto_medio']}; }}
+            QScrollBar:vertical {{ background: transparent; width: 8px; margin: 0; }}
+            QScrollBar::handle:vertical {{ background: {c['borde_fuerte']}; border-radius: 3px; min-height: 28px; margin: 0 0 0 2px; }}
+            QScrollBar::handle:vertical:hover {{ background: {c['texto_medio']}; }}
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
+            QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: transparent; }}
             #tool {{ background: transparent; border: 1px solid transparent; border-radius: {s['radio_chico']}px; }}
             #tool:hover {{ background: {c['fondo_elemento']}; }}
             #tool:checked {{ background: {c['seleccion_fondo']}; border-color: {c['acento_primario']}; }}
             #row {{ border-radius: {s['radio_chico']}px; }}
             #row[done="true"]:hover {{ background: {c['fondo_elemento']}; }}
             #shot {{ background: {c['fondo_principal']}; color: {c['texto_medio']}; font-size: 11px; }}
+            #split {{ background: {c['borde_fuerte']}; border: none; }}
             #range {{ font-size: 14px; background: {c['fondo_elemento']}; border: 1px solid {c['borde_normal']};
                       border-radius: {s['radio_chico']}px; padding: 3px 7px; }}
             #range:focus {{ border-color: {c['acento_primario']}; }}
@@ -561,6 +620,44 @@ class QuickWindow(QWidget):
         self.hint.setToolTip(text)
         self.hint.setVisible(bool(text))
 
+    def notice(self, text):
+        """Un aviso que se va solo."""
+        self.say(text)
+        QTimer.singleShot(4000, lambda: self.hint.toolTip() == text and self.refresh())
+
+    # --- archivos de fuera: seleccionados, pegados o soltados ---
+
+    def take_files(self, files):
+        problem = refusal(files)
+        if problem:
+            self.notice(problem)
+            return
+        self.input.setText(files[0])
+        self.input.setFocus()
+
+    def _on_selected(self, files):
+        if self.isVisible() and self.input.text() == self._opened_with and not self._own:
+            self.take_files(files)
+
+    def paste(self):
+        """Lo pegado, si son archivos. -> si lo eran"""
+        files = local_files(QGuiApplication.clipboard().mimeData())
+        if files:
+            self.take_files(files)
+        return bool(files)
+
+    def _on_pressing(self):
+        if selection.button_down():
+            return
+        self._pressing.stop()
+        if not self.isVisible() or self.isActiveWindow():
+            return
+        if self.frameGeometry().contains(QCursor.pos()):  # se lo soltaron encima, valga o no
+            self.reappear()
+            selection.come_forward(int(self.winId()))
+        else:
+            self.hide()
+
     def _is_link(self):
         return classify(self.input.text())[0] == "enlace"
 
@@ -568,6 +665,14 @@ class QuickWindow(QWidget):
         self.options.hide()
         self._convert = ""
         self._forget_file()
+        self._home = False
+        self.stop_listening()
+        if self._own:
+            self._set_cut(False)
+        if self._searched():
+            self.finder.search(self._searched())
+        else:
+            self.media.fill([])
         if self._cut or self._analysis:
             if self.input.text().strip() != self._preview_url:
                 self._forget_analysis()
@@ -575,6 +680,201 @@ class QuickWindow(QWidget):
                 if self._cut:
                     self._reload.start()
         self.refresh()
+
+    # --- los medios del usuario ---
+
+    def _searched(self) -> str:
+        """Lo que se busca, o "". Un enlace a medio escribir no es una búsqueda."""
+        text = self.input.text().strip()
+        return text if classify(text)[0] == "texto" and not re.match(r"https?:|www\.", text, re.IGNORECASE) else ""
+
+    def _looking(self) -> bool:
+        return bool(self._searched()) or self._home and not self.input.text().strip()
+
+    def show_home(self):
+        """Los favoritos y lo último descargado, sin escribir nada."""
+        self._home = True
+        self.finder.search("")
+
+    def _on_media(self, text, groups):
+        if text != self._searched() or not self._looking():
+            return
+        self.media.fill(groups, text)
+        self.refresh()
+        if time.monotonic() < self._news[1]:
+            self.say(self._news[0])  # la lista se rehace justo después de cambiar algo
+        if not groups and not self._own:
+            self.say(translate("Launcher", "Buscando en tus carpetas…") if self.finder.reading
+                     else translate("Launcher", "Nada con ese nombre en el Gestor de Medios ni en tus descargas") if text
+                     else translate("Launcher", "Aún no tienes favoritos ni descargas"))
+
+    def _on_media_read(self, changed):
+        if self._looking() and (changed or not self.media.count()):
+            self.finder.search(self._searched())
+
+    def _on_pick(self):
+        """Se marcó otra fila."""
+        if self.media.path() != self.media.playing:
+            self.stop_listening()
+        self.cut_button.setVisible(self._is_link() or bool(self._cuttable()))
+
+    def _on_editors(self):
+        if self.link.linked() != self._linked:
+            self._linked = self.link.linked()
+            if self.media.count() or self.list.count() or self._own:
+                self.refresh()
+
+    def use_media(self):
+        """Al editor conectado; si no hay, se abre."""
+        if self.media.expand(self.media.currentItem()):
+            return
+        self._send_own(self.media.path()) if self._linked else self._open_file(self.media.path())
+
+    def _send_own(self, path):
+        if not os.path.isfile(path):
+            self.say(translate("Launcher", "Ese archivo ya no está"))
+            return
+        number = self.link.send_own(path)
+        if number:
+            self._sending[number] = None
+
+    def _open_file(self, path):
+        if not os.path.isfile(path) or not QDesktopServices.openUrl(QUrl.fromLocalFile(path)):
+            self.say(translate("Launcher", "Ese archivo ya no está") if not os.path.isfile(path)
+                     else translate("Launcher", "No se pudo abrir"))
+
+    def _convert_media(self, path):
+        """Como si lo hubieran soltado en la barra."""
+        self.input.setText(path)
+        self._convert_before = ""
+        self.show_conversions()
+
+    def _file_action(self, key, path):
+        {"convert": self._convert_media, "cut": self._cut_file, "send": self._send_own, "open": self._open_file,
+         "reveal": reveal_in_file_manager}[key](path)
+
+    def _action_name(self, key):
+        return {"convert": translate("Launcher", "Convertir"), "send": translate("Launcher", "Enviar a {}").format(self._linked),
+                "cut": translate("Launcher", "Recortar"), "open": translate("Launcher", "Abrir"),
+                "reveal": translate("Launcher", "Mostrar en su carpeta")}[key]
+
+    def _actions(self, path):
+        return [key for key in classify(path)[1] if key != "send" or self._linked]
+
+    def media_menu(self, at):
+        item = self.media.itemAt(at)
+        path = item and item.data(PATH)
+        if not path:
+            return
+        menu, actions = QMenu(self), self._actions(path)
+        for key in ("send", "cut", "convert", "open", "reveal"):
+            if key in actions:
+                menu.addAction(self._action_name(key), lambda k=key: self._file_action(k, path))
+        try:
+            names, members = media_groups.names(), media_groups.members().get(os.path.normcase(path), [])
+        except (OSError, ValueError) as e:
+            logger.warning(f"No se pudieron leer las colecciones: {e}")
+        else:
+            menu.addSeparator()
+            liked = "Favoritos" in members
+            menu.addAction(translate("Launcher", "Quitar de Favoritos") if liked else translate("Launcher", "Añadir a Favoritos"),
+                           lambda: self._collect("Favoritos", path, not liked))
+            if names:
+                more = menu.addMenu(translate("Launcher", "Añadir a colección"))
+                for name in names:
+                    action = more.addAction(name.replace("&", "&&"))
+                    action.setCheckable(True)
+                    action.setChecked(name in members)
+                    action.triggered.connect(lambda on, n=name: self._collect(n, path, on))
+        menu.exec(self.media.viewport().mapToGlobal(at))
+        menu.deleteLater()
+
+    def _collect(self, name, path, on):
+        shown = translate("Launcher", "Favoritos") if name == "Favoritos" else name
+        text = translate("Launcher", "Añadido a {}") if on else translate("Launcher", "Quitado de {}")
+        self._collecting[self.link.collect(name, path, on)] = text.format(shown)
+
+    def _on_collected(self, number, ok):
+        text = self._collecting.pop(number, "")
+        text = text if ok else translate("Launcher", "No se pudo cambiar la colección")
+        self._news = (text, time.monotonic() + 4)
+        self.say(text)
+        if self._looking():
+            self.finder.search(self._searched())
+
+    # --- escucharlos ---
+
+    def listen_to(self, path):
+        """Reproduce uno de la lista, o lo calla si es el que suena."""
+        if path == self.media.playing:
+            self.stop_listening()
+            return
+        if not os.path.isfile(path):
+            self.say(translate("Launcher", "Ese archivo ya no está"))
+            return
+        if self._setup_blocks():
+            return
+        self.stop_listening()
+        if self._open_player(path, "", self.peek.SIZE):
+            self.media.set_playing(path)
+            self._player.send(json.dumps({"play": [0, None]}))
+
+    def stop_listening(self):
+        if self.media.playing:
+            self.media.set_playing("")
+            self.peek.hide()
+            if self._player:
+                self._player.send("stop")
+
+    def _on_listening(self, d):
+        if d["event"] == "playing":
+            self.media.set_playing(self.media.playing, min(1, d["at"] / d["of"]) if d.get("of") else 0)
+            self.peek.time.setText(f"{time_text(int(d['at']))} / {time_text(int(d.get('of') or 0))}")
+        elif d["event"] == "frame" and d["side"] == "play":
+            pixmap = QPixmap()
+            if pixmap.loadFromData(base64.b64decode(d["data"])):
+                self.peek.show_frame(pixmap)
+        elif d["event"] in ("stopped", "error"):
+            self.stop_listening()
+
+    # --- recortarlos ---
+
+    def _cuttable(self) -> str:
+        """El archivo que recortaría la tijera: el que ya se recorta, el marcado en la lista o el escrito."""
+        if self._own:
+            return self._own
+        if self._looking():
+            return self.media.path() if self.media.kind() in ("video", "audio") else ""
+        return self._dropped()
+
+    def _cut_file(self, path):
+        if not os.path.isfile(path):
+            self.say(translate("Launcher", "Ese archivo ya no está"))
+            return
+        self.options.hide()
+        self.stop_listening()
+        self._set_cut(True, path)
+        self.refresh()
+        self.clip.range.setFocus()
+
+    def take_own(self, save=False):
+        """El tramo del archivo del usuario: marcado sobre el original en el editor, o a un archivo nuevo."""
+        span, problem = self.clip.selection()
+        if not span:
+            self.say(problem)
+            return
+        path = self._own
+        if self._linked and not save:
+            self._taken += 1  # dos tramos del mismo archivo, con distinto nombre en el editor
+            number = self.link.send_span(path, span, f"{os.path.splitext(os.path.basename(path))[0]}_clip{self._taken:02d}")
+            if number:
+                self._sending[number] = None
+            return
+        self.downloads.hold(self._setup_blocks())
+        problem = self.downloads.add({"url": path, "file": path, "fragment": list(span), "mode": "video+audio"},
+                                     translate("Launcher", "Fragmento"))
+        if problem:
+            self.say(problem)
 
     def _is_audio(self, mode):
         return mode in AUDIO_MODES or mode.startswith("audio:")
@@ -609,11 +909,23 @@ class QuickWindow(QWidget):
         self.refresh()
 
     def toggle_cut(self):
+        if not self._is_link() and not self._own:
+            if self._cuttable():
+                self._cut_file(self._cuttable())
+            return
         self._set_cut(not self._cut)
         self.refresh()
         (self.clip.range if self._cut else self.input).setFocus()
 
-    def _set_cut(self, on):
+    def _set_cut(self, on, path=""):
+        """path: un archivo del usuario, en vez del enlace escrito."""
+        if path or self._own:
+            self._stop_preview()
+            self._own, self._cut = path, on
+            if path:
+                self.clip.set_file(path)
+                self._load_preview()
+            return
         was, self._cut = self._cut, on
         if on:
             self._thumb = False
@@ -630,14 +942,16 @@ class QuickWindow(QWidget):
                 self._stop_preview()
 
     def _load_preview(self):
-        url = self.input.text().strip()
-        if not (self._cut or self._analysis) or not self._is_link() or url == self._preview_url:
+        url = self._own or self.input.text().strip()
+        if not (self._cut or self._analysis) or not (self._is_link() or self._own) or url == self._preview_url:
             return
         if self._setup_blocks():
             return  # _on_ready lo retoma
         self._stop_preview()
         self._preview_url = url
-        self._preview = Helper({"info": url}, self._log("vista.log"), self)
+        if self._own:
+            self.clip.set_file(self._own, bool(self._linked))
+        self._preview = Helper({"look": url, "wave": self.finder.wave_color} if self._own else {"info": url}, self._log("vista.log"), self)
         self._preview.event.connect(self._on_preview)
         self._preview.start()
 
@@ -886,14 +1200,23 @@ class QuickWindow(QWidget):
         self.refresh()
 
     def _start_player(self):
-        """El reproductor nace cuando hace falta y vive lo que dure el recorte. -> si está"""
+        """El del recorte. -> si está"""
         info = self.clip.info
-        if not self._player and info and info.get("player"):
-            ratio = self.devicePixelRatioF()
-            self._player = Helper({"player": info["player"], "source": self._preview_url, "volume": self.clip.loudness(),
-                                   "size": [round(x * ratio) for x in self.clip.PREVIEW]}, self._log("video.log"), self)
+        if info and info.get("player"):
+            return self._open_player(info["player"], "" if self._own else self._preview_url, self.clip.PREVIEW)
+        return bool(self._player)
+
+    def _open_player(self, media, source, size) -> bool:
+        """El reproductor nace cuando hace falta y vive hasta que se cierre el recorte o la barra; de un medio a otro
+        solo cambia lo que tiene abierto. -> si está"""
+        wanted = {"source": source, "size": [round(x * self.devicePixelRatioF()) for x in size]}
+        if self._player and self._player_on != (media, size):
+            self._player.send(json.dumps({"open": media, **wanted}))
+        elif not self._player:
+            self._player = Helper({"player": media, **wanted, "volume": self.clip.loudness()}, self._log("video.log"), self)
             self._player.event.connect(self._on_player)
             self._player.start()
+        self._player_on = (media, size)
         return bool(self._player)  # start() ya pudo fallar
 
     def play(self, span):
@@ -919,7 +1242,7 @@ class QuickWindow(QWidget):
             self._player.send(json.dumps({"frame": [side, at]}))
 
     def _on_player(self, d):
-        self.clip.on_player(d)
+        self._on_listening(d) if self.media.playing else self.clip.on_player(d)
         if d["event"] == "error":
             self._drop_player()
             self.say(d["message"])
@@ -934,16 +1257,29 @@ class QuickWindow(QWidget):
     # --- editores ---
 
     def _deliver(self, download):
-        if download.state == "done":
+        if download.state == "done" and "file" in download.request and "fragment" in download.request:
+            self.finder.stale()
+            self._collecting[self.link.collect("Subclips", download.path, True)] = translate("Launcher", "Guardado en Subclips")
+        elif download.state == "done":
             mode = "thumbnail_only" if download.request.get("thumbnail") else download.request["mode"]
             number = self.link.send(download.path, mode)
             if number:
                 self._sending[number] = next(row for row in self.downloads.rows if row.download is download)
 
-    def _on_sent(self, number, ok, editor):
+    def _on_sent(self, number, ok, editor, rejected):
         row = self._sending.pop(number, None)
-        if row in self.downloads.rows:
-            row.note(translate("Launcher", "Enviado a {}").format(editor) if ok else translate("Launcher", "No se pudo enviar al editor"))
+        if row is None:  # un medio elegido a mano, no una descarga
+            self.say(translate("Launcher", "Enviado a {}").format(editor) if ok
+                     else translate("Launcher", "{} no pudo abrirlo").format(editor) if rejected
+                     else translate("Launcher", "No se pudo enviar al editor"))
+            return
+        if row not in self.downloads.rows:
+            return
+        if ok:
+            row.note(translate("Launcher", "Enviado a {}").format(editor))
+        else:
+            row.note(translate("Launcher", "{} no pudo abrirlo; está en tu carpeta").format(editor) if rejected
+                     else translate("Launcher", "No se pudo enviar al editor"), passing=True)
 
     def _rest_link(self):
         """Un minuto con la ventana cerrada, sin editores abiertos ni descargas: se suelta, y el DowP sin
@@ -1066,11 +1402,13 @@ class QuickWindow(QWidget):
         return " · ".join(parts)
 
     def refresh(self):
-        kind, actions = classify(self.input.text())
-        link = kind == "enlace"
+        text = self.input.text().strip().strip('"')
+        kind, actions = classify(text)[0], [] if self._own else self._actions(text)
+        link, cutting = kind == "enlace", self._cut and (kind == "enlace" or bool(self._own))
         self.list.clear()
-        for a in actions:
-            QListWidgetItem(a, self.list)
+        for key in actions:
+            QListWidgetItem(self._action_name(key), self.list).setData(Qt.ItemDataRole.UserRole, key)
+        self.media.setVisible(self._looking() and not self._own and self.media.count() > 0)
         self.list.setVisible(bool(actions))
         self.list.setFixedHeight(len(actions) * 29 + 2)
         if actions:
@@ -1078,18 +1416,30 @@ class QuickWindow(QWidget):
         for button, on in zip(self.tools, (self._cut, self._is_audio(self._mode) and not self._thumb, self._thumb)):
             button.setVisible(link)
             button.setChecked(on)
+        self.cut_button.setVisible(link or bool(self._cuttable()))
+        self.cut_button.setChecked(cutting)
         self.folder_button.setVisible(link)
-        badge = self._badge() if link else "→ " + PRESETS[self._convert][1] if self._convert else ""
+        self.split.setVisible(link)
+        badge = self._badge() if link else "→ " + PRESETS[self._convert][1] if self._convert and not self._own else ""
         self.badge.setText(badge)
         self.badge.setVisible(bool(badge))
-        self.clip.setVisible(link and self._cut)
+        self.clip.setVisible(cutting)
+        if self._own:
+            self.clip.set_file(self._own, bool(self._linked))
         if link:
             name = (translate("Launcher", "Miniatura") if self._thumb else (self._found.get(self._mode) or {}).get("name")
                     or translate("Launcher", MODES[self._mode][0]))
             self.input.setToolTip(translate("Launcher", "Enter: {}\nTab: opciones").format(name))
         else:
-            self.input.setToolTip("")
-        self.say("")
+            self.input.setToolTip("" if text else translate("Launcher", "Flecha abajo: favoritos y últimas descargas"))
+        if self._own:
+            self.say(translate("Launcher", "Enter: enviar el fragmento a {} · Esc: volver").format(self._linked) if self._linked
+                     else translate("Launcher", "Enter: guardar el fragmento en Subclips · Esc: volver"))
+        elif self.media.isVisibleTo(self):
+            self.say(translate("Launcher", "Enter o doble clic: enviar a {} · Clic derecho: más").format(self._linked) if self._linked
+                     else translate("Launcher", "Enter o doble clic: abrir · Clic derecho: más"))
+        else:
+            self.say("")
 
     def toggle_capture(self):
         if self._capturing:
@@ -1131,19 +1481,22 @@ class QuickWindow(QWidget):
 
     def hideEvent(self, event):
         super().hideEvent(event)
+        self._pressing.stop()
         self.options.hide()
         self.editors.hide()
         self._rest.start()
         self.clip.silence()
+        self.stop_listening()
         self._drop_player()  # con la ventana cerrada, que no ocupe memoria
         if self._capturing:
             self.end_capture()
 
-    def open_at(self, pressed_at):
+    def open_at(self, pressed_at, pick=True):
         if self.isVisible():
             self.hide()
             return
         self._pressed_at = pressed_at
+        files = selection.grab(self.selected.emit) if pick else []  # antes de ponerse delante
         if self.setup.failed:
             self.setup.need()  # quizá ya hay conexión
         if speak():
@@ -1153,19 +1506,74 @@ class QuickWindow(QWidget):
         if self._editor:  # vuelve al recorte que dejó abierto
             self.reappear()
             return
-        self._thumb = False
+        self._thumb = self._home = False
         self._set_cut(False)
-        text = clipboard_candidate()
-        self.input.setText("" if text == self._last_url else text)  # ese ya se pidió
+        text, problem = clipboard_candidate(), refusal(files) if files else ""
+        self.input.setText(files[0] if files and not problem else "" if text == self._last_url else text)  # ese ya se pidió
+        self._opened_with = self.input.text()
+        if not self.input.text():
+            self.media.fill([])
         if not self._found:
             self._mode, self._video_mode, self._audio_mode = BEST
             self._convert = ""
             self.refresh()
         self.input.selectAll()
-        area = (QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()).availableGeometry()
-        self.move(area.center().x() - self.width() // 2, area.top() + area.height() // 4)
+        self._go_to_place()
         self.reappear()
         self.input.setFocus()
+        if problem and not self.input.text():
+            self.notice(problem)
+
+    # --- moverla ---
+
+    def _go_to_place(self):
+        """En la pantalla del mouse: donde la dejó el usuario, o centrada en el cuarto de arriba. Se guarda
+        en proporción, para que valga en pantallas de otro tamaño."""
+        area = (QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()).availableGeometry()
+        self._drag, x, y = None, 0.5, 0.25
+        self.layout().activate()  # la primera vez aún no tiene su tamaño
+        saved = settings.load().get("posicion")
+        if isinstance(saved, list) and len(saved) == 2 and all(isinstance(v, (int, float)) and 0 <= v <= 1 for v in saved):
+            x, y = saved
+        self._place = QPoint(area.left() + round((area.width() - self.width()) * x), area.top() + round(area.height() * y))
+        self._settle(area)
+
+    def _settle(self, area=None):
+        """En su sitio, o lo más cerca que quepa: abajo del todo, al crecer sube, y al encoger vuelve."""
+        if self._place is None or self._drag is not None:
+            return
+        area = area or (QGuiApplication.screenAt(self._place + QPoint(self.width() // 2, 10)) or self.screen()).availableGeometry()
+        self.move(max(area.left(), min(self._place.x(), area.right() + 1 - self.width())),
+                  max(area.top(), min(self._place.y(), area.bottom() + 1 - self.height())))
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._drag, self._moved = event.globalPosition().toPoint() - self.pos(), False
+
+    def mouseMoveEvent(self, event):
+        if self._drag is not None and event.buttons() & Qt.MouseButton.LeftButton:
+            to = event.globalPosition().toPoint() - self._drag
+            if self._moved or (to - self.pos()).manhattanLength() >= 3:  # un clic tembloroso no la mueve
+                self._moved, self._place = True, to
+                self.move(to)
+
+    def mouseReleaseEvent(self, event):
+        self._drag = None
+        if not self._moved:
+            return
+        self._moved = False
+        self._settle()
+        self._place = self.pos()
+        area = self.screen().availableGeometry()
+        room = max(1, area.width() - self.width())
+        saved = [round(min(1, max(0, v)), 4) for v in ((self.x() - area.left()) / room, (self.y() - area.top()) / area.height())]
+        settings.save("posicion", saved)
+
+    def mouseDoubleClickEvent(self, event):
+        if self.grip.geometry().contains(self.panel.mapFrom(self, event.position().toPoint())):
+            if "posicion" in settings.load():
+                settings.save("posicion", None)
+            self._go_to_place()
 
     def reappear(self):
         self.show()
@@ -1174,21 +1582,28 @@ class QuickWindow(QWidget):
 
     def shutdown(self):
         self.link.want(False)
+        self.finder.close()
         for helper in (self._preview, self._editor, self._player, self._probe):
             if helper:
                 helper.stop()
 
     def run_selected(self):
+        if self._own:
+            self.take_own()
+            return
         url = self.input.text().strip()
         if self._dropped() and self._convert:
             self._convert_file(self._dropped())
             return
         if not self._is_link():
-            if self._dropped() and self.list.currentRow() == 0:
+            key = self.list.currentItem() and self.list.currentItem().data(Qt.ItemDataRole.UserRole)
+            if key == "convert":
                 self._convert_before = ""
                 self.show_conversions()
-            elif self.list.currentItem():
-                self.say(translate("Launcher", "Todavía no disponible en el prototipo"))
+            elif key:
+                self._file_action(key, url.strip('"'))
+            elif self.media.isVisible():
+                self.use_media()
             return
         self.options.hide()
         extra = {}
@@ -1244,7 +1659,12 @@ class QuickWindow(QWidget):
             if not os.path.isdir(folder):
                 return translate("Launcher", "No se encuentra tu carpeta de descarga")
             extra["output"] = folder
-        return self.downloads.add({"url": url, **request, **extra}, name)
+        request = {**request, **extra}
+        if (request["mode"], request["quality"]) == ("audio_only", "best_compatible") and "convert" not in request and self.link.vegas_linked():
+            request["wav"] = True  # VEGAS no abre todos los M4A
+            if "fragment" not in request:
+                name = translate("Launcher", "Audio {}").format("WAV")
+        return self.downloads.add({"url": url, **request}, name)
 
     def _finish_request(self, url):
         self._last_url = url
@@ -1255,6 +1675,7 @@ class QuickWindow(QWidget):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        self._settle()
         self.editors.place()
         if self.options.isVisible():
             self.options.place()
@@ -1278,10 +1699,23 @@ class QuickWindow(QWidget):
             if event.type() == QEvent.Type.KeyPress and not event.isAutoRepeat():
                 self.capture(event)
             return True
+        if event.type() == QEvent.Type.ContextMenu and obj is self.input:
+            menu = self.input.createStandardContextMenu()
+            for action in menu.actions():
+                if action.objectName() == "edit-paste":
+                    action.triggered.disconnect()
+                    action.triggered.connect(lambda: self.paste() or self.input.paste())
+            menu.exec(event.globalPos())
+            menu.deleteLater()
+            return True
         if event.type() == QEvent.Type.KeyPress:
             key = event.key()
+            if obj is self.input and event.matches(QKeySequence.StandardKey.Paste) and self.paste():
+                return True
             if key == Qt.Key.Key_Tab:
-                if self.options.isVisible():
+                if self._own:
+                    pass
+                elif self.options.isVisible():
                     self.options.hide()
                     self.refresh()
                 elif self._is_link():
@@ -1289,13 +1723,19 @@ class QuickWindow(QWidget):
                 elif self._dropped():
                     self._convert_before = ""
                     self.show_conversions()
+                elif self.media.isVisible() and "convert" in classify(self.media.path())[1]:
+                    self._convert_media(self.media.path())
                 return True
-            if self._is_link():
+            if self._is_link() or self._cuttable():
                 pressed = QKeySequence((event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier).value | key)
-                slot = next((slot for slot, keys in self._keys if pressed in keys), None)
-                if key == Qt.Key.Key_P and self._cut and event.modifiers() & Qt.KeyboardModifier.ControlModifier:
+                keys = self._keys if self._is_link() else self._keys[:1]  # de un archivo, solo se recorta
+                slot = next((slot for slot, keys in keys if pressed in keys), None)
+                if key == Qt.Key.Key_P and event.modifiers() & Qt.KeyboardModifier.ControlModifier:
                     ending = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
-                    slot = lambda: self.clip.listen(ending)
+                    if self.clip.isVisible():
+                        slot = lambda: self.clip.listen(ending)
+                    elif self.media.isVisible():
+                        slot = lambda: self.listen_to(self.media.path())
                 if slot:
                     slot()
                     return True
@@ -1308,8 +1748,12 @@ class QuickWindow(QWidget):
                     self.options.hide()
                     self._restore_modes()
                     self.refresh()
-                elif self._cut and self._is_link():
+                elif self._cut and (self._is_link() or self._own):
                     self.toggle_cut()
+                elif self._home and self.media.isVisible():
+                    self._home = False
+                    self.media.fill([])
+                    self.refresh()
                 else:
                     self.hide()
                 return True
@@ -1339,6 +1783,12 @@ class QuickWindow(QWidget):
                 if self.options.isVisible():
                     self.options.step(step)
                     return True
+                if self.media.isVisible():
+                    self.media.step(step)
+                    return True
+                if step > 0 and not self.input.text().strip() and not self._own:
+                    self.show_home()
+                    return True
                 if self.list.count():
                     self.list.setCurrentRow((self.list.currentRow() + step) % self.list.count())
                     return True
@@ -1348,15 +1798,26 @@ class QuickWindow(QWidget):
         super().changeEvent(event)
         if (event.type() == QEvent.Type.ActivationChange and self._hide_on_blur and not self._choosing
                 and self.isVisible() and not self.isActiveWindow()):
-            self.hide()
+            self._pressing.start() if selection.button_down() else self.hide()
 
     def dragEnterEvent(self, event):
-        if event.mimeData().hasUrls() and event.source() is None:  # no lo que sale de aquí mismo
+        if not event.mimeData().hasUrls() or event.source() is not None:  # no lo que sale de aquí mismo
+            return
+        files = local_files(event.mimeData())
+        problem = refusal(files) if files else ""
+        if problem:
+            self.notice(problem)
+        else:
             event.acceptProposedAction()
 
     def dropEvent(self, event):
-        url = event.mimeData().urls()[0]
-        self.input.setText(os.path.normpath(url.toLocalFile()) if url.isLocalFile() else url.toString())
+        files = local_files(event.mimeData())
+        event.setDropAction(Qt.DropAction.CopyAction)  # si no, el Explorador podría darlo por movido
+        event.accept()
+        if files:
+            self.take_files(files)
+        else:
+            self.input.setText(event.mimeData().urls()[0].toString())
 
 
 def memory_mb() -> dict:
@@ -1433,7 +1894,7 @@ def main() -> int:
 
     server = None
     if not bench:
-        if control.tell({"show": True}):
+        if control.tell({"status": True} if background else {"show": True}):
             return 0  # ya hay uno
         QLocalServer.removeServer(control.NAME)
         server = QLocalServer(app)
@@ -1453,7 +1914,7 @@ def main() -> int:
 
     def show_now():
         if not window.isVisible():
-            window.open_at(time.perf_counter())
+            window.open_at(time.perf_counter(), pick=False)
 
     if server:
         def on_order(client):
@@ -1471,10 +1932,10 @@ def main() -> int:
                 window.release_hotkey()
                 client.disconnected.connect(window.reload_settings)
             elif "status" in order or "quit" in order:
-                client.write((json.dumps({"active": window.active_downloads(), "pid": os.getpid()}) + "\n").encode())
+                client.write((json.dumps({"active": window.active_downloads(), "pid": os.getpid(), "visible": window.isVisible()}) + "\n").encode())
                 client.flush()
                 if "quit" in order:
-                    logger.info("Se cierra para que DowP se actualice.")
+                    logger.info("Se cierra porque lo pide DowP.")
                     QTimer.singleShot(200, app.quit)
 
         def on_connection():
@@ -1514,7 +1975,7 @@ def main() -> int:
     if bench:
         run_bench(app, hotkey, window, (time.perf_counter() - T0) * 1000)
     elif hotkey_ok and background:
-        pass  # se reabre tras una actualización: no hay nada que contar
+        pass  # se abre solo (con el sistema, con DowP o tras actualizar): no hay nada que contar
     elif hotkey_ok:
         tray.showMessage(translate("Launcher", "DowP rápido"), translate("Launcher", "Pulsa {} para abrirlo.").format(hotkeys.label(spec)), icon, 4000)
     else:

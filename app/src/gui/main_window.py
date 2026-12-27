@@ -382,6 +382,9 @@ class EditorStatusCornerWidget(QWidget):
         self.update_ui_state()
 
     def _is_app_visible(self, app_id, integrations):
+        # La configuración puede venir de otro sistema: Adobe no existe en Linux, y VEGAS solo en Windows.
+        if app_id != "davinci" and (sys.platform.startswith("linux") or (app_id == "vegas" and sys.platform != "win32")):
+            return False
         from core.setup.editor_detection import is_editor_present
         return is_editor_present(app_id, integrations, self._process_status, self._active_editor)
 
@@ -693,6 +696,9 @@ class EditorStatusCornerWidget(QWidget):
                 success = self.editor_manager.force_adobe_target(app_id)
                 if not success:
                     from gui.dialogs.dialogs import show_info
+                    if app_id == "davinci":
+                        show_info(self.main_window, "DaVinci Resolve", self.tr("DaVinci no deja conectar. Actívalo en Preferencias -> Sistema -> General -> External scripting = Local. Desde la versión 21.1 solo funciona con DaVinci Resolve Studio."))
+                        return
                     show_info(self.main_window, "DowP Importer", self.tr("La extensión no está respondiendo. Abre el panel de DowP en tu editor para conectar."))
         elif state == 3:
             if hasattr(self, 'editor_manager') and self.editor_manager:
@@ -958,6 +964,13 @@ class MainWindow(QMainWindow):
 
         logger.info("MainWindow: Sistema de pestañas inicializado")
 
+    def say(self, text):
+        """Un aviso de unos segundos, sin ventana."""
+        if not hasattr(self, "_temp_notice"):
+            from gui.widgets.temp_notice import TempNotice
+            self._temp_notice = TempNotice(self.centralWidget())
+        self._temp_notice.say(text)
+
     def _can_show_update_hint(self) -> bool:
         # Debajo de Ajustes o del tutorial nadie lo vería.
         tutorial = self.findChild(QWidget, "tutorialOverlay", Qt.FindDirectChildrenOnly)
@@ -1124,6 +1137,10 @@ class MainWindow(QMainWindow):
             if editor_mgr:
                 editor_mgr.media_pushed_from_editor.connect(self._on_media_pushed_from_editor)
                 self._editor_push_connected = True
+                # Lo que se envió con DowP cerrado o arrancando.
+                from core.quick_launcher.editor_link import take_pushed
+                for items, app_id in take_pushed():
+                    QTimer.singleShot(0, lambda i=items, a=app_id: self._on_media_pushed_from_editor(i, a))
 
     def _on_media_pushed_from_editor(self, items: list, app_id: str):
         """Reparte lo que el usuario mando desde Premiere/After Effects: audio y video a
@@ -1161,6 +1178,8 @@ class MainWindow(QMainWindow):
         if added_media or added_images:
             target = self.tab_video if added_media >= added_images else self.tab_image
             self.tabs.setCurrentWidget(target)
+            if self.isMinimized():
+                self.showNormal()
             self.show()
             self.raise_()
             self.activateWindow()

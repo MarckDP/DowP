@@ -57,7 +57,7 @@ class ProcessMonitorThread(QThread):
                         "premiere": "Adobe Premiere Pro" in output,
                         "aftereffects": ("After Effects" in output or "AfterFX" in output),
                         "photoshop": "Photoshop" in output,
-                        "davinci": bool(re.search(r'(?:^|/|\s)Resolve(?:\.app)?(?:\s|$)', output, re.MULTILINE)),
+                        "davinci": bool(re.search(r'(?:^|/|\s)Resolve(?:\.app)?(?:\s|$)', output, re.MULTILINE | re.IGNORECASE)),  # en Linux es "resolve"
                         "vegas": False
                     }
                     self.processes_updated.emit(status)
@@ -85,6 +85,8 @@ class EditorIntegrationManager(QObject):
     process_status_changed = Signal(dict)
     # Auto-enviar encendido o apagado, desde DowP o desde el lanzador
     auto_send_changed = Signal(bool)
+    # Un envío automático no llegó: (editor, archivo, True si el editor contestó que no pudo abrirlo)
+    send_failed = Signal(str, str, bool)
     
     _instance = None
 
@@ -136,8 +138,15 @@ class EditorIntegrationManager(QObject):
                 if app_id in connected_adobe:
                     status_dict[app_id] = True
 
+        davinci_closed = self.process_status.get('davinci', False) and not status_dict.get('davinci', False)
         self.process_status = status_dict
         self.process_status_changed.emit(status_dict)
+
+        if davinci_closed:
+            self.davinci_service.forget()
+            if self.active_editor == 'davinci':
+                logger.info("[EditorManager] DaVinci se ha cerrado. Desvinculando editor activo.")
+                self.force_adobe_target(None)
         
         # Auto-desvincular si Vegas se cierra y era el editor activo
         if self.active_editor == 'vegas' and not status_dict.get('vegas', False):
@@ -195,6 +204,8 @@ class EditorIntegrationManager(QObject):
             return True
             
         if target_app == "davinci":
+            if not self.davinci_service.connect_now():
+                return False
             self.active_editor = "davinci"
             logger.info(f"[EditorManager] Editor activo establecido a: {self.active_editor}")
             self.active_editor_changed.emit(self.active_editor)
@@ -265,7 +276,10 @@ class EditorIntegrationManager(QObject):
             logger.warning("[EditorManager] No hay un editor activo. No se enviarán los subclips.")
             return False
 
-        if self.active_editor in ('premiere', 'aftereffects', 'photoshop'):
+        if self.active_editor == 'photoshop':
+            logger.warning("[EditorManager] Photoshop no admite recortes de video o audio.")
+            return False
+        if self.active_editor in ('premiere', 'aftereffects'):
             return self.adobe_service.send_subclips_to_adobe(payload)
         elif self.active_editor == 'davinci':
             return self.davinci_service.send_subclips_to_davinci(payload)
@@ -605,10 +619,27 @@ class EditorIntegrationManager(QObject):
 
         if len(file_packages) == 1:
             logger.info(f"[EditorManager] Paquete listo para enviar: {file_packages[0]}")
-            return self.send_file(file_packages[0])
+            return self._checked(self.send_file(file_packages[0]), file_packages)
         else:
             # Se listan los paquetes igual que en el envío individual: sin esto, un lote
             # que sale de la app pero no aparece en el editor no dejaba forma de saber
             # desde el log si el problema era lo que se mandó o lo que hizo el panel.
             logger.info(f"[EditorManager] Lote de {len(file_packages)} archivos (fragmentos) listos para enviar: {file_packages}")
-            return self.send_batch(file_packages)
+            return self._checked(self.send_batch(file_packages), file_packages)
+
+    def send_own_media(self, path):
+        """Un medio que el usuario eligió a mano: ese archivo exacto, sin buscarle compañeros por
+        nombre y sin mirar el envío automático, que es solo para las descargas."""
+        image = path.lower().endswith(self._IMAGE_PAYLOAD_EXTENSIONS)
+        path = path.replace(chr(92), "/")
+        package = {"video": None if image else path, "thumbnail": path if image else None, "subtitle": None}
+        return self._checked(self.send_file(package), [package])
+
+    def _checked(self, ok, packages):
+        if ok is False and self.active_editor:
+            path = next((p[k] for p in packages for k in ("video", "thumbnail", "subtitle") if p.get(k)), "")
+            self.send_failed.emit(self.active_editor, path.rsplit("/", 1)[-1], self.was_rejected())
+        return ok
+
+    def was_rejected(self) -> bool:
+        return self.active_editor == "vegas" and bool(getattr(self.vegas_service, "rejected", False))

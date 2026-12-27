@@ -5,6 +5,9 @@ from core.logger.logger_manager import logger
 from core.utils.config_manager import get_config
 
 
+PANEL_VERSION = 2  # la de VegasImporterBridge.cs: si no coinciden, el panel pide que se reinstale
+
+
 class VegasIntegrationService(QObject):
     """
     Servicio para comunicarse con la extensión DowP Importer en VEGAS Pro
@@ -60,6 +63,7 @@ class VegasIntegrationService(QObject):
         Envía una lista de archivos a VEGAS Pro.
         files: lista de strings (rutas) o diccionarios file_package de DowP.
         """
+        self.rejected = False  # True: contestó, pero no pudo abrir algo
         file_paths = []
         for f in files:
             if isinstance(f, dict):
@@ -99,8 +103,13 @@ class VegasIntegrationService(QObject):
                 res = r.json()
                 count = res.get("importedCount", len(file_paths))
                 logger.info(f"[VegasService] Importados {count} archivo(s) en VEGAS Pro.")
-                self.files_imported.emit(count)
-                return True
+                if count:
+                    self.files_imported.emit(count)
+                self.rejected = count < len(file_paths)
+                if self.rejected:
+                    logger.warning(f"[VegasService] VEGAS Pro no pudo abrir {len(file_paths) - count} de: "
+                                   f"{', '.join(map(os.path.basename, file_paths))}")
+                return not self.rejected
             else:
                 logger.error(f"[VegasService] Error al importar en VEGAS Pro: HTTP {r.status_code}")
                 return False
@@ -128,6 +137,7 @@ class VegasIntegrationService(QObject):
     def attach_routes(self, app):
         """Registra las rutas REST de VEGAS Pro en el servidor aiohttp local."""
         from aiohttp import web
+        from core.services.adobe_socket_server import _launchable_path
 
         async def handle_vegas_push(request):
             try:
@@ -168,7 +178,9 @@ class VegasIntegrationService(QObject):
                 'status': 'ok',
                 'app': 'DowP',
                 'activeEditor': active_editor,
-                'isLinked': (active_editor == 'vegas')
+                'isLinked': (active_editor == 'vegas'),
+                'path': _launchable_path(),
+                'panelVersion': PANEL_VERSION
             })
 
         async def handle_vegas_link(request):

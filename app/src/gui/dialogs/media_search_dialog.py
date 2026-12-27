@@ -10,6 +10,7 @@ propia caché (core/utils/search_thumbnail_cache.py).
 Mismo esquema visual que FragmentDialog: capa oscura sobre la ventana principal y una
 tarjeta central con los colores del tema."""
 import re
+import threading
 
 from PySide6.QtCore import (
     Qt, QPoint, QRect, QSize, QThread, QTimer, QUrl, Signal, QCoreApplication, QItemSelectionModel,
@@ -106,6 +107,7 @@ _RUNNING_WORKERS = set()
 
 class _SearchWorker(QThread):
     done = Signal(int, int, dict, str)  # (generación, página, resultado, error)
+    partial = Signal(int, dict)  # (generación, lo que ya llegó de la página)
 
     def __init__(self, generation, page, fn, *args):
         super().__init__()
@@ -116,7 +118,7 @@ class _SearchWorker(QThread):
 
     def run(self):
         try:
-            result = self.fn(*self.args)
+            result = self.fn(*self.args, on_partial=lambda found: self.partial.emit(self.generation, found))
             self.done.emit(self.generation, self.page, result, "")
         except Exception as e:
             logger.warning(f"MediaSearchDialog: Error en la búsqueda: {e}")
@@ -936,6 +938,7 @@ class MediaSearchDialog(QDialog):
     # ── Capa y posición (igual que FragmentDialog) ────────────────
     def showEvent(self, event):
         super().showEvent(event)
+        threading.Thread(target=media_search.load_ytdlp_module, daemon=True).start()  # tarda un segundo: mientras se escribe
         win = self.parent().window() if self.parent() else None
         if win:
             pos = win.mapToGlobal(QPoint(0, 0))
@@ -1316,6 +1319,7 @@ class MediaSearchDialog(QDialog):
             worker = _SearchWorker(self._generation, page, media_search.search,
                                    self._last_query, self._last_source, self._current_filter(), page)
         worker.done.connect(self._on_search_done)
+        worker.partial.connect(self._on_search_partial)
         worker.finished.connect(lambda w=worker: _RUNNING_WORKERS.discard(w))
         _RUNNING_WORKERS.add(worker)
 
@@ -1328,6 +1332,17 @@ class MediaSearchDialog(QDialog):
         self.status_label.setText(self.tr("Buscando..."))
         self.btn_more.setEnabled(False)
         worker.start()
+
+    def _add_new(self, found):
+        known = {item["id"] for item in self._items}
+        self._append_items([item for item in found.get("results", []) if item["id"] not in known])
+
+    def _on_search_partial(self, generation, found):
+        """YouTube contesta en varias veces: se enseña lo que hay mientras llega el resto."""
+        if generation == self._generation:
+            self._add_new(found)
+            if self._items:
+                self.stack.setCurrentIndex(1)
 
     def _on_search_done(self, generation, page, result, error):
         if generation != self._generation:
@@ -1348,9 +1363,7 @@ class MediaSearchDialog(QDialog):
 
         self._page = page
         self._has_more = bool(result.get("has_more"))
-        known = {item["id"] for item in self._items}
-        new_items = [item for item in result.get("results", []) if item["id"] not in known]
-        self._append_items(new_items)
+        self._add_new(result)
         self._show_hint(result.get("hint", ""))
 
         if not self._items:

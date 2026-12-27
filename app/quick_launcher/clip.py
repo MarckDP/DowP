@@ -1,5 +1,6 @@
 """Recorte rápido: dos fotogramas (inicio y fin), la tira con las dos asas y los tiempos."""
 import base64
+import os
 import re
 import sys
 
@@ -70,6 +71,9 @@ class Strip(QWidget):
         p.fillRect(left, top, width, height, back)
         if not panel.duration:
             return
+        if panel.wave:
+            p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            p.drawPixmap(QRectF(left, top, width, height), panel.wave, QRectF(panel.wave.rect()))
         ratio = panel.meta["width"] / panel.meta["height"] if panel.meta else 16 / 9
         count = max(1, round(width / (height * ratio)))
         cell = width / count
@@ -228,6 +232,7 @@ class ClipPanel(QWidget):
     frame_requested = Signal(str, float)  # lado y segundo: el fotograma exacto
     volume_changed = Signal()
     player_needed = Signal()  # que vaya arrancando: hará falta en cuanto suelte
+    save_requested = Signal()  # el tramo de un archivo del usuario, a un archivo nuevo
     PREVIEW = (194, 109)
 
     def __init__(self):
@@ -235,6 +240,8 @@ class ClipPanel(QWidget):
         box = QVBoxLayout(self)
         box.setContentsMargins(0, 2, 0, 2)
         box.setSpacing(6)
+        self.title = QLabel(objectName="hint")  # solo con un archivo del usuario: la caja no dice cuál es
+        box.addWidget(self.title)
         shots = QHBoxLayout()
         self.shots = [Shot() for _ in range(2)]
         for shot in self.shots:
@@ -251,6 +258,7 @@ class ClipPanel(QWidget):
         self.range.textEdited.connect(self._on_edited)
         self.length = QLabel(objectName="hint")
         self.editor = self._button(self.editor_requested)
+        self.save = self._button(self.save_requested)
         self.play = self._button(lambda: self.listen())
         self.tail = self._button(lambda: self.listen(ending=True))
         self.icons = {}  # "play", "stop", "tail", "up", "down" y "off": los pone la ventana
@@ -268,10 +276,11 @@ class ClipPanel(QWidget):
         row.addWidget(self.mute)
         row.addWidget(self.volume)
         row.addWidget(self.editor)
+        row.addWidget(self.save)
         box.addLayout(shots)
         box.addWidget(self.strip)
         box.addLayout(row)
-        for button in (self.play, self.tail, self.editor, self.mute):
+        for button in (self.play, self.tail, self.editor, self.save, self.mute):
             button.setFocusProxy(self.range)  # un lector de pantalla les da el foco, y Enter se perdería
         self.reset()
 
@@ -288,6 +297,7 @@ class ClipPanel(QWidget):
     def retranslate(self):
         self.length.setToolTip(translate("Launcher", "Duración del clip"))
         for widget, name in ((self.editor, translate("Launcher", "Abrir el editor, para varios fragmentos")),
+                             (self.save, translate("Launcher", "Guardar el fragmento en Subclips")),
                              (self.play, translate("Launcher", "Reproducir el tramo ({}+P)").format(CTRL)),
                              (self.tail, translate("Launcher", "Reproducir los últimos 2 segundos ({}+Mayús+P)").format(CTRL)),
                              (self.mute, translate("Launcher", "Silenciar la vista previa")),
@@ -414,10 +424,23 @@ class ClipPanel(QWidget):
         self.tail.setEnabled(False)
         self.info, self.duration, self.meta, self.sheets = None, 0, None, {}
         self.start = self.end = 0
+        self.wave = None
+        self.set_file("")
         self.range.clear()
         self.editor.setEnabled(False)
         self._show_notes(LOADING)
         self._set_sounding(False)
+
+    def set_file(self, path, savable=False):
+        """El archivo del usuario que se recorta, o "" si es un enlace. savable: con un editor conectado Enter se lo
+        envía, y hace falta otro modo de guardarlo."""
+        self.title.setText(self.title.fontMetrics().elidedText(os.path.basename(path), Qt.TextElideMode.ElideMiddle, 420))
+        self.title.setToolTip(path)
+        self.title.setVisible(bool(path))
+        self.editor.setVisible(not path)
+        self.save.setVisible(bool(path) and savable)
+        for shot in self.shots:
+            shot.setVisible(not path or not self.info or bool(self.info["video"]))
 
     def _show_notes(self, text):
         self._note = text
@@ -427,6 +450,9 @@ class ClipPanel(QWidget):
             self.info, self.duration, self.meta = d, d["duration"] or 0, d["frames"]
             self.end = self.duration
             self._show_notes(LOADING if self.meta else translate("Launcher", "Sin vista previa"))
+            if self.title.toolTip() and not d["video"]:  # un audio no tiene nada que enseñar arriba
+                for shot in self.shots:
+                    shot.hide()
             self.editor.setEnabled(bool(d["stream"]))
             self.play.setEnabled(bool(d.get("player")))
             self.tail.setEnabled(bool(d.get("player")))
@@ -437,6 +463,10 @@ class ClipPanel(QWidget):
             pixmap = QPixmap()
             if pixmap.loadFromData(base64.b64decode(d["data"])):
                 self.sheets[d["index"]] = pixmap
+        elif d["event"] == "wave":
+            pixmap = QPixmap()
+            if pixmap.loadFromData(base64.b64decode(d["data"])):
+                self.wave = pixmap
         elif d["event"] in ("end", "error"):
             waiting = d["event"] == "end" and self.info and self.info.get("video") and not self.exact
             self._show_notes(LOADING if waiting else translate("Launcher", "Sin vista previa"))

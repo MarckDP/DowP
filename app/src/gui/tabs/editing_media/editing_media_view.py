@@ -737,6 +737,7 @@ class EditingMediaTab(FreesoundMixin, PlaybackMixin, TreeListMixin, QWidget):
         self.media_table.setContextMenuPolicy(Qt.CustomContextMenu)
         self.media_table.customContextMenuRequested.connect(self._show_media_context_menu)
         self.media_table.verticalScrollBar().valueChanged.connect(self._on_list_scroll)
+        self.media_table.verticalScrollBar().rangeChanged.connect(lambda *_: self._fill_web_view_soon())
         
         # 2. Modo Cuadrícula (QListView IconMode)
         self.media_list = _MediaListView()
@@ -754,6 +755,7 @@ class EditingMediaTab(FreesoundMixin, PlaybackMixin, TreeListMixin, QWidget):
         self.media_list.setContextMenuPolicy(Qt.CustomContextMenu)
         self.media_list.customContextMenuRequested.connect(self._show_media_context_menu)
         self.media_list.verticalScrollBar().valueChanged.connect(self._on_list_scroll)
+        self.media_list.verticalScrollBar().rangeChanged.connect(lambda *_: self._fill_web_view_soon())
         self.media_list.viewport().installEventFilter(self)
 
         # 3. Página de "inicia sesión" para Freesound (cuando no hay sesión iniciada)

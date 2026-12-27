@@ -39,6 +39,51 @@ def get_whats_new_items(version: str) -> list:
             QCoreApplication.translate("WhatsNewContent", "Puede tener errores que todavía no conocemos. Si encuentras uno, indica el número de versión que aparece aquí arriba. Para dejar de recibir versiones de prueba, elige \"Solo releases oficiales\" en Ajustes > General: seguirás en esta hasta que salga la siguiente estable."),
         )] + get_whats_new_items(base)
 
+    if version == "1.9.6":
+        # Lo más importante primero: la ventana enseña las primeras y el resto va tras "Ver todo".
+        return [
+            (
+                QCoreApplication.translate("WhatsNewContent", "DowP Quick, el lanzador rápido"),
+                QCoreApplication.translate("WhatsNewContent", "Pulsa Ctrl+Alt+D en cualquier programa para descargar, recortar, convertir o buscar en tus medios sin abrir DowP. De momento, en Windows."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Pega imágenes en tu editor"),
+                QCoreApplication.translate("WhatsNewContent", "El panel de Adobe y el de VEGAS importan la imagen o los archivos que copiaste. También estrenan diseño y ajustes. Reinstálalos en Ajustes > Integraciones."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Cortes con la calidad del original"),
+                QCoreApplication.translate("WhatsNewContent", "Los cortes exactos ya no pierden calidad, también con GPU NVIDIA."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Actualizaciones más seguras"),
+                QCoreApplication.translate("WhatsNewContent", "Si la versión nueva no abre, DowP vuelve solo a la anterior."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "MP3 en la calidad que elijas"),
+                QCoreApplication.translate("WhatsNewContent", "El MP3 sale ahora con los kbps que elegiste, y no siempre a 128."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Mejor con VEGAS Pro"),
+                QCoreApplication.translate("WhatsNewContent", "Con VEGAS conectado, el audio en \"Mejor compatible\" se baja en WAV. Y si VEGAS no puede abrir un archivo, DowP te avisa."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Búsqueda más rápida"),
+                QCoreApplication.translate("WhatsNewContent", "La lupa enseña los primeros resultados en cuanto llegan, y al bajar ya no vuelve a empezar."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "FFmpeg en Mac con Intel"),
+                QCoreApplication.translate("WhatsNewContent", "DowP ya puede instalarlo, aunque su servidor rechace la primera descarga."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Correcciones"),
+                QCoreApplication.translate("WhatsNewContent", "Los editores que desinstalaste ya no aparecen, y \"Comprimir\" responde al primer clic. El Gestor de Medios sigue cargando resultados aunque quepan todos en pantalla."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Problema conocido: subtítulos de YouTube"),
+                QCoreApplication.translate("WhatsNewContent", "Sin cookies, YouTube a veces limita la descarga de subtítulos (error 429) y eso cancela toda la descarga, no solo los subtítulos. Mientras lo solucionamos: espera unos minutos antes de reintentar, usa las cookies de tu navegador (Ajustes > Cookies), o descarga el video sin subtítulos y bájalos después con el botón \"Descargar subtítulos\"."),
+            ),
+        ]
+
     if version == "1.9.5":
         # Quien la ve viene de la 1.9.4. El problema conocido sigue al final.
         return [

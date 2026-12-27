@@ -178,10 +178,11 @@ class DaVinciIntegrationService(QObject):
         """Intenta obtener o reconectar la instancia de DaVinci Resolve."""
         if self.resolve:
             try:
-                self.resolve.GetProductName()
-                return self.resolve
+                if self.resolve.GetProductName():  # tras cerrar DaVinci puede contestar None en vez de fallar
+                    return self.resolve
             except Exception:
-                self.resolve = None
+                pass
+            self.resolve = None
                 
         self._preparar_entorno()
         
@@ -254,6 +255,14 @@ class DaVinciIntegrationService(QObject):
             logger.error(f"[DaVinci] Error conectando a Resolve: {e}")
             return None
 
+    def connect_now(self) -> bool:
+        """Si DaVinci contesta de verdad."""
+        return self._get_resolve() is not None
+
+    def forget(self):
+        """DaVinci se cerró."""
+        self.resolve = None
+
     def _get_or_create_folder(self, media_pool, parent_folder, name):
         """Busca o crea una subcarpeta en el Media Pool de forma robusta."""
         if not parent_folder:
@@ -273,31 +282,50 @@ class DaVinciIntegrationService(QObject):
         except Exception:
             return None
         
-    def _get_timeline_fps(self, project, default=24.0):
-        """FPS del timeline. GetSetting() devuelve str/float/None segun proyecto y version,
-        y un float(None) aqui reventaba el envio entero (excepcion dentro de un slot de Qt)."""
-        try:
-            value = project.GetSetting("timelineFrameRate")
-            fps = float(value)
-            if fps > 0:
-                return fps
-        except (TypeError, ValueError, AttributeError):
-            pass
+    def _timeline_rate(self, project, timeline=None, default=24.0):
+        """(fps, drop frame) de la línea de tiempo, o del proyecto. GetSetting() devuelve str/float/None según
+        proyecto y versión, y puede llevar el drop frame en el propio texto ("29.97 DF")."""
+        for source in (timeline, project):
+            try:
+                text = str(source.GetSetting("timelineFrameRate") or "")
+                fps = float(re.match(r"\s*(\d+(?:\.\d+)?)", text).group(1))
+                if fps > 0:
+                    drop = "DF" in text.upper() or str(source.GetSetting("timelineDropFrameTimecode") or "0") == "1"
+                    return fps, drop
+            except (TypeError, ValueError, AttributeError):
+                pass
         logger.warning(f"[DaVinci] No se pudo leer timelineFrameRate; usando {default} fps.")
-        return default
+        return default, False
 
-    def _timecode_to_frames(self, timecode, framerate):
-        """Convierte un código de tiempo (HH:MM:SS:FF) a fotogramas absolutos."""
+    @staticmethod
+    def _timecode_to_frames(timecode, fps, drop=False):
+        """Fotogramas de un código de tiempo (HH:MM:SS:FF), o None. El código cuenta fotogramas enteros: a 23.976
+        cada segundo suyo son 24. Con drop frame se salta 2 números por minuto (4 a 59.94), menos cada diez."""
         try:
-            parts = re.split(r'[:;]', timecode)
-            if len(parts) == 4:
-                hh, mm, ss, ff = [int(p) for p in parts]
-                fps = float(framerate)
-                total_seconds = hh * 3600 + mm * 60 + ss
-                return int(total_seconds * fps) + ff
-        except Exception as e:
-            pass
-        return 0
+            hh, mm, ss, ff = [int(p) for p in re.split(r"[:;.]", str(timecode).strip())]
+        except ValueError:
+            return None
+        whole = int(round(fps))
+        frames = (hh * 3600 + mm * 60 + ss) * whole + ff
+        if (drop or ";" in str(timecode)) and whole % 30 == 0 and abs(fps - whole) > 0.001:
+            minutes = hh * 60 + mm
+            frames -= whole // 15 * (minutes - minutes // 10)
+        return frames
+
+    def _playhead_frame(self, timeline, fps, drop):
+        """El cursor, en los fotogramas que espera recordFrame. Se mide desde el inicio que da el propio DaVinci."""
+        now = self._timecode_to_frames(timeline.GetCurrentTimecode(), fps, drop)
+        try:
+            first = int(timeline.GetStartFrame())
+        except Exception:
+            first = None
+        if now is None:
+            return first or 0
+        try:
+            start = self._timecode_to_frames(timeline.GetStartTimecode(), fps, drop)
+        except Exception:
+            start = None
+        return now if first is None or start is None else first + now - start
 
     def _pista_esta_libre(self, timeline, track_type, index, start_frame, end_frame):
         """Verifica si hay espacio en una pista específica para un rango de frames."""
@@ -372,7 +400,7 @@ class DaVinciIntegrationService(QObject):
         for pkg in file_packages:
             if isinstance(pkg, dict):
                 if "subclips" in pkg:
-                    self.send_subclips_to_davinci(pkg)
+                    success = self.send_subclips_to_davinci(pkg) and success
                     continue
                 for key, val in pkg.items():
                     if val and isinstance(val, str) and os.path.exists(val):
@@ -414,9 +442,8 @@ class DaVinciIntegrationService(QObject):
                 if folder_type == "Imágenes" and not import_images:
                     continue
 
-                tc_string = timeline.GetCurrentTimecode()
-                fps = self._get_timeline_fps(project)
-                start_frame = self._timecode_to_frames(tc_string, fps)
+                fps, drop = self._timeline_rate(project, timeline)
+                start_frame = self._playhead_frame(timeline, fps, drop)
 
                 try:
                     start_p = float(clip_item.GetClipProperty("Start"))
@@ -424,6 +451,10 @@ class DaVinciIntegrationService(QObject):
                     duracion = end_p - start_p
                 except Exception:
                     duracion = 0
+                try:
+                    duracion *= fps / float(clip_item.GetClipProperty("FPS"))  # sus fotogramas, en los de la línea de tiempo
+                except Exception:
+                    pass
 
                 end_frame = start_frame + duracion
                 pista_final = None
@@ -528,9 +559,8 @@ class DaVinciIntegrationService(QObject):
         has_video = folder_type in ("Video", "Imágenes")
         has_audio = folder_type in ("Video", "Audio")
 
-        timeline_fps = self._get_timeline_fps(project)
-        
         timeline = project.GetCurrentTimeline()
+        timeline_fps, drop = self._timeline_rate(project, timeline)
         
         config = get_config()
         integrations = config.get('integrations', {})
@@ -538,8 +568,7 @@ class DaVinciIntegrationService(QObject):
         
         current_record_frame = 0
         if timeline and import_timeline:
-            tc_string = timeline.GetCurrentTimecode()
-            current_record_frame = self._timecode_to_frames(tc_string, timeline_fps)
+            current_record_frame = self._playhead_frame(timeline, timeline_fps, drop)
         
         for sc in subclips:
             in_sec = sc.get("in", 0.0)

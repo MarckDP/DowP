@@ -6,11 +6,13 @@ Entrada (stdin, una línea JSON): {"url", "mode", "quality", "output"?, "thumbna
 "convert"?: una conversión de convert.py; queda solo el archivo convertido}
 {"file": ruta, "url": ruta, "convert": clave} convierte un archivo del usuario y lo deja a su lado.
 Después: "cancel" cancela. Si el lanzador se cierra, stdin se corta y también cancela.
-Otras entradas: {"probe": ruta} manda sus datos (probe); {"info": url} manda datos, calidades y fotogramas para el recorte (info, sheet..., end);
+{"file": ruta, "url": ruta, "fragment": [s, s]} corta un archivo del usuario y deja el tramo en la carpeta de subclips.
+Otras entradas: {"look": ruta, "wave": color} es "info" para un archivo del usuario: fotogramas repartidos, o la onda (wave);
+{"probe": ruta} manda sus datos (probe); {"info": url} manda datos, calidades y fotogramas para el recorte (info, sheet..., end);
 {"editor": url, "stream", "fps", "duration"} abre la ventana de recorte de DowP (clips | cancelled);
-{"player": url, "source": url, "size": [ancho, alto], "volume"?: 0-1} reproduce tramos y saca fotogramas exactos: luego,
-por línea, {"play": [inicio, fin]}, {"frame": [lado, segundo]}, {"volume": 0-1}, "stop" o "cancel" (loading, playing con
-"at", stopped, frame con "side" = lado o "play").
+{"player": url o ruta, "source": url, "size": [ancho, alto], "volume"?: 0-1} reproduce tramos y saca fotogramas exactos: luego,
+por línea, {"open": otra url o ruta, "source", "size"}, {"play": [inicio, fin]} (fin null: hasta el final), {"frame": [lado, segundo]}, {"volume": 0-1}, "stop" o "cancel" (loading, playing con
+"at" y "of", la duración; stopped, frame con "side" = lado o "play").
 Salida (stdout, una línea JSON por evento): start | progress | clipping | processing | converting | done | error | cancelled
 """
 import json
@@ -115,6 +117,8 @@ def main() -> int:
         return 1
     if "probe" in request:
         return run_probe(request["probe"])
+    if "look" in request:
+        return run_look(request)
     if "file" in request:
         return run_file(request)
     # macOS: certificados para el ffmpeg de los recortes, igual que main.py.
@@ -272,6 +276,52 @@ def run_info(url) -> int:
     return 0
 
 
+def run_look(request) -> int:
+    """Como run_info, con un archivo del usuario."""
+    import base64
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    from core.quick_launcher.convert import probe
+    from core.setup.ffmpeg_setup import get_ffmpeg_path
+
+    exit_with_launcher()
+    path = request["look"]
+    try:
+        meta = probe(path)
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        send("error", message=str(e))
+        return 1
+    count, duration = 12, meta["duration"]
+    height = 90
+    width = max(2, round(height * meta["width"] / meta["height"] / 2) * 2) if meta["video"] and meta["height"] else 0
+    strip = bool(width and duration)
+    send("info", title=os.path.basename(path), duration=duration, stream="", player=path, video=bool(meta["video"]),
+         fps=meta["fps"] or 30, qualities={},
+         frames={"width": width, "height": height, "rows": 1, "columns": 1, "fps": count / duration} if strip else None)
+
+    def grab(*args):
+        flags = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+        done = subprocess.run([get_ffmpeg_path(), "-v", "error", "-nostdin", *args, "-f", "image2pipe", "-"],
+                              stdin=subprocess.DEVNULL, capture_output=True, timeout=120, **flags)
+        return base64.b64encode(done.stdout).decode("ascii")
+    try:
+        if strip:
+            # El fotograma clave más cercano: para la tira basta, y no hay que descodificar hasta el punto exacto.
+            shot = lambda i: grab("-noaccurate_seek", "-ss", f"{(i + 0.5) / count * duration:.3f}", "-i", path,
+                                  "-map", "0:v:0", "-frames:v", "1", "-vf", f"scale={width}:{height}", "-c:v", "mjpeg", "-q:v", "4", "-strict", "unofficial")
+            with ThreadPoolExecutor(4) as pool:
+                jobs = {pool.submit(shot, i): i for i in range(count)}
+                for job in as_completed(jobs):
+                    if job.result():
+                        send("sheet", index=jobs[job], data=job.result())
+        elif meta["audio"]:
+            send("wave", data=grab("-i", path, "-filter_complex", "[0:a:0]aformat=channel_layouts=mono,compand=gain=4,"
+                                   f"showwavespic=s=880x88:colors={request.get('wave') or 'white'}", "-frames:v", "1", "-c:v", "png"))
+    except (OSError, subprocess.SubprocessError) as e:
+        print(f"Tira de {path}: {e}", file=sys.stderr)  # sin tira; los tiempos siguen sirviendo
+    send("end")
+    return 0
+
+
 def run_player(request) -> int:
     import base64
     from PySide6.QtCore import QBuffer, QObject, Qt, QTimer, QUrl, Signal
@@ -281,7 +331,6 @@ def run_player(request) -> int:
 
     app = QGuiApplication(sys.argv[:1])
     speak(app)
-    size = request.get("size") or [194, 109]
     READY = (QMediaPlayer.MediaStatus.LoadedMedia, QMediaPlayer.MediaStatus.BufferedMedia,
              QMediaPlayer.MediaStatus.BufferingMedia, QMediaPlayer.MediaStatus.EndOfMedia)
 
@@ -305,11 +354,22 @@ def run_player(request) -> int:
             self.sink.videoFrameChanged.connect(self.on_frame)
             self.player.mediaStatusChanged.connect(self.on_status)
             self.player.errorOccurred.connect(self.on_error)
-            self.player.setSource(QUrl(build_proxy_url(request["player"], request.get("source") or "")))
+            self.open(request["player"], request)
+
+        def open(self, media, order):
+            self.timer.stop()
+            self.patience.stop()
+            self.span, self.waiting, self.wanted, self.seeking = None, False, {}, None
+            self.size = order.get("size") or [194, 109]
+            self.player.setSource(QUrl.fromLocalFile(media) if os.path.isfile(media)
+                                  else QUrl(build_proxy_url(media, order.get("source") or "")))
 
         def obey(self, order):
             if "volume" in order:
                 self.output.setVolume(order["volume"])
+                return
+            if "open" in order:
+                self.open(order["open"], order)
                 return
             if "frame" in order:
                 side, at = order["frame"]
@@ -373,7 +433,7 @@ def run_player(request) -> int:
                 self.patience.stop()
                 self.send_frame(frame, side, asked)
                 QTimer.singleShot(0, self.advance)
-            elif self.span and not self.waiting and self.span[0] - 0.05 <= at < self.span[1]:
+            elif self.span and not self.waiting and self.span[0] - 0.05 <= at < (self.span[1] or at + 1):
                 now = time.monotonic()
                 if now - self.last_frame >= 0.028:  # a 60 fps, uno de cada dos
                     self.last_frame = now
@@ -383,7 +443,7 @@ def run_player(request) -> int:
             image = frame.toImage()
             if image.isNull():
                 return
-            small, data = image.scaled(*size, Qt.AspectRatioMode.KeepAspectRatio,
+            small, data = image.scaled(*self.size, Qt.AspectRatioMode.KeepAspectRatio,
                                        Qt.TransformationMode.SmoothTransformation), QBuffer()
             data.open(QBuffer.OpenModeFlag.WriteOnly)
             small.save(data, "JPG", 85)
@@ -391,10 +451,10 @@ def run_player(request) -> int:
 
         def tick(self):
             at = self.player.position() / 1000
-            if at >= self.span[1]:
+            if self.span[1] and at >= self.span[1]:
                 self.finish()
             elif self.player.isPlaying():
-                send("playing", at=round(at, 2))
+                send("playing", at=round(at, 2), of=self.player.duration() / 1000)
 
         def finish(self):
             self.timer.stop()
@@ -454,9 +514,19 @@ def report_conversion():
 
 def run_file(request) -> int:
     """El original no se toca."""
-    from core.quick_launcher.convert import convert, file_stem
-    cancelled, source, key = listen_cancel(), request["file"], request["convert"]
+    from core.quick_launcher.convert import convert, cut, file_stem
+    cancelled, source, key = listen_cancel(), request["file"], request.get("convert")
     send("start", title=os.path.basename(source))
+    if request.get("fragment"):
+        from core.utils.paths import get_subclips_dir
+        send("clipping")
+        try:
+            path = cut(source, *request["fragment"], get_subclips_dir(), cancelled)
+        except (OSError, ValueError, subprocess.SubprocessError) as e:
+            send("error", message=str(e))
+            return 1
+        send("done", path=path, warning="") if path else send("cancelled")
+        return 0
     folder = os.path.dirname(source)
     try:
         with tempfile.TemporaryFile(dir=folder):
@@ -573,6 +643,7 @@ def run(request, temp) -> int:
             request.get("fragment_format") if fragment else "") or request["format"], None
     if request["mode"] == "audio_only" and request["quality"] == "best_compatible":
         data["audio_for_editors"] = True
+        data["wav_for_editor"] = bool(request.get("wav"))
         if not request.get("format"):  # que un códec que abre en los editores gane a uno que habría que convertir
             data["format_selector"] = "bestaudio[acodec~='^(aac|mp4a|mp3|pcm_s)']/" + data["format_selector"]
     master = DownloaderMaster()

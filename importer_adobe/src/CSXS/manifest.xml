@@ -57,8 +57,8 @@
                     <Menu>DowP Importer</Menu>
                     <Geometry>
                         <Size>
-                            <Height>250</Height>
-                            <Width>200</Width>
+                            <Height>90</Height>
+                            <Width>250</Width>
                         </Size>
                     </Geometry>
                     <Icons>

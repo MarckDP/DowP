@@ -5,7 +5,7 @@ import subprocess
 import sys
 import threading
 
-from PySide6.QtCore import QCoreApplication, QMimeData, QObject, QSize, Qt, QUrl, Signal
+from PySide6.QtCore import QCoreApplication, QMimeData, QObject, QSize, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QDrag, QIcon
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
@@ -218,6 +218,8 @@ class DownloadRow(QWidget):
         box.addLayout(top)
         box.addWidget(self.bar)
         self._set_text(self.title, self._full_title)
+        self._passing = QTimer(self, interval=10000)
+        self._passing.timeout.connect(self._forget_note)
         download.event.connect(self._on_event)
 
     @staticmethod
@@ -272,8 +274,15 @@ class DownloadRow(QWidget):
                 self._set_text(self.status, translate("Launcher", "Cancelada") if kind == "cancelled" else d["message"] or "Error")
                 self.button.setText(translate("Launcher", "Quitar"))
 
-    def note(self, text):
+    def note(self, text, passing=False):
+        """passing: se borra a los diez segundos de estar a la vista."""
         self._set_text(self.status, f"{self._name} · {text}")
+        self._passing.start() if passing else self._passing.stop()
+
+    def _forget_note(self):
+        if self.isVisible():
+            self._passing.stop()
+            self._set_text(self.status, self._name)
 
     def _on_click(self):
         if self.download.state in ("error", "cancelled"):

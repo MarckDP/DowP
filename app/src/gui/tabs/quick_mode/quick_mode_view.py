@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from PySide6.QtCore import Qt, QPoint, QRect, QSize
+from PySide6.QtCore import Qt, QPoint, QRect, QSize, QTimer
 from PySide6.QtGui import QIcon
 
 from gui.styles import get_theme_token, apply_cut_button_style, register_theme_callback
@@ -657,6 +657,9 @@ class QuickModeTab(QWidget):
     def start_tutorial(self):
         from gui.widgets.tutorial_overlay import TutorialOverlay
         from PySide6.QtWidgets import QApplication, QPushButton
+        if QApplication.activeModalWidget():  # el aviso del lanzador o las novedades: primero esos
+            QTimer.singleShot(300, self.start_tutorial)
+            return
 
         # Ventanas simuladas
         self._dummy_frag_dialog = None

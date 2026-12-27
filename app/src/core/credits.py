@@ -52,6 +52,7 @@ _IMG = QT_TRANSLATE_NOOP("Credits", "Imagen y documentos")
 _AI = QT_TRANSLATE_NOOP("Credits", "Inteligencia artificial")
 _UI = QT_TRANSLATE_NOOP("Credits", "Interfaz y sistema")
 _ADOBE = QT_TRANSLATE_NOOP("Credits", "Panel para Adobe")
+_PIC = QT_TRANSLATE_NOOP("Credits", "Imágenes")
 _SND = QT_TRANSLATE_NOOP("Credits", "Sonidos")
 
 THIRD_PARTY = [
@@ -120,5 +121,8 @@ THIRD_PARTY = [
     (_SND, [
         ("Electric bass guitar loop 2 — josefpres", QT_TRANSLATE_NOOP("Credits", "Sonido de éxito"), "CC0", "https://freesound.org/people/josefpres/sounds/483145/"),
         ("bass suspended chord 2 — CVLTIV8R", QT_TRANSLATE_NOOP("Credits", "Sonido de error"), "CC0", "https://freesound.org/people/CVLTIV8R/sounds/799096/"),
+    ]),
+    (_PIC, [
+        ("Big Buck Bunny — © 2008 Blender Foundation", QT_TRANSLATE_NOOP("Credits", "Fotogramas en la presentación de DowP Quick"), "CC BY 3.0", "https://peach.blender.org"),
     ]),
 ]

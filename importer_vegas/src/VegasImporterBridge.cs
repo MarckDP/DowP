@@ -26,6 +26,10 @@ namespace DowPImporter
 
         public const int VegasPort = 18946;
         public const int DowPPort = 7788;
+        public const int PanelVersion = 2;  // la que espera DowP: PANEL_VERSION en vegas_integration_service.py
+        private bool firstContact = true;
+        private bool checking;
+        private string importError;
 
         public VegasImporterBridge(Vegas vegas, DowPDockableControl control)
         {
@@ -40,6 +44,8 @@ namespace DowPImporter
 
             myControl.SendToDowPRequested += (s, e) => SendSelectionToDowP();
             myControl.ToggleLinkRequested += (s, e) => ToggleLinkDowP();
+            myControl.PasteRequested += (s, e) => PasteClipboard();
+            myControl.CheckRequested += (s, e) => CheckDowPConnection();
         }
 
         public void Start()
@@ -71,7 +77,7 @@ namespace DowPImporter
             if (!isRunning)
             {
                 DowPImporterModule.Log("Failed to start HttpListener on port " + VegasPort);
-                myControl.SetLog("No se pudo iniciar el listener local en puerto " + VegasPort);
+                myControl.SetLog(Texts.T("DowP no podrá enviar nada aquí: otro programa usa el puerto {0}.", VegasPort), DowPDockableControl.Bad, true);
                 return;
             }
 
@@ -81,6 +87,7 @@ namespace DowPImporter
                 Name = "DowPVegasListener"
             };
             listenerThread.Start();
+            CheckDowPConnection();
         }
 
         public void Stop()
@@ -109,7 +116,7 @@ namespace DowPImporter
                 }
                 catch (Exception ex)
                 {
-                    myControl.SetLog("Error en listener: " + ex.Message);
+                    DowPImporterModule.Log("ListenLoop: " + ex.Message);
                 }
             }
         }
@@ -160,7 +167,7 @@ namespace DowPImporter
                     {
                         linked = Convert.ToBoolean(payload["linked"]);
                     }
-                    myControl.SetLinkedState(true, linked, linked ? "Vinculado con DowP." : "Desvinculado.");
+                    myControl.SetLinkedState(true, linked);
                     WriteJsonResponse(res, new { success = true, isLinked = linked }, 200);
                     return;
                 }
@@ -214,7 +221,7 @@ namespace DowPImporter
                         DowPImporterModule.Log("ERROR: mainContext is null and invokeControl handle not created.");
                     }
 
-                    myControl.SetLog($"✅ {count} archivo(s) importado(s).");
+                    ReportImport(count, files.Count);
                     WriteJsonResponse(res, new { success = true, importedCount = count }, 200);
                     return;
                 }
@@ -244,7 +251,7 @@ namespace DowPImporter
                         DowPImporterModule.Log("ERROR: mainContext is null and invokeControl handle not created. Cannot import subclips.");
                     }
 
-                    myControl.SetLog($"✅ {count} subclip(s) importado(s).");
+                    ReportImport(count, 1);
                     WriteJsonResponse(res, new { success = true, subclipsCount = count }, 200);
                     return;
                 }
@@ -259,8 +266,78 @@ namespace DowPImporter
             }
         }
 
+        private void ReportImport(int count, int asked, DowPDockableControl.Did what = DowPDockableControl.Did.Import)
+        {
+            if (count >= asked && count > 0) myControl.ShowDone(what, true);
+            else
+            {
+                myControl.SetLog(Texts.T("No se pudo importar: {0}", importError ?? "?"), DowPDockableControl.Bad);
+                myControl.ShowDone(what, false);
+            }
+        }
+
+        /// <summary>Lo deja en la carpeta del proyecto elegida en Ajustes. Si VEGAS no quiere, se queda en la raíz.</summary>
+        private void PutInBin(Media media)
+        {
+            try
+            {
+                string name = PanelConfig.Text("binName", "DowP Imports");
+                MediaBin root = myVegas.Project.MediaPool.RootMediaBin, bin = null;
+                foreach (IMediaBinNode node in root)
+                {
+                    if (node is MediaBin found && found.Name == name) bin = found;
+                }
+                if (bin == null)
+                {
+                    bin = new MediaBin(myVegas.Project, name);
+                    root.Add(bin);
+                }
+                if (!bin.Contains(media)) bin.Add(media);
+            }
+            catch (Exception ex)
+            {
+                DowPImporterModule.Log("PutInBin: " + ex.Message);
+            }
+        }
+
+        private void PasteClipboard()
+        {
+            try
+            {
+                if (myVegas.Project == null) return;
+                string project = myVegas.Project.FilePath, folder = PanelConfig.Text("pasteFolder");
+                bool unsaved = folder == "" && string.IsNullOrEmpty(project);
+                if (folder == "")
+                {
+                    folder = Path.Combine(unsaved ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "DowP")
+                                                  : Path.GetDirectoryName(project), Texts.T("Pegados"));
+                }
+                PasteReader pasted = PasteReader.Read(folder);
+                if (pasted.Problem != null)
+                {
+                    myControl.SetLog(pasted.Problem, DowPDockableControl.Warn);
+                    myControl.ShowDone(DowPDockableControl.Did.Paste, false);
+                    return;
+                }
+                int count = ExecuteImport(pasted.Files, PanelConfig.Flag("pasteTimeline", true), true);
+                if (count < pasted.Files.Count) ReportImport(count, pasted.Files.Count, DowPDockableControl.Did.Paste);
+                else
+                {
+                    myControl.ShowDone(DowPDockableControl.Did.Paste, true);
+                    if (pasted.SavedImage && unsaved) myControl.SetLog(Texts.T("Pegado. El proyecto aún no está guardado: la imagen está en {0}", folder));
+                }
+            }
+            catch (Exception ex)
+            {
+                DowPImporterModule.Log("PasteClipboard: " + ex);
+                myControl.SetLog(Texts.T("No se pudo pegar: {0}", ex.Message), DowPDockableControl.Bad);
+                myControl.ShowDone(DowPDockableControl.Did.Paste, false);
+            }
+        }
+
         private int ExecuteImport(List<string> files, bool addToTimeline, bool importImages)
         {
+            importError = null;
             if (myVegas.Project == null || files.Count == 0) return 0;
 
             int imported = 0;
@@ -279,8 +356,9 @@ namespace DowPImporter
                         {
                             DowPImporterModule.Log($"Media streams failed to load (incompatible format). Removing to prevent crash.");
                             myVegas.Project.MediaPool.Remove(media);
-                            throw new Exception("El decodificador de VEGAS no reconoce el formato de este archivo.");
+                            throw new Exception(Texts.T("VEGAS no reconoce el formato de este archivo."));
                         }
+                        PutInBin(media);
 
                         if (addToTimeline)
                         {
@@ -302,7 +380,7 @@ namespace DowPImporter
                     catch (Exception ex)
                     {
                         DowPImporterModule.Log($"Exception in ExecuteImport loop: {ex.Message}\n{ex.StackTrace}");
-                        myControl.SetLog($"Error importando {Path.GetFileName(filePath)}: {ex.Message}");
+                        importError = $"{Path.GetFileName(filePath)}: {ex.Message}";
                     }
                 }
             }
@@ -397,8 +475,9 @@ namespace DowPImporter
                 {
                     DowPImporterModule.Log($"Media streams failed to load (incompatible format). Removing to prevent crash.");
                     myVegas.Project.MediaPool.Remove(media);
-                    throw new Exception("El decodificador de VEGAS no reconoce el formato de este archivo.");
+                    throw new Exception(Texts.T("VEGAS no reconoce el formato de este archivo."));
                 }
+                PutInBin(media);
 
                 foreach (var scObj in subclipsList)
                 {
@@ -535,16 +614,16 @@ namespace DowPImporter
         {
             string ext = Path.GetExtension(path).ToLowerInvariant();
             return ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".webp" ||
-                   ext == ".bmp" || ext == ".gif" || ext == ".tiff" || ext == ".avif";
+                   ext == ".bmp" || ext == ".gif" || ext == ".tiff" || ext == ".tif" || ext == ".avif" || ext == ".heic" || ext == ".psd" || ext == ".tga";
         }
 
         public async void SendSelectionToDowP()
         {
+            if (sending) return;
             try
             {
                 if (myVegas.Project == null)
                 {
-                    myControl.SetLog("No hay ningún proyecto abierto en VEGAS.");
                     return;
                 }
 
@@ -575,7 +654,8 @@ namespace DowPImporter
 
                 if (items.Count == 0)
                 {
-                    myControl.SetLog("No hay ningún evento seleccionado en el timeline.");
+                    myControl.SetLog(Texts.T("No hay nada seleccionado en la línea de tiempo."), DowPDockableControl.Warn);
+                    myControl.ShowDone(DowPDockableControl.Did.Send, false);
                     return;
                 }
 
@@ -585,29 +665,71 @@ namespace DowPImporter
                     appIdentifier = "vegas"
                 });
 
-                StringContent content = new StringContent(json, Encoding.UTF8, "application/json");
-                HttpResponseMessage response = await httpClient.PostAsync($"http://127.0.0.1:{DowPPort}/api/vegas/push", content);
+                sending = true;
+                HttpResponseMessage response = await Push(json);
+                if (response == null)
+                {
+                    // DowP está cerrado: se abre y se le entrega en cuanto conteste.
+                    if (!myControl.LaunchDowP())
+                    {
+                        myControl.ShowDone(DowPDockableControl.Did.Send, false);
+                        return;
+                    }
+                    for (DateTime limit = DateTime.Now.AddSeconds(30); response == null && DateTime.Now < limit;)
+                    {
+                        await Task.Delay(700);
+                        response = await Push(json);
+                    }
+                    if (response == null)
+                    {
+                        myControl.SetLog(Texts.T("DowP tarda demasiado en abrir. Revisa su ruta en Ajustes."), DowPDockableControl.Bad);
+                        myControl.ShowDone(DowPDockableControl.Did.Send, false);
+                        return;
+                    }
+                }
 
                 if (response.IsSuccessStatusCode)
                 {
-                    myControl.SetLog($"📤 {items.Count} clip(s) enviado(s) a DowP.");
+                    myControl.ShowDone(DowPDockableControl.Did.Send, true);
                 }
                 else
                 {
-                    myControl.SetLog($"Error al enviar a DowP: {response.StatusCode}");
+                    myControl.SetLog(Texts.T("No se pudo enviar nada: {0}", (int)response.StatusCode), DowPDockableControl.Bad);
+                    myControl.ShowDone(DowPDockableControl.Did.Send, false);
                 }
             }
             catch (Exception ex)
             {
-                myControl.SetLinkedState(false, false, "No se pudo conectar con DowP: " + ex.Message);
+                DowPImporterModule.Log("SendSelectionToDowP: " + ex.Message);
+                myControl.ShowDone(DowPDockableControl.Did.Send, false);
+            }
+            finally
+            {
+                sending = false;
             }
         }
 
-        public async void ToggleLinkDowP()
+        private bool sending;
+
+        /// <summary>null: nadie contesta.</summary>
+        private async Task<HttpResponseMessage> Push(string json)
         {
             try
             {
-                var payload = new { toggle = true };
+                return await httpClient.PostAsync($"http://127.0.0.1:{DowPPort}/api/vegas/push", new StringContent(json, Encoding.UTF8, "application/json"));
+            }
+            catch (HttpRequestException)
+            {
+                return null;
+            }
+        }
+
+        public void ToggleLinkDowP() { LinkDowP(new { toggle = true }); }
+
+        private async void LinkDowP(object payload)
+        {
+            try
+            {
                 string json = jsonSerializer.Serialize(payload);
                 StringContent content = new StringContent(json, Encoding.UTF8, "application/json");
                 HttpResponseMessage resp = await httpClient.PostAsync($"http://127.0.0.1:{DowPPort}/api/vegas/link", content);
@@ -616,21 +738,23 @@ namespace DowPImporter
                     string respBody = await resp.Content.ReadAsStringAsync();
                     var dict = jsonSerializer.Deserialize<Dictionary<string, object>>(respBody);
                     bool isLinked = dict != null && dict.ContainsKey("isLinked") && Convert.ToBoolean(dict["isLinked"]);
-                    myControl.SetLinkedState(true, isLinked, isLinked ? "Vinculado como editor activo." : "Desvinculado.");
+                    myControl.SetLinkedState(true, isLinked);
                 }
                 else
                 {
-                    myControl.SetLinkedState(false, false, "DowP no responde.");
+                    myControl.SetLinkedState(false, false);
                 }
             }
             catch
             {
-                myControl.SetLinkedState(false, false, "DowP 2 no está abierto o no responde.");
+                myControl.SetLinkedState(false, false);
             }
         }
 
         public async void CheckDowPConnection()
         {
+            if (checking) return;
+            checking = true;
             try
             {
                 HttpResponseMessage resp = await httpClient.GetAsync($"http://127.0.0.1:{DowPPort}/api/vegas/status");
@@ -639,16 +763,38 @@ namespace DowPImporter
                     string respBody = await resp.Content.ReadAsStringAsync();
                     var dict = jsonSerializer.Deserialize<Dictionary<string, object>>(respBody);
                     bool isLinked = dict != null && dict.ContainsKey("isLinked") && Convert.ToBoolean(dict["isLinked"]);
-                    myControl.SetLinkedState(true, isLinked, isLinked ? "Vinculado con DowP." : "Conectado – Sin vincular.");
+                    string active = dict != null && dict.ContainsKey("activeEditor") ? dict["activeEditor"] as string : null;
+                    if (dict != null && dict.ContainsKey("path") && dict["path"] is string path && path != PanelConfig.Text("dowpPath")) PanelConfig.Save("dowpPath", path);
+                    myControl.SetOutdated(dict != null && dict.ContainsKey("panelVersion") && Convert.ToInt32(dict["panelVersion"]) != PanelVersion);
+                    myControl.SetLinkedState(true, isLinked, null, isLinked || string.IsNullOrEmpty(active) ? null : NameOf(active));
+                    // Solo al abrir el panel: desvincular a mano se respeta.
+                    if (firstContact && string.IsNullOrEmpty(active) && PanelConfig.Flag("autoLink", false)) LinkDowP(new { linked = true });
+                    firstContact = false;
                 }
                 else
                 {
-                    myControl.SetLinkedState(false, false, "DowP no responde.");
+                    myControl.SetLinkedState(false, false);
                 }
             }
             catch
             {
-                myControl.SetLinkedState(false, false, "DowP 2 no está abierto.");
+                myControl.SetLinkedState(false, false);
+            }
+            finally
+            {
+                checking = false;
+            }
+        }
+
+        private static string NameOf(string editor)
+        {
+            switch (editor)
+            {
+                case "premiere": return "Premiere";
+                case "aftereffects": return "After Effects";
+                case "photoshop": return "Photoshop";
+                case "davinci": return "DaVinci";
+                default: return editor;
             }
         }
 

@@ -70,11 +70,12 @@ def close_for_update(state_dir: str) -> None:
             pass
 
 
-def reopen_after_update(state_dir: str) -> None:
+def reopen_after_update(state_dir: str) -> bool:
+    """True si estaba abierto antes de actualizar."""
     try:
         os.remove(os.path.join(state_dir, _REOPEN))
     except OSError:
-        return  # no estaba abierto
+        return False
     if getattr(sys, "frozen", False) and is_shipped():
         from core.updater.launcher import spawn_detached
         try:
@@ -82,3 +83,4 @@ def reopen_after_update(state_dir: str) -> None:
             logger.info("[Lanzador] Se vuelve a abrir tras la actualización.")
         except (OSError, subprocess.SubprocessError) as e:
             logger.warning(f"[Lanzador] No se pudo volver a abrir: {e}")
+    return True

@@ -625,6 +625,18 @@ class AdvancedProcessTab(QWidget):
             
         return actual_mode, v_data, a_data
 
+    @staticmethod
+    def _is_best_compatible(quality_str):
+        return quality_str.strip().lower() in ("mejor compatible", "best compatible")
+
+    def _best_compatible_kept(self, a_data):
+        """En LOTES con "Mejor compatible" para todos, si este elemento sigue con la pista que le tocó."""
+        quality = self.combo_global_quality.currentData() or "manual"
+        if self.url_bar.solo_btn.isChecked() or not a_data or not self._is_best_compatible(quality):
+            return False
+        streams = (self._current_video_data.get("_cached_formats") or (None, None, None))[1]
+        return (self._resolve_audio_stream(streams, quality) or {}).get("id") == a_data.get("id")
+
     def _resolve_audio_stream(self, audio_streams, quality_str):
         if not audio_streams:
             return None
@@ -691,6 +703,7 @@ class AdvancedProcessTab(QWidget):
             req["audio_format_id"] = a_stream.get("id") if a_stream else None
             req["audio_ext"] = a_stream.get("ext") if a_stream else None
             req["audio_has_video"] = a_stream.get("has_video", False) if a_stream else False
+            req["audio_best_compatible"] = self._is_best_compatible(raw_quality)
             
             self.queue_mgr.update_job_data(job.job_id, request_data=req)
             modified_any = True
@@ -1278,6 +1291,7 @@ class AdvancedProcessTab(QWidget):
             "audio_format_id": a_data.get("id") if a_data else None,
             "audio_lang": a_data.get("lang") if a_data else None,
             "audio_has_video": a_data.get("has_video", False) if a_data else False,
+            "audio_best_compatible": not (self.url_bar.solo_btn.isChecked() or g_mode == "manual") and self._is_best_compatible(g_quality),
             "audio_source_id": "none",
             "force_audio_extract": False,
             "output_path": self.output_options.output_path_input.text(),
@@ -1539,6 +1553,7 @@ class AdvancedProcessTab(QWidget):
             "audio_format_id": a_data.get("id") if a_data else None,
             "audio_lang": a_data.get("lang") if a_data else None,
             "audio_has_video": a_data.get("has_video", False) if a_data else False,
+            "audio_best_compatible": self._best_compatible_kept(a_data),
             "audio_source_id": audio_source_id,
             "force_audio_extract": force_audio_extract,
             "output_path": self.output_options.output_path_input.text(),

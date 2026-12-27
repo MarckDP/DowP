@@ -14,8 +14,9 @@ sys.path.insert(0, os.path.join(REPO, "app", "src"))
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from core.quick_launcher import control, hotkeys  # noqa: E402
-from core.setup.ffmpeg_setup import get_ffmpeg_path  # noqa: E402
 
+# El que instalo DowP: desde el codigo, get_ffmpeg_path() mira en la carpeta del repo.
+FFMPEG = os.path.expanduser("~/Library/Application Support/DowP2/bin/dependences/ffmpeg/ffmpeg")
 dowp, launcher, shots = map(os.path.abspath, sys.argv[1:4])
 os.makedirs(shots, exist_ok=True)
 app = QApplication([])
@@ -34,7 +35,7 @@ def shot(name):
 
 def engine():
     source = os.path.join(shots, "origen.mkv")
-    subprocess.run([get_ffmpeg_path(), "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=640x360:r=25:d=2",
+    subprocess.run([FFMPEG, "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=640x360:r=25:d=2",
                     "-f", "lavfi", "-i", "sine=d=2", "-c:v", "mpeg4", "-c:a", "aac", source], check=True)
     for preset in ("h264", "prores_lt"):
         done = subprocess.run([dowp, "--quick-worker"], input=json.dumps({"url": source, "file": source, "convert": preset, "mode": "video+audio"}) + "\n",

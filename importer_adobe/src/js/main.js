@@ -24,8 +24,17 @@ window.onload = function () {
         maxRetries: 3
     };
 
+    // Ajustes del panel. Son los mismos para Premiere, After Effects, Photoshop y VEGAS, menos las
+    // casillas de la linea de tiempo, que cada editor recuerda por su cuenta.
+    const config = { pasteFolder: null, pasteTimeline: null, binName: null, autoLink: null };
+    let appVersion = "";
+    let mayAutoLink = true;
+    let pasting = false;
+
+    const TEXT = DowPLanguage.pick(DowPPlatform.language((csInterface.getHostEnvironment() || {}).appUILocale));
+    const t = (text, ...values) => TEXT(text).replace(/\{(\d)\}/g, (_, i) => values[i]);
+
     let isSocketRegistered = false;
-    let unlinkingTimeout = null;
 
     let lastTimelineState = null;
     let checkingTimeline = false;
@@ -65,10 +74,9 @@ window.onload = function () {
     const statusIndicator = document.getElementById('status-indicator');
     const logText = document.getElementById('log-text');
     const btnLink = document.getElementById('btn-check');
-    const btnLaunch = document.getElementById('btn-launch');
+    const btnPaste = document.getElementById('btn-paste');
     const btnSettings = document.getElementById('btn-settings');
     const btnSendToDowp = document.getElementById('btn-send-to-dowp');
-    if (btnSendToDowp) btnSendToDowp.classList.add('is-disabled');
     const addToTimelineCheckbox = document.getElementById('add-to-timeline-checkbox');
     const addToTimelineContainer = document.getElementById('add-to-timeline-container');
     const importImagesCheckbox = document.getElementById('import-images-checkbox');
@@ -127,11 +135,24 @@ window.onload = function () {
         }
     });
 
+    // El boton enseña lo que pasa: 'busy' gira; 'done' y 'fail' se quitan solos.
+    const pulses = new Map();
+    function pulse(button, state) {
+        clearTimeout(pulses.get(button));
+        button.classList.remove('busy', 'done', 'fail');
+        if (state) button.classList.add(state);
+        if (state === 'done' || state === 'fail') pulses.set(button, setTimeout(() => pulse(button), state === 'done' ? 1200 : 3000));
+    }
+
+    // Solo se escribe lo que hay que leer: errores, avisos y 'notice'. Que algo va bien o esta en marcha ya lo dicen
+    // los botones y el punto de color.
     function showMessage(text, type = 'info', persistent = false, duration = 0) {
         const DEFAULT_PERSISTENT_TIMEOUT = 8000;
+        if (type === 'info' || type === 'success') text = '';
 
         currentMessageType = type;
         logText.textContent = text;
+        logText.className = persistent ? type : '';
 
         if (messageTimeout) {
             clearTimeout(messageTimeout);
@@ -157,7 +178,7 @@ window.onload = function () {
         }
     }
 
-    const UNCONFIGURED_MESSAGE = "Abre DowP y pulsa 🔗: el panel se configura solo (o usa ⚙️).";
+    const UNCONFIGURED_MESSAGE = t("Abre DowP: el panel lo encuentra solo. También puedes indicar dónde está en Ajustes.");
 
     function updateStatusMessage() {
         if (isShowingPersistentMessage) return;
@@ -168,29 +189,22 @@ window.onload = function () {
 
         switch (currentState) {
             case 'unconfigured':
-                showMessage(UNCONFIGURED_MESSAGE, 'info');
+                showMessage(UNCONFIGURED_MESSAGE, 'notice');
                 break;
             case 'connecting':
-                showMessage("Conectando con DowP...", 'info');
-                break;
+            case 'launching':
             case 'connected':
-                showMessage(`✓ Enlazado con ${thisAppName}.`, 'success');
-                break;
             case 'linked-elsewhere':
-                showMessage("Conectado. Haz clic en 🔗 para enlazar.", 'info');
-                break;
             case 'linked-other-app':
-                const activeTarget = socket?.lastActiveTarget || 'otra aplicación';
-                const otherAppName = activeTarget.charAt(0).toUpperCase() + activeTarget.slice(1);
-                showMessage(`Enlazado con ${otherAppName}.`, 'warning');
+                showMessage("", 'info');
                 break;
             case 'dowp-closed':
             case 'disconnected':
             default:
                 if (knownDowpPath) {
-                    showMessage("DowP no está abierto.", 'warning');
+                    showMessage("", 'info');
                 } else {
-                    showMessage(UNCONFIGURED_MESSAGE, 'info');
+                    showMessage(UNCONFIGURED_MESSAGE, 'notice');
                 }
                 break;
         }
@@ -207,6 +221,8 @@ window.onload = function () {
         }
     }
 
+    const OTHER_NAMES = { premiere: 'Premiere', aftereffects: 'After Effects', photoshop: 'Photoshop', vegas: 'VEGAS', davinci: 'DaVinci' };
+
     function updateStatusIndicator() {
         let className = currentState;
 
@@ -217,6 +233,14 @@ window.onload = function () {
         }
 
         statusIndicator.className = className;
+        const other = (socket && socket.lastActiveTarget) || '';
+        statusIndicator.title = {
+            launching: t("Abriendo DowP…"),
+            connecting: t("Conectando…"),
+            connected: t("Vinculado con DowP"),
+            'linked-other-app': t("Vinculado con {0}", OTHER_NAMES[other] || other),
+            'linked-elsewhere': t("Sin vincular")
+        }[connectionState.isLaunching ? 'launching' : currentState] || t("DowP está cerrado");
     }
 
     function setState(newState, data = null) {
@@ -225,7 +249,7 @@ window.onload = function () {
 
         if (newState === 'launching') {
             updateStatusIndicator();
-            showMessage("Iniciando DowP...", 'info');
+            updateStatusMessage();
             return;
         }
 
@@ -249,65 +273,42 @@ window.onload = function () {
         switch (state) {
             case 'disconnected':
                 btn.classList.add('state-disconnected');
-                btn.title = 'DowP no está abierto';
-                btn.innerHTML = '<span class="icon">⛔</span>';
+                btn.title = t('Abrir DowP');
+                setIcon(btn, 'power');
                 break;
             case 'connecting':
                 btn.classList.add('state-connecting');
-                btn.title = 'Conectando a DowP...';
-                btn.innerHTML = '<span class="icon">⏳</span>';
+                btn.title = connectionState.isLaunching ? t('Abriendo DowP…') : t('Conectando…');
+                setIcon(btn, connectionState.isLaunching ? 'power' : 'link');
                 break;
             case 'connected':
                 btn.classList.add('state-connected');
-                btn.title = 'Conectado – pulsa para enlazar';
-                btn.innerHTML = '<span class="icon">🔗</span>';
+                btn.title = t('Vincular con DowP') + '\n' + t('Clic derecho: ver DowP');
+                setIcon(btn, 'link');
                 break;
             case 'linked-other':
                 btn.classList.add('state-linked-other');
-                btn.title = 'Enlazado en otra aplicación';
-                btn.innerHTML = '<span class="icon">🔒</span>';
+                btn.title = t('Traer el vínculo a este editor') + '\n' + t('Clic derecho: ver DowP');
+                setIcon(btn, 'link');
                 break;
             case 'linked-me':
                 btn.classList.add('state-linked-me');
-                btn.title = 'Enlazado contigo';
-                btn.innerHTML = '<span class="icon">✅</span>';
+                btn.title = t('Vinculado: pulsa para desvincular') + '\n' + t('Clic derecho: ver DowP');
+                setIcon(btn, 'check_circle');
                 break;
             default:
                 btn.classList.add('state-disconnected');
-                btn.title = '';
-                btn.innerHTML = '<span class="icon">❓</span>';
+                btn.title = t('Abrir DowP');
+                setIcon(btn, 'power');
         }
 
         const btnSend = document.getElementById('btn-send-to-dowp');
         if (btnSend) {
-            if (state === 'connected' || state === 'linked-me') {
-                // Si estamos conectados, habilitar botón morado
-                btnSend.classList.remove('is-disabled');
-                btnSend.title = "Enviar selección a DowP";
-            } else {
-                // Si no, deshabilitar (gris)
-                btnSend.classList.add('is-disabled');
-                btnSend.title = "Conecta DowP para enviar archivos";
-            }
+            const open = state === 'connected' || state === 'linked-me' || state === 'linked-other';
+            btnSend.title = open ? t("Enviar selección a DowP") : t("Enviar selección a DowP (lo abre)");
         }
     }
 
-
-    function setLaunchButtonState(state) {
-        const btn = document.getElementById('btn-launch');
-        if (!btn) return;
-        btn.classList.remove('state-open', 'state-closed');
-
-        if (state === 'open') {
-            btn.classList.add('state-open');
-            btn.title = 'DowP abierto';
-            btn.setAttribute('aria-pressed', 'true');
-        } else {
-            btn.classList.add('state-closed');
-            btn.title = 'Iniciar DowP';
-            btn.setAttribute('aria-pressed', 'false');
-        }
-    }
 
     function _resolveTimelineElement() {
         return addToTimelineContainer || document.getElementById('add-to-timeline-container') || null;
@@ -403,7 +404,6 @@ window.onload = function () {
 
             if (!connectionState.isLaunching) {
                 setState('dowp-closed');
-                setLaunchButtonState('closed');
                 setLinkButtonState('disconnected');
             }
         }, 10000);
@@ -421,7 +421,7 @@ window.onload = function () {
 
             if (connectionState.isLaunching) {
                 connectionState.isLaunching = false;
-                showMessage("¡DowP iniciado correctamente!", 'success', true, 3000);
+                updateStatusIndicator();
             }
 
             if (!isSocketRegistered) {
@@ -429,8 +429,8 @@ window.onload = function () {
                 isSocketRegistered = true;
             }
 
-            setLaunchButtonState('open');
             setLinkButtonState('connected');
+            deliver();
 
             setTimeout(() => {
                 socket.emit('get_active_target');
@@ -443,7 +443,6 @@ window.onload = function () {
 
             if (!connectionState.isLaunching) {
                 setState('dowp-closed');
-                setLaunchButtonState('closed');
                 setLinkButtonState('disconnected');
             }
         });
@@ -457,16 +456,15 @@ window.onload = function () {
             if (!connectionState.isLaunching) {
                 setState('disconnected');
                 setLinkButtonState('disconnected');
-                setLaunchButtonState('closed');
             }
         });
 
         socket.on('active_target_update', (data) => {
-            if (unlinkingTimeout) {
-                clearTimeout(unlinkingTimeout);
-                unlinkingTimeout = null;
-            }
             const activeTarget = data.activeTarget;
+            if (config.autoLink && mayAutoLink && !activeTarget && !data.linkedEditor) {
+                socket.emit('set_active_target', { targetApp: thisAppIdentifier });
+            }
+            mayAutoLink = false;  // solo al abrir el panel: desvincular a mano se respeta
             if (!activeTarget) {
                 toggleLinked = false;
                 setState('linked-elsewhere', data);
@@ -483,7 +481,8 @@ window.onload = function () {
         });
 
         socket.on('dowp_version', (data) => {
-            const appVersion = data && data.appVersion;
+            appVersion = (data && data.appVersion) || '';
+            showVersions();
             if (!appVersion) return;
             if (appVersion === CURRENT_EXTENSION_VERSION) {
                 console.log(`Panel y DowP sincronizados en v${appVersion}`);
@@ -503,7 +502,6 @@ window.onload = function () {
             const saved = await storage.setDowpPath(path);
             if (saved) {
                 console.log(`[DowP] Ruta recibida de DowP y guardada: ${path}`);
-                btnLaunch.classList.remove('is-disabled');
             }
         });
 
@@ -551,7 +549,6 @@ window.onload = function () {
         connectionState.attemptCount = 0;
 
         if (!socket || !socket.connected) {
-            showMessage("Conectando y enlazando...", 'info', true);
             setLinkButtonState('connecting');
 
             if (socket) {
@@ -565,9 +562,6 @@ window.onload = function () {
         }
 
         if (toggleLinked) {
-            unlinkingTimeout = setTimeout(() => {
-                showMessage('Desvinculando...', 'info', true, 2000);
-            }, 500);
             socket.emit('clear_active_target');
             return;
         }
@@ -584,7 +578,10 @@ window.onload = function () {
         // instante de importar (ver checkActiveTimeline).
         beginImportGuard();
         let settled = false;
+        const button = pasting ? btnPaste : btnLink;
+        pulse(button, 'busy');
         csInterface.evalScript(script, (result) => {
+            pulse(button, result === 'success' ? 'done' : 'fail');
             if (!settled) {
                 settled = true;
                 endImportGuard();
@@ -666,11 +663,10 @@ window.onload = function () {
             console.error("filePackage.thumbnail:", filePackage.thumbnail);
             console.error("filePackage.subtitle:", filePackage.subtitle);
             console.error("filePackage completo:", JSON.stringify(filePackage));
-            showMessage("Error: DowP no envió ningún archivo. Verifica que la descarga fue exitosa.", 'error', true, 5000);
+            showMessage(t("DowP no envió ningún archivo. Comprueba que la descarga terminó bien."), 'error', true, 5000);
             return;
         }
 
-        showMessage(`Importando ${filesToImport.length} archivo(s)...`, 'info', true);
 
         const escapeForExtendScript = (str) => {
             return str
@@ -701,11 +697,11 @@ window.onload = function () {
                             }
                         );
                     } else {
-                        showMessage("Error: No hay secuencia/composición activa.", 'error', true, 5000);
+                        showMessage(t("No hay una secuencia o composición activa"), 'error', true, 5000);
                         console.error("No timeline activa");
                     }
                 } catch (e) {
-                    showMessage(`Error al procesar timeline: ${e.message}`, 'error', true, 5000);
+                    showMessage(t('No se pudo leer la línea de tiempo: {0}', e.message), 'error', true, 5000);
                     console.error("Error procesando timeline:", e);
                 }
             });
@@ -722,7 +718,6 @@ window.onload = function () {
     }
 
     function importSubclipsToProject(filePath, subclips) {
-        showMessage(`Importando ${subclips.length} subclip(s)...`, 'info', true);
 
         const escapeForExtendScript = (str) => {
             return str
@@ -772,9 +767,9 @@ window.onload = function () {
 
     function handleImportResult(result) {
         if (result === "success") {
-            showMessage("¡Importado con éxito!", 'success', true, 3000);
+            showMessage('', 'success');
         } else {
-            showMessage(`Error al importar: ${result}`, 'error', true, 6000);
+            showMessage(t('No se pudo importar: {0}', t(String(result).replace(/^Error: /, ''))), 'error', true, 6000);
         }
     }
 
@@ -812,7 +807,6 @@ window.onload = function () {
 
         const executeBatchImport = (playheadTime) => {
             if (host === 'premiere') {
-                showMessage(`Importando ${totalFiles} archivo(s) a Premiere...`, 'info', true);
 
                 const fileListJSON = JSON.stringify(uniqueFilesToImport);
                 const escapedJSON = escapeForExtendScript(fileListJSON);
@@ -837,11 +831,7 @@ window.onload = function () {
 
                 function importNext(index) {
                     if (index >= totalFiles) {
-                        let finalMessage = `¡Importación a AE completada! (${importedCount} archivos)`;
-                        if (errorCount > 0) {
-                            finalMessage = `Importación a AE completada (${importedCount} archivos, ${errorCount} errores)`;
-                        }
-                        showMessage(finalMessage.replace('AE', host === 'photoshop' ? 'Photoshop' : 'AE'),
+                        showMessage(errorCount > 0 ? t('Importados: {0}. No se pudieron: {1}', importedCount, errorCount) : t('Importados: {0}', importedCount),
                                     errorCount > 0 ? 'warning' : 'success', true, 3000);
                         return;
                     }
@@ -850,7 +840,6 @@ window.onload = function () {
                     const fileListJSON = JSON.stringify([fileToImport]);
                     const escapedJSON = escapeForExtendScript(fileListJSON);
 
-                    showMessage(`Importando ${index + 1} de ${totalFiles} a ${host === 'photoshop' ? 'Photoshop' : 'AE'}...`, 'info', true);
 
                     runImportScript(
                         `importFiles("${escapedJSON}", ${shouldAddToTimeline}, ${playheadTime}, ${shouldImportImages}, ${escapedBinName})`,
@@ -881,11 +870,11 @@ window.onload = function () {
                         console.log("Timeline activa encontrada (Batch). Playhead:", timelineInfo.playheadTime);
                         executeBatchImport(timelineInfo.playheadTime);
                     } else {
-                        showMessage("Error: No hay secuencia/composición activa.", 'error', true, 5000);
+                        showMessage(t("No hay una secuencia o composición activa"), 'error', true, 5000);
                         console.error("No timeline activa");
                     }
                 } catch (e) {
-                    showMessage(`Error al procesar timeline: ${e.message}`, 'error', true, 5000);
+                    showMessage(t('No se pudo leer la línea de tiempo: {0}', e.message), 'error', true, 5000);
                     console.error("Error procesando timeline:", e);
                 }
             });
@@ -902,7 +891,7 @@ window.onload = function () {
         const fs = window.cep && window.cep.fs;
         if (DowPPlatform.isMac() && fs && typeof fs.showOpenDialogEx === 'function') {
             try {
-                const res = fs.showOpenDialogEx(false, false, "Selecciona DowP.app", "/Applications", ["app"]);
+                const res = fs.showOpenDialogEx(false, false, t("Selecciona {0}", "DowP.app"), "/Applications", ["app"]);
                 if (res && res.err === 0 && res.data && res.data.length > 0) {
                     callback(res.data[0]);
                     return;
@@ -921,11 +910,11 @@ window.onload = function () {
 
     async function setDowPPath() {
         clearUpdateNotice();
-        showMessage(`Selecciona ${DowPPlatform.targetLabel()}`, 'info', true);
+        showMessage(t('Selecciona {0}', DowPPlatform.targetLabel()), 'info', true);
         pickDowPPath(async (result) => {
             if (result && result.indexOf("error:") === 0) {
                 console.error(`[DowP] Error en el selector de ruta: ${result}`);
-                showMessage(`No se pudo abrir el selector (${result.substring(6).trim()}).`, 'error', true, 6000);
+                showMessage(t('No se pudo abrir el selector ({0}).', result.substring(6).trim()), 'error', true, 6000);
                 return;
             }
             if (result && result !== "cancel") {
@@ -934,21 +923,22 @@ window.onload = function () {
                 result = DowPPlatform.normalizeTarget(result);
 
                 if (!DowPPlatform.pathExists(result)) {
-                    showMessage(`No se encontro ${DowPPlatform.targetLabel()} en esa ruta.`, 'error', true, 5000);
+                    showMessage(t('No se encontró {0} en esa ruta.', DowPPlatform.targetLabel()), 'error', true, 5000);
                     return;
                 }
 
                 const saved = await storage.setDowpPath(result);
                 if (saved) {
-                    showMessage(`Ruta guardada correctamente.`, 'success', true, 3000);
-                    btnLaunch.classList.remove('is-disabled');
+                    showMessage(t('Ruta guardada.'), 'success', true, 3000);
+                    showSettings();
                     setState('disconnected');
                     connectToServer();
                 } else {
-                    showMessage(`Error al guardar la configuración.`, 'error', true, 5000);
+                    showMessage(t('No se pudieron guardar los ajustes.'), 'error', true, 5000);
                 }
             } else {
-                showMessage("Configuración cancelada.", 'warning', true, 3000);
+                showMessage("", 'info');
+                isShowingPersistentMessage = false;
             }
         });
     }
@@ -957,7 +947,8 @@ window.onload = function () {
         clearUpdateNotice();
         const path = await storage.getDowpPath();
         if (!path) {
-            showMessage("Primero configura la ruta de DowP con el icono ⚙️.", 'error', true, 5000);
+            showMessage(t("Indica en Ajustes dónde está DowP."), 'error', true, 5000);
+            dropWaiting();
             return;
         }
 
@@ -965,6 +956,7 @@ window.onload = function () {
         connectionState.attemptCount = 0;
         connectionState.isLaunching = true;
         setState('launching');
+        setLinkButtonState('connecting');
 
         // El lanzamiento vive en la capa CEP (Node / cep.process), no en
         // ExtendScript: es el unico camino que existe en macOS, y de paso
@@ -979,8 +971,9 @@ window.onload = function () {
             connectionState.isLaunching = false;
             resetConnectionState();
             setState('disconnected');
-            setLaunchButtonState('closed');
-            showMessage(`No se pudo abrir DowP (${detail}). Revisa la ruta con la rueda dentada.`, 'error', true, 8000);
+            setLinkButtonState('disconnected');
+            dropWaiting();
+            showMessage(t('No se pudo abrir DowP ({0}). Revisa su ruta en Ajustes.', detail), 'error', true, 8000);
         });
 
         setTimeout(() => {
@@ -992,7 +985,8 @@ window.onload = function () {
         setTimeout(() => {
             if (connectionState.isLaunching) {
                 connectionState.isLaunching = false;
-                showMessage("Timeout al iniciar DowP. Verifica que la ruta sea correcta.", 'error', true, 8000);
+                dropWaiting();
+                showMessage(t("DowP tarda demasiado en abrir. Revisa su ruta en Ajustes."), 'error', true, 8000);
                 setState('disconnected');
                 resetConnectionState();
             }
@@ -1097,17 +1091,36 @@ window.onload = function () {
     function timelineLabels(hasTarget, targetName) {
         if (isPhotoshopHost()) {
             return hasTarget
-                ? (targetName ? `Colocar en: ${targetName}` : 'Colocar en el documento activo')
-                : 'No hay ningún documento abierto (se abrirá uno nuevo)';
+                ? (targetName ? t('Colocar en: {0}', targetName) : t('Colocar en el documento activo'))
+                : t('No hay ningún documento abierto (se abrirá uno nuevo)');
         }
         return hasTarget
-            ? (targetName ? `Añadir a: ${targetName}` : 'Añadir a la línea de tiempo activa')
-            : 'No hay una secuencia/composición activa';
+            ? (targetName ? t('Añadir a: {0}', targetName) : t('Añadir a la línea de tiempo activa'))
+            : t('No hay una secuencia o composición activa');
+    }
+
+    // El tono de la interfaz del programa (mas oscuro, oscuro o claro). Se vuelve a mirar cada segundo ademas de con el
+    // aviso de Adobe, que no todas las versiones mandan.
+    let hostColor = '';
+    function followHostTheme() {
+        let c;
+        try { c = JSON.parse(window.__adobe_cep__.getHostEnvironment()).appSkinInfo.panelBackgroundColor.color; } catch (e) { return; }
+        if (!c || !(c.alpha > 0)) return;
+        const rgb = [c.red, c.green, c.blue].map(Math.round);
+        if (rgb.some((v) => !(v >= 0 && v <= 255)) || rgb.join() === hostColor) return;
+        hostColor = rgb.join();
+        // El tema mas oscuro se anuncia como 30,30,30 y se pinta en 29,29,29.
+        const real = hostColor === '30,30,30' ? '29,29,29' : hostColor;
+        document.documentElement.style.setProperty('--back', `rgb(${real})`);
+        document.documentElement.classList.toggle('light', rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114 > 140);
+        console.log(`[DowP] Color de la interfaz de ${thisAppIdentifier}: ${hostColor}`);
+        sendLogToDowP(`Color de la interfaz de ${thisAppIdentifier}: ${hostColor}`);
     }
 
     function applyHostUiMode() {
         if (isPhotoshopHost() && importImagesContainer) {
             importImagesContainer.style.display = 'none';
+            Array.prototype.forEach.call(document.querySelectorAll('.no-photoshop'), (el) => { el.hidden = true; });
         }
     }
 
@@ -1270,6 +1283,7 @@ window.onload = function () {
         // sincronizar con el estado del host (ver updateTimelineState).
         if (!suppressIntentUpdate) {
             userWantsTimeline = isChecked;
+            saveSetting('timeline_' + thisAppIdentifier, isChecked);
         }
 
         importImagesCheckbox.disabled = !isChecked;
@@ -1290,8 +1304,11 @@ window.onload = function () {
             addToTimelineContainer.classList.remove('is-active');
             importImagesContainer.classList.add('is-disabled');
             if (importImagesCheckbox.checked) {
+                const previousSuppress = suppressIntentUpdate;  // apagarla en cascada no es elegir
+                suppressIntentUpdate = true;
                 importImagesCheckbox.checked = false;
                 importImagesCheckbox.dispatchEvent(new Event('change'));
+                suppressIntentUpdate = previousSuppress;
             }
         }
         setTimelineActiveState(lastTimelineState, { strong: isChecked });
@@ -1300,6 +1317,7 @@ window.onload = function () {
     importImagesCheckbox.addEventListener('change', () => {
         if (!suppressIntentUpdate) {
             userWantsImages = importImagesCheckbox.checked;
+            saveSetting('images_' + thisAppIdentifier, userWantsImages);
         }
         if (importImagesCheckbox.checked) {
             importImagesContainer.classList.add('is-active');
@@ -1326,9 +1344,8 @@ window.onload = function () {
         }
         isUpdateNoticeActive = true;
 
-        logArea.innerHTML =
-            `⚠ Panel v${CURRENT_EXTENSION_VERSION} · DowP v${appVersion}. ` +
-            `Reinstala el panel desde Ajustes &gt; Integraciones.`;
+        logArea.textContent = t("El panel es de otra versión ({0}) que DowP ({1}). Reinstálalo en DowP, en Ajustes > Integraciones.", CURRENT_EXTENSION_VERSION, appVersion);
+        logArea.className = 'warning';
 
         updateNoticeTimeout = setTimeout(() => {
             if (isUpdateNoticeActive) {
@@ -1337,14 +1354,52 @@ window.onload = function () {
         }, 20000);
     }
 
-    function sendSelectionToDowP() {
+    // La seleccion que espera a que DowP abra.
+    let waitingToSend = null;
+    function deliver() {
+        if (!waitingToSend) return;
+        const { items, skipped, unsaved } = waitingToSend;
+        waitingToSend = null;
+        socket.emit('adobe_push_files', {
+            items: items,
+            skipped: skipped,
+            // Compatibilidad: solo las rutas, para cualquier consumidor viejo.
+            files: items.map((it) => it.path)
+        });
+        pulse(btnSendToDowp, 'done');
+        if (skipped.length > 0) {
+            showMessage(t('Enviados a DowP: {0}', items.length) + '. ' + t('Sin enviar: {0}', skipped.join(' | ')), 'warning', true, 8000);
+            sendLogToDowP(`Elementos no enviados: ${skipped.join(' | ')}`, 'warning');
+        } else if (unsaved) {
+            showMessage(t('Se envió la última versión guardada. Los cambios sin guardar no van.'), 'notice', true, 6000);
+        } else {
+            showMessage('');
+        }
+    }
+
+    function dropWaiting() {
+        if (!waitingToSend) return;
+        waitingToSend = null;
+        pulse(btnSendToDowp, 'fail');
+    }
+
+    // Clic derecho en el boton de DowP: lo abre o lo trae delante. Lanzarlo otra vez solo activa su ventana.
+    async function showDowP() {
         if (!socket || !socket.connected) {
-            showMessage("Error: No hay conexión con DowP.", 'error', true, 3000);
+            if (!connectionState.isLaunching) launchDowP();
             return;
         }
+        const path = await storage.getDowpPath();
+        if (!path) {
+            showMessage(t("Indica en Ajustes dónde está DowP."), 'error', true, 5000);
+            return;
+        }
+        DowPPlatform.launch(path, thisAppIdentifier, csInterface, (ok, detail) => {
+            if (!ok) showMessage(t('No se pudo abrir DowP ({0}). Revisa su ruta en Ajustes.', detail), 'error', true, 8000);
+        });
+    }
 
-        showMessage("Buscando archivos seleccionados...", 'info');
-
+    function sendSelectionToDowP() {
         csInterface.evalScript('getSelectionForDowP()', (result) => {
             try {
                 const parsed = JSON.parse(result);
@@ -1355,33 +1410,186 @@ window.onload = function () {
                     if (skipped.length > 0) {
                         // No se manda nada, pero el usuario tenia algo seleccionado: hay
                         // que decirle POR QUE, en vez de un "nada seleccionado" enganoso.
-                        showMessage(`No se pudo enviar nada: ${skipped.join(' | ')}`, 'warning', true, 8000);
+                        pulse(btnSendToDowp, 'fail');
+                        showMessage(t('No se pudo enviar nada: {0}', skipped.join(' | ')), 'warning', true, 8000);
                         sendLogToDowP(`Seleccion descartada: ${skipped.join(' | ')}`, 'warning');
                     } else {
-                        showMessage("⚠️ Nada seleccionado en Timeline o Proyecto.", 'warning', true, 3000);
+                        pulse(btnSendToDowp, 'fail');
+                        showMessage(t("No hay nada seleccionado en la línea de tiempo ni en el proyecto."), 'warning', true, 3000);
                     }
                     return;
                 }
 
-                socket.emit('adobe_push_files', {
-                    items: items,
-                    skipped: skipped,
-                    // Compatibilidad: solo las rutas, para cualquier consumidor viejo.
-                    files: items.map((it) => it.path)
-                });
-
-                const trimmed = items.filter((it) => it.hasTrim).length;
-                let msg = `🚀 Enviados ${items.length} elemento(s)`;
-                if (trimmed > 0) msg += ` (${trimmed} con corte)`;
-                if (skipped.length > 0) msg += `. Sin enviar: ${skipped.join(' | ')}`;
-                showMessage(msg, skipped.length > 0 ? 'warning' : 'success', true, skipped.length > 0 ? 8000 : 4000);
-
-                if (skipped.length > 0) {
-                    sendLogToDowP(`Elementos no enviados: ${skipped.join(' | ')}`, 'warning');
+                waitingToSend = { items: items, skipped: skipped, unsaved: parsed.unsaved };
+                if (socket && socket.connected) deliver();
+                else {
+                    pulse(btnSendToDowp, 'busy');
+                    if (!connectionState.isLaunching) launchDowP();
                 }
             } catch (e) {
                 console.error("Error al parsear la seleccion:", e, result);
-                showMessage("Error al leer selección: " + e.message, 'error', true, 4000);
+                showMessage(t("No se pudo leer la selección: {0}", e.message), 'error', true, 4000);
+            }
+        });
+    }
+
+    // ── Pegar ───────────────────────────────────────────────────────────
+    // Imagenes copiadas (del navegador, una captura...) y archivos de medios copiados. Los enlaces
+    // no: para descargar estan DowP y su lanzador.
+    const MEDIA = /\.(mp3|m4a|wav|flac|aac|ogg|opus|weba|aif|aiff|wma|mp4|mkv|webm|mov|avi|flv|wmv|m4v|mpg|mpeg|mts|m2ts|mxf|3gp|ts|jpg|jpeg|png|gif|bmp|tiff|tif|webp|avif|heic|heif|psd|psb|svg|ico|tga|exr|dpx|ai|eps)$/i;
+
+    function hostCall(script) {
+        return new Promise((resolve) => csInterface.evalScript(script, resolve));
+    }
+
+    // Donde guardar lo pegado: { folder, unsaved }
+    async function pasteFolder() {
+        if (config.pasteFolder) return { folder: config.pasteFolder, unsaved: false };
+        const place = JSON.parse(await hostCall('getProjectPlace()'));
+        const base = place.project || DowPPlatform.join(place.documents, 'DowP');
+        return { folder: DowPPlatform.join(base, t('Pegados')), unsaved: !place.project };
+    }
+
+    async function pasteClipboard() {
+        if (pasting) return;
+        pasting = true;
+        clearUpdateNotice();
+        showMessage('', 'info');
+        pulse(btnPaste, 'busy');
+        const fail = (text, type) => {
+            pulse(btnPaste, 'fail');
+            showMessage(text, type || 'warning', true, 5000);
+        };
+        try {
+            const { folder, unsaved } = await pasteFolder();
+            const two = (n) => ('0' + n).slice(-2), d = new Date();
+            const name = `${t('Pegado')} ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}.${two(d.getMinutes())}.${two(d.getSeconds())}.png`;
+            const found = await new Promise((resolve, reject) => DowPPlatform.readClipboard(
+                DowPPlatform.freeName(folder, name), (error, result) => error ? reject(new Error(error)) : resolve(result)));
+
+            if (!found.saved && !found.files.length) return fail(t('No hay ninguna imagen ni archivo copiado'));
+            const media = found.files.filter((f) => MEDIA.test(f));
+            if (!found.saved && !media.length) return fail(t('Lo copiado no es un video, audio o imagen'));
+
+            const files = found.saved ? [found.saved] : media.map((f) => DowPPlatform.keepFile(f, folder));
+            const toTimeline = config.pasteTimeline !== false;
+            const info = toTimeline ? JSON.parse(await hostCall('getActiveTimelineInfo()')) : {};
+            const list = JSON.stringify(JSON.stringify(files));
+            const result = await new Promise((resolve) => runImportScript(
+                `importFiles(${list}, ${Boolean(info.hasActiveTimeline)}, ${info.playheadTime || 0}, true, null, true)`, resolve));
+            sendLogToDowP(`Pegado: ${files.join(' | ')} -> ${result}`, result === 'success' ? 'info' : 'error');
+            if (result !== 'success') {
+                handleImportResult(result);
+            } else if (found.saved && unsaved) {
+                showMessage(t('Pegado. El proyecto aún no está guardado: la imagen está en {0}', folder), 'notice', true, 8000);
+            }
+        } catch (e) {
+            console.error('[DowP] Pegar:', e);
+            fail(t('No se pudo pegar: {0}', e.message), 'error');
+        } finally {
+            pasting = false;
+        }
+    }
+
+    // ── Ajustes ─────────────────────────────────────────────────────────
+    const byId = (id) => document.getElementById(id);
+
+    async function loadSettings() {
+        const keys = Object.keys(config).concat(['timeline_' + thisAppIdentifier, 'images_' + thisAppIdentifier]);
+        try {
+            const saved = JSON.parse(await hostCall(`loadAllConfig(${JSON.stringify(keys)})`));
+            Object.keys(config).forEach((key) => { config[key] = saved[key]; });
+            userWantsTimeline = saved[keys[keys.length - 2]] === true;
+            userWantsImages = saved[keys[keys.length - 1]] === true;
+        } catch (e) {
+            console.error('[DowP] No se pudieron leer los ajustes:', e);
+        }
+        showSettings();
+    }
+
+    function saveSetting(key, value) {
+        if (key in config) config[key] = value;
+        csInterface.evalScript(`saveConfig(${JSON.stringify(key)}, ${JSON.stringify(value)})`, (result) => {
+            if (result !== 'success') showMessage(t('No se pudieron guardar los ajustes.'), 'error', true, 5000);
+        });
+    }
+
+    function showVersions() {
+        const old = appVersion && appVersion !== CURRENT_EXTENSION_VERSION;
+        byId('versions').textContent = old
+            ? t("El panel es de otra versión ({0}) que DowP ({1}). Reinstálalo en DowP, en Ajustes > Integraciones.", CURRENT_EXTENSION_VERSION, appVersion)
+            : t('Versión del panel: {0}', CURRENT_EXTENSION_VERSION);
+        byId('versions').className = old ? 'warning' : '';
+    }
+
+    function showPath(id, path) {
+        byId(id).textContent = path;
+        byId(id).title = path;
+    }
+
+    function showSettings() {
+        byId('paste-project').checked = !config.pasteFolder;
+        byId('paste-fixed').checked = Boolean(config.pasteFolder);
+        showPath('paste-folder', config.pasteFolder || t('En la carpeta «{0}»', t('Pegados')));
+        byId('paste-timeline').checked = config.pasteTimeline !== false;
+        byId('bin-name').value = config.binName || 'DowP Imports';
+        byId('auto-link').checked = config.autoLink === true;
+        showPath('dowp-path', knownDowpPath || t('No se ha encontrado DowP'));
+        showVersions();
+    }
+
+    function toggleSettings(open) {
+        if (open) showSettings();
+        byId('settings-view').hidden = !open;
+        byId('main-view').hidden = open;
+    }
+
+    async function choosePasteFolder() {
+        const folder = await hostCall(`chooseFolder(${JSON.stringify(t('Dónde guardar las imágenes pegadas'))})`);
+        if (folder && folder.indexOf('EvalScript') !== 0) saveSetting('pasteFolder', folder);
+        showSettings();
+    }
+
+    function setUpPanel() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-icon]'), (el) => setIcon(el, el.dataset.icon));
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+            const text = walker.currentNode.nodeValue.trim();
+            if (text && walker.currentNode.parentNode.tagName !== 'SCRIPT') walker.currentNode.nodeValue = t(text);
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('[title]'), (el) => {
+            el.title = DowPPlatform.isMac() ? t(el.title).replace('Ctrl+V', 'Cmd+V') : t(el.title);
+        });
+        [btnPaste, btnSendToDowp, btnLink].forEach((button) => button.insertAdjacentHTML('beforeend', `<span class="mark">${DowPIcons.check_circle}</span>`));
+        updateStatusIndicator();
+
+        byId('btn-back').onclick = () => toggleSettings(false);
+        byId('btn-paste').onclick = pasteClipboard;
+        byId('paste-project').onchange = () => { saveSetting('pasteFolder', ''); showSettings(); };
+        byId('paste-fixed').onchange = choosePasteFolder;
+        byId('btn-paste-folder').onclick = choosePasteFolder;
+        byId('paste-timeline').onchange = (e) => saveSetting('pasteTimeline', e.target.checked);
+        byId('auto-link').onchange = (e) => saveSetting('autoLink', e.target.checked);
+        byId('bin-name').onchange = (e) => { saveSetting('binName', e.target.value.trim()); showSettings(); };
+        byId('btn-browse').onclick = () => { toggleSettings(false); setDowPPath(); };
+        byId('btn-find').onclick = async () => {
+            const path = await autoDetectDowP();
+            if (path) await storage.setDowpPath(path);
+            showSettings();
+            if (!path) showPath('dowp-path', t('No está en las carpetas habituales'));
+        };
+
+        // El editor se queda con Ctrl+V salvo que el panel lo pida: 86 es la V en Windows y 9 en macOS.
+        try {
+            csInterface.registerKeyEventsInterest(JSON.stringify(DowPPlatform.isMac()
+                ? [{ keyCode: 9, metaKey: true }] : [{ keyCode: 86, ctrlKey: true }]));
+        } catch (e) { }
+        document.addEventListener('keydown', (e) => {
+            const field = e.target.tagName === 'INPUT' && e.target.type === 'text';
+            if (e.key === 'Escape' && !byId('settings-view').hidden) toggleSettings(false);
+            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'v' && !field) {
+                e.preventDefault();
+                pasteClipboard();
             }
         });
     }
@@ -1411,6 +1619,16 @@ window.onload = function () {
         });
     }
 
+    // Con DowP cerrado solo se pregunta si ya contesta; conectar de verdad, cuando conteste.
+    let lookingForDowP = false;
+    function lookForDowP() {
+        if (lookingForDowP || connectionState.isLaunching || connectionState.isConnecting) return;
+        lookingForDowP = true;
+        fetch(serverUrl + '/api/vegas/status', { mode: 'no-cors', cache: 'no-store' })
+            .then(() => { if (!socket || !socket.connected) connectToServer(true); }, () => { })
+            .then(() => setTimeout(() => { lookingForDowP = false; }, 2500));
+    }
+
     async function initializeApp() {
         isUpdateNoticeActive = false;
         csInterface.evalScript('getHostAppName()', async (result) => {
@@ -1423,6 +1641,7 @@ window.onload = function () {
             // lanzamiento hay disponible (critico al depurar en macOS).
             applyHostUiMode();
             makePhotoshopPersistent();
+            await loadSettings();
 
             const launcher = DowPPlatform.hasNode()
                 ? 'node'
@@ -1440,7 +1659,7 @@ window.onload = function () {
                     dowpPath = detectedPath;
                     const saved = await storage.setDowpPath(dowpPath);
                     if (saved) {
-                        showMessage("✓ DowP detectado automaticamente", 'success', true, 3000);
+                        showMessage(t("DowP encontrado"), 'success', true, 3000);
                         setState('disconnected');
                         setLinkButtonState('disconnected');
                         connectToServer();
@@ -1450,7 +1669,6 @@ window.onload = function () {
                     // conectar nos manda su ruta (evento dowp_path) y se habilita.
                     setState('unconfigured');
                     setLinkButtonState('disconnected');
-                    btnLaunch.classList.add('is-disabled');
                     connectToServer();
                 }
             } else {
@@ -1463,14 +1681,12 @@ window.onload = function () {
 
             // ✅ CRÍTICO: Intervalo de mantenimiento MÁS CONSERVADOR
             setInterval(() => {
-                // ✅ BLOQUEADO: No reconectar automáticamente si ya fallamos 3 veces
                 if (!socket || !socket.connected) {
-                    // NO hacer nada automáticamente, solo actualizar UI
                     if (!connectionState.isLaunching) {
                         setState('dowp-closed');
                         setLinkButtonState('disconnected');
-                        setLaunchButtonState('closed');
                     }
+                    lookForDowP();
                 } else {
                     socket.emit('get_active_target');
 
@@ -1479,6 +1695,7 @@ window.onload = function () {
                     }
                 }
 
+                followHostTheme();
                 if (!checkingTimeline) {
                     checkActiveTimeline();
                 }
@@ -1486,10 +1703,13 @@ window.onload = function () {
         });
     }
 
-    btnLink.onclick = linkToThisApp;
-    btnLaunch.onclick = launchDowP;
-    btnSettings.onclick = setDowPPath;
+    btnLink.onclick = () => (socket && socket.connected ? linkToThisApp : launchDowP)();
+    btnLink.oncontextmenu = (event) => { event.preventDefault(); showDowP(); };
+    btnSettings.onclick = () => toggleSettings(true);
     btnSendToDowp.onclick = sendSelectionToDowP;
+    followHostTheme();
+    csInterface.addEventListener('com.adobe.csxs.events.ThemeColorChanged', followHostTheme);
+    setUpPanel();
     initializeApp();
 };
 

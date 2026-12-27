@@ -1,9 +1,13 @@
 Lanzador de DowP (Windows; macOS escrito pero sin probar y sin compilar).
-Descarga enlaces y convierte archivos con el motor de DowP. Búsqueda, comprimir y lo demás: todavía no hacen nada.
+Descarga enlaces, convierte archivos y busca en tus medios, con el motor de DowP.
 
 Abrir:      DowP_Quick.exe, junto a DowP.exe   (queda en la bandeja)
+Activar:    en DowP, Ajustes > General, o en el aviso de la primera vez. "Iniciar con el sistema" lo guarda Windows
+            (core/quick_launcher/startup.py). Abrir DowP también lo abre. "Salir" lo cierra hasta entonces.
 Atajo:      Ctrl+Alt+D (Control+Opción+D en Mac). Se cambia con clic derecho en la bandeja o en DowP.
             Todos están en DowP: Ajustes > Atajos de teclado > Lanzador; se aplican al momento.
+Mover:      arrastra los puntos de la izquierda, o cualquier hueco libre. Recuerda el sitio; doble clic en los
+            puntos la devuelve al suyo. Si no cabe al crecer, sube, y al encoger vuelve.
 Modos:      Enter descarga en "Mejor compatible". Tab abre el panel de opciones; flechas para
             elegir, Enter descarga, Tab lo cierra con lo elegido y Esc lo cierra sin cambiar nada.
 Botones:    Recortar (Ctrl+1), Solo audio (Ctrl+2), Miniatura (Ctrl+3).
@@ -13,7 +17,22 @@ Convertir:  en el panel, flecha izquierda desde cualquier calidad (derecha vuelv
             Enter elige y vuelve a las calidades; el siguiente Enter descarga.
             MP4, MOV y MKV no pierden calidad si el códec cabe. Los de edición enseñan lo que pesarán.
             Queda solo el convertido; si la conversión falla, queda lo descargado y se avisa.
-            Con un archivo soltado o pegado en la barra: Tab o "Convertir". El original no se toca.
+            Con un archivo en la barra: Tab o "Convertir". El original no se toca.
+Archivos:   uno tuyo entra en la barra de tres formas: seleccionado en el Explorador (o el Finder) al pulsar el
+            atajo, arrastrado desde fuera, o copiado y pegado. Uno a la vez, y que sea video, audio o imagen; si no, avisa.
+            Un clic fuera cierra la barra al soltar el botón: si traes algo arrastrando hasta ella, no se cierra.
+            En Mac, leer la selección pide permiso una vez y, al empaquetarlo, NSAppleEventsUsageDescription en Info.plist.
+Medios:     escribe un nombre y salen los del Gestor de Medios (carpetas y colecciones) y lo descargado.
+            Separados en Favoritos, Subclips, Colecciones, Carpetas y Descargas: cada uno sale una vez, en el
+            primero que le toque, y a la derecha dice en qué más está. Con la caja vacía, flecha abajo enseña
+            los favoritos y lo último descargado.
+            Un clic marca; Enter o doble clic lo envía al editor conectado, o lo abre si no hay; se arrastra a la
+            línea de tiempo; Tab lo convierte. Clic en la miniatura o Ctrl+P: lo reproduce ahí mismo.
+            Clic derecho: lo demás, y ponerlo en Favoritos o en una colección (lo escribe DowP si está abierto).
+            Tijera o Ctrl+1: lo recorta. Con editor, Enter le envía el original con el tramo marcado, sin crear
+            nada (el botón de descarga lo guarda aparte); sin editor, lo guarda en Subclips. Esc vuelve a la lista.
+            Funciona con DowP cerrado: el índice es del lanzador
+            (cache/quick_media.db) y se pone al día al buscar, como mucho cada 30 segundos. No busca en internet.
 Audio:      "Mejor compatible" baja M4A (o MP3/WAV) sin convertir; si el sitio no tiene, convierte a M4A.
             "Máxima calidad" baja la mejor pista tal cual: puede no abrir en tu editor.
 Etiqueta:   junto a los botones se lee el modo solo si no es el habitual (720p, Máx.…).
@@ -45,7 +64,7 @@ La configuración y los componentes (yt-dlp, ffmpeg) sí son los de DowP en el u
 Compilar:   python build_cross_platform.py desde app   (compila DowP, el actualizador y el lanzador en app/dist/DowP)
 
 Archivos:   dowp_quick.py (ventana), clip.py (recorte),
-            downloads.py (cola y filas),
+            downloads.py (cola y filas), media.py (lista de medios; su índice, core/quick_launcher/media_index.py),
             app/src/core/quick_launcher/ (descarga, convert.py = conversiones, atajo, ajustes, registro y avisos con DowP)
 Pruebas:    en app/tests/launcher
             python test_convert.py   (cada conversión, con ffmpeg de verdad)

@@ -81,6 +81,8 @@ class DownloaderMaster:
         url = request_data.get("url")
         if not url:
             return False, "No URL provided"
+        from core.utils.editor_audio import adapt_audio
+        adapt_audio(request_data)
 
         # Miniaturas sueltas: se conservan si el usuario las pidió. La cola de Proceso
         # Avanzado decide eso con su modo de miniaturas en lote y lo manda en

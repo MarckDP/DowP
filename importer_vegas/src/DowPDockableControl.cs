@@ -1,352 +1,595 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.IO;
 using System.Windows.Forms;
 using ScriptPortal.Vegas;
 
 namespace DowPImporter
 {
+    /// <summary>El panel. Mismo aspecto y mismos ajustes que el de Adobe (importer_adobe).</summary>
     public class DowPDockableControl : DockableControl
     {
-        // Controles de interfaz
-        private Panel pnlStatusDot;
-        private Label lblConnection;
-        private Button btnLaunchDowP;
-        private Button btnCheckConnection;
-        private Button btnSendToDowP;
-        private CheckBox chkAddToTimeline;
-        private CheckBox chkImportImages;
-        private Label lblLog;
-        private ToolTip toolTip;
+        // El fondo es el de VEGAS, para que el panel se camufle con él.
+        internal static readonly Color Back = Color.FromArgb(45, 45, 45), Raised = Color.FromArgb(57, 57, 57), Hover = Color.FromArgb(74, 74, 74),
+            Line = Color.FromArgb(72, 72, 72), Text1 = Color.FromArgb(224, 224, 224), Text2 = Color.FromArgb(204, 204, 204), Dim = Color.FromArgb(160, 160, 160),
+            Accent = Color.FromArgb(185, 230, 64), Good = Color.FromArgb(64, 214, 107), Warn = Color.FromArgb(216, 201, 74), Bad = Color.FromArgb(255, 107, 95);
 
-        public bool AddToTimeline => chkAddToTimeline.Checked;
-        public bool ImportImages => chkImportImages.Checked;
+        private readonly Vegas appVegas;
+        private readonly ToolTip toolTip = new ToolTip();
+        private readonly Timer poll = new Timer { Interval = 3000 };
+        private readonly Panel mainView = new Panel(), settingsView = new Panel { Visible = false, AutoScroll = true };
+        private readonly List<Control> settings = new List<Control>();
+        private Label lblLog, lblTitle, lblPasteFolder, lblDowPPath, lblVersion;
+        private PanelButton btnSettings, btnPaste, btnSend, btnLink, btnTimeline, btnImages, btnBack, btnFolder, btnFind, btnBrowse;
+        private RadioButton optProject, optFixed;
+        private CheckBox chkPasteTimeline, chkAutoLink;
+        private TextBox txtBin;
+        private readonly Timer clearLog = new Timer();
+        private Color dotColor = Bad;
+        private Rectangle dot;
+        private Font bold;
+        private bool filling;
+
+        // Se leen desde el hilo que atiende a DowP: no se le pregunta al control.
+        public bool AddToTimeline { get; private set; }
+        public bool ImportImages { get; private set; }
         public bool IsConnected { get; private set; }
         public bool IsLinked { get; private set; }
 
         public event EventHandler SendToDowPRequested;
         public event EventHandler ToggleLinkRequested;
-
-        private readonly Vegas appVegas;
+        public event EventHandler PasteRequested;
+        public event EventHandler CheckRequested;
 
         public DowPDockableControl(Vegas vegas) : base("DowPImporterDock")
         {
             appVegas = vegas;
             DisplayName = "DowP Importer";
             DefaultDockWindowStyle = DockWindowStyle.Docked;
-            DefaultFloatingSize = new Size(300, 260);
-            MinimumSize = new Size(260, 220);
+            DefaultFloatingSize = new Size(270, 110);
+            MinimumSize = new Size(46, 46);
+            BackColor = Back;
+            ForeColor = Text1;
+            Font = new Font("Segoe UI", 9F);
+            bold = new Font(Font, FontStyle.Bold);
+            AddToTimeline = PanelConfig.Flag("timeline_vegas", true);
+            ImportImages = PanelConfig.Flag("images_vegas", true);
 
-            InitializeUI();
+            BuildMain();
+            BuildSettings();
+            Controls.Add(mainView);
+            Controls.Add(settingsView);
+            settingsView.HandleCreated += (s, e) => SetWindowTheme(settingsView.Handle, "DarkMode_Explorer", null); // su barra, oscura
+            SetLinkedState(false, false);
+            poll.Tick += (s, e) => CheckRequested?.Invoke(this, EventArgs.Empty);
+            poll.Start();
+            clearLog.Tick += (s, e) => { clearLog.Stop(); lblLog.Text = keptLog; };
         }
 
-        private void InitializeUI()
+        protected override void Dispose(bool disposing)
         {
-            // Tooltip manager global
-            toolTip = new ToolTip();
+            ReleaseKeyboard();
+            if (disposing) { poll.Dispose(); clearLog.Dispose(); toolTip.Dispose(); bold.Dispose(); }
+            base.Dispose(disposing);
+        }
 
-            // Configuración del contenedor principal
-            BackColor = Color.FromArgb(30, 30, 30);
-            ForeColor = Color.FromArgb(225, 225, 225);
-            Font = new Font("Segoe UI", 9F, FontStyle.Regular);
-            AutoScroll = true;
+        [System.Runtime.InteropServices.DllImport("uxtheme.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        private static extern int SetWindowTheme(IntPtr window, string app, string ids);
 
-            FlowLayoutPanel flow = new FlowLayoutPanel
+        // --- La vista normal ---
+
+        private void BuildMain()
+        {
+            mainView.Paint += (s, e) =>
             {
-                Dock = DockStyle.Fill,
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents = false,
-                Padding = new Padding(12),
-                AutoScroll = true,
-                BackColor = BackColor,
-                AutoSize = false
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var brush = new SolidBrush(dotColor)) e.Graphics.FillEllipse(brush, dot);
             };
-
-            // Barra superior de estado
-            FlowLayoutPanel statusRow = new FlowLayoutPanel
+            mainView.MouseMove += (s, e) =>
             {
-                FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
-                AutoSize = true,
-                Margin = new Padding(0, 0, 0, 10)
+                string tip = Rectangle.Inflate(dot, U(6), U(6)).Contains(e.Location) ? status : "";
+                if (toolTip.GetToolTip(mainView) != tip) toolTip.SetToolTip(mainView, tip);
             };
+            lblLog = new Label { ForeColor = Color.FromArgb(180, 180, 180) };
+            btnSettings = Icon("settings", "Ajustes", (s, e) => ShowSettings(true));
+            btnPaste = Icon("content_paste", "Importa la imagen o los archivos que copiaste (Ctrl+V)", (s, e) => PasteRequested?.Invoke(this, EventArgs.Empty));
+            btnSend = Icon("send", "Enviar selección a DowP", (s, e) => SendToDowPRequested?.Invoke(this, EventArgs.Empty));
+            btnLink = Icon("power", "Abrir DowP", (s, e) =>
+            {
+                if (IsConnected) ToggleLinkRequested?.Invoke(this, EventArgs.Empty);
+                else LaunchDowP();
+            });
+            btnLink.MouseUp += (s, e) => { if (e.Button == MouseButtons.Right) LaunchDowP(); };
+            btnTimeline = Icon("movie", "Añadir a la línea de tiempo activa", (s, e) =>
+            {
+                AddToTimeline = !AddToTimeline;
+                Remember("timeline_vegas", AddToTimeline);
+                ShowToggles();
+            });
+            btnImages = Icon("image", "Añadir también las imágenes a la línea de tiempo", (s, e) =>
+            {
+                ImportImages = !ImportImages;
+                Remember("images_vegas", ImportImages);
+                ShowToggles();
+            });
+            mainView.Controls.AddRange(new Control[] { btnPaste, btnSend, btnLink, btnTimeline, btnImages, btnSettings, lblLog });
+            ShowToggles();
+        }
 
-            pnlStatusDot = new Panel
+        private PanelButton Icon(string icon, string tip, EventHandler onClick)
+        {
+            var button = new PanelButton { IconName = icon };
+            toolTip.SetToolTip(button, Texts.T(tip));
+            button.AccessibleName = Texts.T(tip);
+            button.Click += onClick;
+            return button;
+        }
+
+        private void ShowToggles()
+        {
+            btnTimeline.On = AddToTimeline;
+            btnImages.On = AddToTimeline && ImportImages;
+            btnImages.Enabled = AddToTimeline;
+        }
+
+        private void Remember(string key, object value)
+        {
+            if (!PanelConfig.Save(key, value)) SetLog(Texts.T("No se pudieron guardar los ajustes."), Bad);
+        }
+
+        /// <summary>Medidas para la escala de la pantalla.</summary>
+        private int U(int value) { return (int)Math.Round(value * (DeviceDpi / 96.0)); }
+
+        protected override void OnLayout(LayoutEventArgs e)
+        {
+            base.OnLayout(e);
+            if (settingsView == null || btnBack == null) return;
+            mainView.Bounds = settingsView.Bounds = ClientRectangle;
+            // Una fila de iconos, que baja de línea cuando no cabe; si es más alto que ancho, en columna.
+            var buttons = new[] { btnPaste, btnSend, btnLink, btnTimeline, btnImages, btnSettings };
+            int edge = U(6), gap = U(4), size = U(30), right = ClientSize.Width - U(2), x = edge, y = edge;
+            bool column = ClientSize.Height > ClientSize.Width && ClientSize.Height >= edge + U(20) + buttons.Length * (size + gap);
+            dot = new Rectangle(x + U(2), y + U(10), U(10), U(10));
+            x += U(20);
+            if (column || x + size > right)
             {
-                Size = new Size(12, 12),
-                Margin = new Padding(2, 4, 8, 0),
-                BackColor = Color.FromArgb(231, 76, 60) // Rojo desconectado inicial
-            };
-            pnlStatusDot.Paint += (s, e) =>
+                if (column) edge = Math.Max(0, (ClientSize.Width - size) / 2);
+                dot = new Rectangle(edge + U(10), y, U(10), U(10));
+                x = edge;
+                y += U(16);
+            }
+            foreach (var button in buttons)
             {
-                e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                using (Brush b = new SolidBrush(pnlStatusDot.BackColor))
+                if (x > edge && (column || x + size > right)) { x = edge; y += size + gap; }
+                button.SetBounds(x, y, size, size);
+                x += size + gap;
+            }
+            edge = U(6);
+            lblLog.TextAlign = column ? ContentAlignment.TopCenter : ContentAlignment.TopLeft;
+            y += size + gap + U(2);
+            lblLog.SetBounds(edge, y, Math.Max(0, ClientSize.Width - 2 * edge), Math.Max(0, ClientSize.Height - y));
+            mainView.Invalidate();
+            if (settingsView.Visible) ArrangeSettings();
+        }
+
+        // --- Ajustes ---
+
+        private void BuildSettings()
+        {
+            btnBack = Icon("arrow_back", "Volver", (s, e) => ShowSettings(false));
+            btnBack.Plain = true;
+            lblTitle = new Label { Text = Texts.T("Ajustes"), Font = bold, TextAlign = ContentAlignment.MiddleLeft };
+            settingsView.Controls.Add(btnBack);
+            settingsView.Controls.Add(lblTitle);
+
+            Heading("Imágenes pegadas");
+            optProject = Option(new RadioButton(), "Junto al proyecto");
+            optFixed = Option(new RadioButton(), "Siempre en esta carpeta");
+            lblPasteFolder = Add(new Label { AutoEllipsis = true, ForeColor = Dim });
+            btnFolder = TextButton("Elegir…", (s, e) => ChoosePasteFolder());
+            chkPasteTimeline = Option(new CheckBox(), "Pegar en la línea de tiempo");
+            Heading("Al importar");
+            Add(new Label { Text = Texts.T("Carpeta en el proyecto") });
+            txtBin = Add(new TextBox { MaxLength = 60, BackColor = Raised, ForeColor = Color.White, BorderStyle = BorderStyle.FixedSingle });
+            Heading("Conexión");
+            chkAutoLink = Option(new CheckBox(), "Vincular al abrir el panel");
+            toolTip.SetToolTip(chkAutoLink, Texts.T("Si no hay otro editor vinculado"));
+            Heading("DowP");
+            lblDowPPath = Add(new Label { AutoEllipsis = true, ForeColor = Dim });
+            btnFind = TextButton("Detectar", (s, e) =>
+            {
+                string found = FindDowP(false);
+                if (found != null) Remember("dowpPath", found);
+                FillSettings();
+                if (found == null) lblDowPPath.Text = Texts.T("No está en las carpetas habituales");
+            });
+            btnBrowse = TextButton("Buscar…", (s, e) => BrowseDowP());
+            lblVersion = Add(new Label { ForeColor = Warn });
+
+            optProject.Click += (s, e) => { Remember("pasteFolder", ""); FillSettings(); };
+            optFixed.Click += (s, e) => ChoosePasteFolder();
+            chkPasteTimeline.CheckedChanged += (s, e) => { if (!filling) Remember("pasteTimeline", chkPasteTimeline.Checked); };
+            chkAutoLink.CheckedChanged += (s, e) => { if (!filling) Remember("autoLink", chkAutoLink.Checked); };
+            txtBin.Leave += (s, e) => { Remember("binName", txtBin.Text.Trim()); FillSettings(); };
+        }
+
+        private T Add<T>(T control) where T : Control
+        {
+            settings.Add(control);
+            settingsView.Controls.Add(control);
+            return control;
+        }
+
+        private void Heading(string text)
+        {
+            Add(new Label { Text = Texts.T(text), Font = bold, ForeColor = Dim, Tag = "title" });
+        }
+
+        private T Option<T>(T button, string text) where T : ButtonBase
+        {
+            button.Text = Texts.T(text);
+            button.TextAlign = ContentAlignment.TopLeft;
+            if (button is CheckBox box) box.CheckAlign = ContentAlignment.TopLeft;
+            if (button is RadioButton radio) radio.CheckAlign = ContentAlignment.TopLeft;
+            button.Cursor = Cursors.Hand;
+            return Add(button);
+        }
+
+        private PanelButton TextButton(string text, EventHandler onClick)
+        {
+            var button = new PanelButton { Label = Texts.T(text), AccessibleName = Texts.T(text) };
+            button.Click += onClick;
+            return Add(button);
+        }
+
+        private void ArrangeSettings()
+        {
+            settingsView.SuspendLayout();
+            settingsView.AutoScrollPosition = Point.Empty;
+            int edge = U(8), inner = Math.Max(U(60), ClientSize.Width - 2 * edge - SystemInformation.VerticalScrollBarWidth), y = edge;
+            btnBack.SetBounds(edge, y, U(26), U(26));
+            lblTitle.SetBounds(edge + U(32), y, inner - U(32), U(26));
+            y += U(30);
+            foreach (Control control in settings)
+            {
+                if (control is PanelButton)
                 {
-                    e.Graphics.FillEllipse(b, 0, 0, 11, 11);
+                    int wide = TextRenderer.MeasureText(((PanelButton)control).Label, Font).Width + U(18);
+                    if (control == btnBrowse) control.SetBounds(btnFind.Right + U(6), btnFind.Top, wide, U(26));
+                    else { control.SetBounds(edge, y, wide, U(26)); y += U(32); }
+                    continue;
                 }
-            };
-
-            lblConnection = new Label
-            {
-                Text = "Desconectado de DowP",
-                AutoSize = true,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(200, 200, 200)
-            };
-            statusRow.Controls.Add(pnlStatusDot);
-            statusRow.Controls.Add(lblConnection);
-            flow.Controls.Add(statusRow);
-
-            // Barra de botones de acción
-            FlowLayoutPanel actionRow = new FlowLayoutPanel
-            {
-                FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
-                AutoSize = true,
-                Margin = new Padding(0, 0, 0, 12)
-            };
-
-            btnLaunchDowP = CreateIconButton("power", "Abrir DowP", (s, e) => LaunchDowP());
-            btnCheckConnection = CreateIconButton("link", "Comprobar / Vincular conexión con DowP", (s, e) => ToggleLinkRequested?.Invoke(this, EventArgs.Empty));
-            btnSendToDowP = CreateIconButton("send", "Enviar clips seleccionados a DowP", (s, e) => SendToDowPRequested?.Invoke(this, EventArgs.Empty));
-
-            actionRow.Controls.Add(btnLaunchDowP);
-            actionRow.Controls.Add(btnCheckConnection);
-            actionRow.Controls.Add(btnSendToDowP);
-            flow.Controls.Add(actionRow);
-
-            // Checkboxes de configuración
-            chkAddToTimeline = CreateThemedCheckBox("Añadir a línea de tiempo activa", true);
-            chkImportImages = CreateThemedCheckBox("Añadir imágenes a línea de tiempo", true);
-
-            flow.Controls.Add(chkAddToTimeline);
-            flow.Controls.Add(chkImportImages);
-
-            // Mensaje informativo / Log
-            lblLog = new Label
-            {
-                Text = "Listo. Esperando conexión con DowP...",
-                AutoSize = false,
-                Size = new Size(240, 48),
-                ForeColor = Color.FromArgb(160, 160, 160),
-                Margin = new Padding(0, 8, 0, 0)
-            };
-            flow.Controls.Add(lblLog);
-
-            Controls.Add(flow);
+                bool title = (control.Tag as string) == "title", tick = control is ButtonBase;
+                if (title) y += U(8);
+                int height = control is TextBox ? control.Height
+                    : control is Label label && label.AutoEllipsis ? U(18)
+                    : TextRenderer.MeasureText(control.Text, control.Font, new Size(inner - (tick ? U(20) : 0), 0), TextFormatFlags.WordBreak).Height + U(tick ? 6 : 3);
+                control.SetBounds(edge, y, inner, height);
+                y += height + U(tick ? 1 : 4);
+            }
+            settingsView.ResumeLayout();
         }
 
-        private RoundedButton CreateIconButton(string iconName, string tooltip, EventHandler onClick)
+        private void FillSettings()
         {
-            RoundedButton btn = new RoundedButton
-            {
-                Size = new Size(38, 38),
-                Cursor = Cursors.Hand,
-                Margin = new Padding(0, 0, 8, 0)
-            };
-            Image img = SvgIcons.GetImage(iconName);
-            if (img != null)
-            {
-                btn.Image = img;
-            }
-            else
-            {
-                btn.Text = iconName;
-                btn.ForeColor = Color.White;
-                btn.Font = new Font("Segoe UI Emoji", 12F);
-            }
-
-            toolTip.SetToolTip(btn, tooltip);
-
-            if (onClick != null) btn.Click += onClick;
-            return btn;
+            filling = true;
+            string folder = PanelConfig.Text("pasteFolder");
+            optProject.Checked = folder == "";
+            optFixed.Checked = folder != "";
+            lblPasteFolder.Text = folder != "" ? folder : Texts.T("En la carpeta «{0}»", Texts.T("Pegados"));
+            toolTip.SetToolTip(lblPasteFolder, lblPasteFolder.Text);
+            chkPasteTimeline.Checked = PanelConfig.Flag("pasteTimeline", true);
+            chkAutoLink.Checked = PanelConfig.Flag("autoLink", false);
+            txtBin.Text = PanelConfig.Text("binName", "DowP Imports");
+            lblDowPPath.Text = FindDowP(true) ?? Texts.T("No se ha encontrado DowP");
+            toolTip.SetToolTip(lblDowPPath, lblDowPPath.Text);
+            filling = false;
+            ArrangeSettings();
         }
 
-        private CheckBox CreateThemedCheckBox(string text, bool defaultValue)
+        private void ShowSettings(bool open)
         {
-            return new CheckBox
-            {
-                Text = text,
-                Checked = defaultValue,
-                AutoSize = true,
-                ForeColor = Color.FromArgb(220, 220, 220),
-                Font = new Font("Segoe UI", 9F),
-                Cursor = Cursors.Hand,
-                Margin = new Padding(0, 0, 0, 6)
-            };
+            settingsView.Visible = open;
+            mainView.Visible = !open;
+            if (open) FillSettings();
+            else btnPaste.Focus();
         }
 
-        public void SetLinkedState(bool isConnected, bool isLinked, string message = null)
+        private void ChoosePasteFolder()
         {
-            if (InvokeRequired)
+            using (var dialog = new FolderBrowserDialog { Description = Texts.T("Dónde guardar las imágenes pegadas"), SelectedPath = PanelConfig.Text("pasteFolder") })
             {
-                Invoke(new Action(() => SetLinkedState(isConnected, isLinked, message)));
-                return;
+                if (dialog.ShowDialog(this) == DialogResult.OK) Remember("pasteFolder", dialog.SelectedPath);
             }
+            FillSettings();
+        }
 
-            IsConnected = isConnected;
-            IsLinked = isConnected && isLinked;
-
-            if (!isConnected)
+        private void BrowseDowP()
+        {
+            using (var dialog = new OpenFileDialog { Filter = "DowP.exe|DowP.exe", Title = Texts.T("Selecciona {0}", "DowP.exe") })
             {
-                pnlStatusDot.BackColor = Color.FromArgb(231, 76, 60); // Rojo
-                lblConnection.Text = "Desconectado de DowP";
-                lblConnection.ForeColor = Color.FromArgb(231, 76, 60);
-                btnCheckConnection.Text = "";
-                btnCheckConnection.Image = SvgIcons.GetImage("link");
-                btnCheckConnection.BackColor = Color.FromArgb(45, 45, 48);
-                toolTip.SetToolTip(btnCheckConnection, "DowP no está abierto (haz clic para conectar)");
+                if (dialog.ShowDialog(this) == DialogResult.OK) Remember("dowpPath", dialog.FileName);
             }
-            else if (!isLinked)
-            {
-                pnlStatusDot.BackColor = Color.FromArgb(241, 196, 15); // Amarillo
-                lblConnection.Text = "Conectado – Sin vincular";
-                lblConnection.ForeColor = Color.FromArgb(241, 196, 15);
-                btnCheckConnection.Text = "";
-                btnCheckConnection.Image = SvgIcons.GetImage("link");
-                btnCheckConnection.BackColor = Color.FromArgb(45, 45, 48);
-                toolTip.SetToolTip(btnCheckConnection, "Conectado a DowP – Haz clic para vincular");
-            }
-            else
-            {
-                pnlStatusDot.BackColor = Color.FromArgb(46, 204, 113); // Verde
-                lblConnection.Text = "Vinculado con DowP";
-                lblConnection.ForeColor = Color.FromArgb(46, 204, 113);
-                btnCheckConnection.Text = "";
-                btnCheckConnection.Image = SvgIcons.GetImage("check_circle");
-                btnCheckConnection.BackColor = Color.FromArgb(30, 80, 50);
-                toolTip.SetToolTip(btnCheckConnection, "Vinculado con DowP – Haz clic para desvincular");
-            }
+            FillSettings();
+        }
 
-            pnlStatusDot.Invalidate();
-
-            if (!string.IsNullOrEmpty(message))
+        /// <summary>DowP avisa si espera otra versión de este panel.</summary>
+        public void SetOutdated(bool old)
+        {
+            OnUi(() =>
             {
+                string text = old ? Texts.T("El panel es de otra versión que DowP. Reinstálalo en DowP, en Ajustes > Integraciones.") : "";
+                if (lblVersion.Text == text) return;
+                lblVersion.Text = text;
+                if (old) SetLog(text, Warn);
+                if (settingsView.Visible) ArrangeSettings();
+            });
+        }
+
+        // --- Teclado ---
+
+        // VEGAS se queda con las teclas antes de que lleguen a los controles de una extensión (Ctrl+V pegaría en su
+        // línea de tiempo): se miran antes que él, solo en este hilo y solo si el foco está en el panel.
+        private delegate IntPtr KeyboardHook(int code, IntPtr key, IntPtr info);
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr SetWindowsHookEx(int kind, KeyboardHook callback, IntPtr module, uint thread);
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool UnhookWindowsHookEx(IntPtr hook);
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr CallNextHookEx(IntPtr hook, int code, IntPtr key, IntPtr info);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        private static extern uint GetCurrentThreadId();
+        private KeyboardHook onKey; // guardada aquí para que no la recoja la memoria
+        private IntPtr hook;
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            if (hook != IntPtr.Zero) return;
+            onKey = OnKey;
+            hook = SetWindowsHookEx(2, onKey, IntPtr.Zero, GetCurrentThreadId());
+        }
+
+        private void ReleaseKeyboard()
+        {
+            if (hook != IntPtr.Zero) UnhookWindowsHookEx(hook);
+            hook = IntPtr.Zero;
+        }
+
+        private IntPtr OnKey(int code, IntPtr key, IntPtr info)
+        {
+            if (code == 0 && (Keys)(int)key is Keys pressed && (pressed == Keys.V || pressed == Keys.Escape) && ContainsFocus)
+            {
+                bool paste = pressed == Keys.V && ModifierKeys == Keys.Control && !txtBin.Focused, back = pressed == Keys.Escape && settingsView.Visible;
+                if (paste || back)
+                {
+                    bool down = (info.ToInt64() & 0xC0000000) == 0; // ni al soltarla ni al repetirse
+                    if (down && paste) BeginInvoke(new Action(() => PasteRequested?.Invoke(this, EventArgs.Empty)));
+                    if (down && back) BeginInvoke(new Action(() => ShowSettings(false)));
+                    return (IntPtr)1;
+                }
+            }
+            return CallNextHookEx(hook, code, key, info);
+        }
+
+        // --- Estado ---
+
+        private void OnUi(Action action)
+        {
+            if (IsDisposed) return;
+            if (InvokeRequired) Invoke(action);
+            else action();
+        }
+
+        public void SetLinkedState(bool isConnected, bool isLinked, string message = null, string other = null)
+        {
+            OnUi(() =>
+            {
+                IsConnected = isConnected;
+                IsLinked = isConnected && isLinked;
+                dotColor = !isConnected ? Bad : IsLinked ? Good : Warn;
+                status = !isConnected ? Texts.T("DowP está cerrado") : IsLinked ? Texts.T("Vinculado con DowP")
+                    : other != null ? Texts.T("Vinculado con {0}", other) : Texts.T("Sin vincular");
+                if (isConnected) launching = DateTime.MinValue;
+                btnLink.Fill = !isConnected ? (launching > DateTime.Now ? Busy : (Color?)null) : IsLinked ? Linked : other != null ? Elsewhere : Ready;
+                btnLink.IconName = !isConnected ? "power" : IsLinked ? "check_circle" : "link";
+                toolTip.SetToolTip(btnSend, Texts.T(isConnected ? "Enviar selección a DowP" : "Enviar selección a DowP (lo abre)"));
+                toolTip.SetToolTip(btnLink, Texts.T(!isConnected ? "Abrir DowP" : IsLinked ? "Vinculado: pulsa para desvincular"
+                    : other != null ? "Traer el vínculo a este editor" : "Vincular con DowP")
+                    + (isConnected ? "\n" + Texts.T("Clic derecho: ver DowP") : ""));
+                mainView.Invalidate(Rectangle.Inflate(dot, 2, 2));
+                if (!string.IsNullOrEmpty(message)) SetLog(message);
+            });
+        }
+
+        private string status = "", keptLog = "";
+        private DateTime launching = DateTime.MinValue;
+        // El botón de DowP se llena según el estado: se ve de reojo, más que el punto.
+        private static readonly Color Busy = Color.FromArgb(52, 152, 219), Ready = Color.FromArgb(38, 128, 235),
+            Elsewhere = Color.FromArgb(224, 138, 0), Linked = Color.FromArgb(31, 168, 85);
+
+        public void SetLog(string message) { SetLog(message, Color.FromArgb(180, 180, 180)); }
+
+        /// <summary>Solo lo que hay que leer: errores y avisos. Se quita solo, salvo `keep`.
+        /// Que algo salió bien lo dice el botón (ShowDone).</summary>
+        public void SetLog(string message, Color color, bool keep = false)
+        {
+            OnUi(() =>
+            {
+                clearLog.Stop();
+                if (keep) keptLog = message;
+                lblLog.ForeColor = color;
                 lblLog.Text = message;
-            }
+                if (keep) return;
+                clearLog.Interval = 8000;
+                clearLog.Start();
+            });
         }
 
-        public void SetConnectionState(bool connected, string message = null)
-        {
-            SetLinkedState(connected, connected ? IsLinked : false, message);
-        }
+        public enum Did { Paste, Send, Import }
 
-        public void SetLog(string message)
+        /// <summary>Un visto en el botón, o en rojo si falló.</summary>
+        public void ShowDone(Did what, bool ok)
         {
-            if (InvokeRequired)
+            OnUi(() =>
             {
-                Invoke(new Action(() => SetLog(message)));
-                return;
-            }
-            lblLog.Text = message;
+                if (ok && lblLog.Text != keptLog) { clearLog.Stop(); lblLog.Text = keptLog; }
+                (what == Did.Paste ? btnPaste : what == Did.Send ? btnSend : btnLink).Flash(ok);
+            });
         }
 
-        private void LaunchDowP()
+        // --- DowP ---
+
+        /// <summary>saved: primero la ruta guardada; si no, solo donde lo deja el instalador.</summary>
+        private static string FindDowP(bool saved)
         {
+            var places = new List<string>();
+            if (saved) places.Add(PanelConfig.Text("dowpPath"));
             try
             {
-                string targetExe = null;
-
-                // 1. Intentar leer desde el registro (Inno Setup)
-                try
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\{ED4B4BD2-DCD4-4496-866F-94322AC0A7C8}_is1"))
                 {
-                    using (Microsoft.Win32.RegistryKey key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\{ED4B4BD2-DCD4-4496-866F-94322AC0A7C8}_is1"))
-                    {
-                        if (key != null)
-                        {
-                            object installLocation = key.GetValue("InstallLocation");
-                            if (installLocation != null)
-                            {
-                                string candidateRegistry = System.IO.Path.Combine(installLocation.ToString(), "DowP.exe");
-                                if (System.IO.File.Exists(candidateRegistry))
-                                {
-                                    targetExe = candidateRegistry;
-                                }
-                            }
-                        }
-                    }
+                    if (key?.GetValue("InstallLocation") is string location) places.Add(Path.Combine(location, "DowP.exe"));
                 }
-                catch { }
+            }
+            catch { }
+            places.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "DowP", "DowP.exe"));
+            places.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "DowP", "DowP.exe"));
+            return places.Find(File.Exists);
+        }
 
-                // 2. Rutas por defecto si no se encontró en el registro
-                if (string.IsNullOrEmpty(targetExe))
+        /// <summary>Lo abre; si ya está abierto, lo trae delante.</summary>
+        public bool LaunchDowP()
+        {
+            string target = FindDowP(true);
+            if (target == null)
+            {
+                SetLog(Texts.T("Indica en Ajustes dónde está DowP."), Warn);
+                return false;
+            }
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(target) { WorkingDirectory = Path.GetDirectoryName(target), UseShellExecute = true });
+                if (!IsConnected)
                 {
-                    string appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                    string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-                    string candidate1 = System.IO.Path.Combine(appData, "Programs", "DowP", "DowP.exe");
-                    string candidate2 = System.IO.Path.Combine(programFiles, "DowP", "DowP.exe");
-
-                    if (System.IO.File.Exists(candidate1)) targetExe = candidate1;
-                    else if (System.IO.File.Exists(candidate2)) targetExe = candidate2;
+                    launching = DateTime.Now.AddSeconds(30);
+                    btnLink.Fill = Busy;
                 }
-
-                if (!string.IsNullOrEmpty(targetExe))
-                {
-                    System.Diagnostics.Process.Start(targetExe);
-                    SetLog("Lanzando DowP...");
-                }
-                else
-                {
-                    SetLog("DowP no encontrado en rutas estándar.");
-                }
+                return true;
             }
             catch (Exception ex)
             {
-                SetLog("Error al lanzar DowP: " + ex.Message);
+                SetLog(Texts.T("No se pudo abrir DowP ({0}). Revisa su ruta en Ajustes.", ex.Message), Bad);
+                return false;
             }
         }
+    }
 
-        private class RoundedButton : Button
+    /// <summary>Botón con icono, texto o ambos.</summary>
+    internal class PanelButton : Button
+    {
+        private string iconName, label = "";
+        private Color? filled;
+        private bool on, over;
+        private Color? flash;
+        private Timer flashEnd;
+
+        public bool Plain;
+        public string IconName { get => iconName; set { iconName = value; Invalidate(); } }
+        public string Label { get => label; set { label = value; Invalidate(); } }
+        public Color? Fill { get => filled; set { filled = value; Invalidate(); } }
+        public bool On { get => on; set { on = value; Invalidate(); } }
+
+        public void Flash(bool ok)
         {
-            public Color NormalColor { get; set; } = Color.FromArgb(45, 45, 48);
-            public Color HoverColor { get; set; } = Color.FromArgb(63, 63, 70);
-            public Color DownColor { get; set; } = Color.FromArgb(0, 122, 204);
-
-            private bool isHovered = false;
-            private bool isDown = false;
-
-            public RoundedButton()
+            flash = ok ? DowPDockableControl.Good : DowPDockableControl.Bad;
+            if (flashEnd == null)
             {
-                FlatStyle = FlatStyle.Flat;
-                FlatAppearance.BorderSize = 0;
-                BackColor = NormalColor;
+                flashEnd = new Timer();
+                flashEnd.Tick += (s, e) => { flashEnd.Stop(); flash = null; Invalidate(); };
+            }
+            flashEnd.Stop();
+            flashEnd.Interval = ok ? 1200 : 3000;
+            flashEnd.Start();
+            Invalidate();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) flashEnd?.Dispose();
+            base.Dispose(disposing);
+        }
+
+        public PanelButton()
+        {
+            Cursor = Cursors.Hand;
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { over = true; base.OnMouseEnter(e); Invalidate(); }
+        protected override void OnMouseLeave(EventArgs e) { over = false; base.OnMouseLeave(e); Invalidate(); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            float scale = DeviceDpi / 96f;
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.Clear(DowPDockableControl.Back);
+
+            bool wide = label != "";
+            Color fill = wide ? (over ? Color.FromArgb(90, 90, 90) : DowPDockableControl.Hover)
+                : over ? DowPDockableControl.Hover : Plain ? DowPDockableControl.Back : DowPDockableControl.Raised;
+            Color ink = flash ?? (on ? DowPDockableControl.Accent : wide ? DowPDockableControl.Text1 : DowPDockableControl.Text2);
+            if (filled != null)
+            {
+                Color own = flash == DowPDockableControl.Bad ? DowPDockableControl.Bad : filled.Value;
+                fill = over ? ControlPaint.Light(own, 0.25f) : own;
+                ink = Color.White;
+            }
+            string icon = flash == DowPDockableControl.Good ? "check_circle" : iconName;
+            if (!Enabled)
+            {
+                fill = Mix(fill);
+                ink = Mix(ink);
             }
 
-            protected override void OnMouseEnter(EventArgs e) { isHovered = true; BackColor = HoverColor; base.OnMouseEnter(e); Invalidate(); }
-            protected override void OnMouseLeave(EventArgs e) { isHovered = false; BackColor = NormalColor; base.OnMouseLeave(e); Invalidate(); }
-            protected override void OnMouseDown(MouseEventArgs e) { isDown = true; BackColor = DownColor; base.OnMouseDown(e); Invalidate(); }
-            protected override void OnMouseUp(MouseEventArgs e) { isDown = false; BackColor = isHovered ? HoverColor : NormalColor; base.OnMouseUp(e); Invalidate(); }
-
-            protected override void OnPaint(PaintEventArgs e)
+            using (GraphicsPath shape = Rounded(new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), 6 * scale))
             {
-                e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                if (Parent != null)
-                {
-                    e.Graphics.Clear(Parent.BackColor);
-                }
-
-                Rectangle rect = new Rectangle(0, 0, Width - 1, Height - 1);
-                int radius = 10;
-                using (System.Drawing.Drawing2D.GraphicsPath path = new System.Drawing.Drawing2D.GraphicsPath())
-                {
-                    path.AddArc(rect.X, rect.Y, radius, radius, 180, 90);
-                    path.AddArc(rect.Right - radius, rect.Y, radius, radius, 270, 90);
-                    path.AddArc(rect.Right - radius, rect.Bottom - radius, radius, radius, 0, 90);
-                    path.AddArc(rect.X, rect.Bottom - radius, radius, radius, 90, 90);
-                    path.CloseFigure();
-
-                    using (SolidBrush brush = new SolidBrush(BackColor))
-                    {
-                        e.Graphics.FillPath(brush, path);
-                    }
-                }
-
-                if (Image != null)
-                {
-                    int imgX = (Width - Image.Width) / 2;
-                    int imgY = (Height - Image.Height) / 2;
-                    e.Graphics.DrawImage(Image, imgX, imgY);
-                }
+                using (var brush = new SolidBrush(fill)) g.FillPath(brush, shape);
+                if (!wide && !Plain && filled == null)
+                    using (var pen = new Pen(on && Enabled ? DowPDockableControl.Accent : DowPDockableControl.Line)) g.DrawPath(pen, shape);
+                if (Focused && ShowFocusCues)
+                    using (var pen = new Pen(DowPDockableControl.Accent, 1.5f * scale)) g.DrawPath(pen, shape);
             }
+
+            int size = iconName == null ? 0 : (int)(18 * scale), gap = size > 0 && wide ? (int)(6 * scale) : 0;
+            int text = wide ? Math.Min(TextRenderer.MeasureText(label, Font, Size.Empty, TextFormatFlags.NoPadding).Width, Width - size - gap - (int)(8 * scale)) : 0;
+            int x = (Width - size - gap - text) / 2;
+            if (size > 0) SvgIcons.Draw(g, icon, ink, new Rectangle(x, (Height - size) / 2, size, size));
+            if (wide)
+                TextRenderer.DrawText(g, label, Font, new Rectangle(x + size + gap, 0, text + 2, Height), ink,
+                    TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+        }
+
+        private static Color Mix(Color c)
+        {
+            Color b = DowPDockableControl.Back;
+            return Color.FromArgb((c.R * 35 + b.R * 65) / 100, (c.G * 35 + b.G * 65) / 100, (c.B * 35 + b.B * 65) / 100);
+        }
+
+        private static GraphicsPath Rounded(RectangleF r, float d)
+        {
+            d = Math.Min(d * 2, Math.Min(r.Width, r.Height));
+            var path = new GraphicsPath();
+            path.AddArc(r.X, r.Y, d, d, 180, 90);
+            path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
         }
     }
 }

@@ -3,7 +3,7 @@
 Proceso Avanzado -- ver gui/dialogs/media_search_dialog.py.
 
 Todo va en modo 'extract_flat': solo se leen los listados (título, duración, canal, ID),
-nunca los formatos de cada video, así una página de 20 resultados tarda 1-5 s. La ventana
+nunca los formatos de cada video, así los primeros resultados salen en medio segundo y la página de 20, en 1-4 s. La ventana
 devuelve únicamente URLs: el análisis real (formatos, miniatura buena, etc.) lo hace el
 flujo normal de cada pestaña, como si el usuario hubiera pegado la URL a mano.
 
@@ -23,6 +23,8 @@ i.ytimg.com/vi/<ese id>/mqdefault.jpg, una URL sin sentido que nunca carga: esa 
 real de "hay videos que nunca cargan su miniatura", no una falla de red).
 """
 import re
+import threading
+import time
 from urllib.parse import quote, quote_plus
 
 from PySide6.QtCore import QCoreApplication
@@ -80,6 +82,98 @@ def _extract_entries(url: str, page: int) -> list:
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=False)
     return [e for e in (info or {}).get("entries") or [] if e]
+
+
+class _Listing:
+    """Un listado de YouTube abierto. YouTube reparte los resultados en varias peticiones: aquí se
+    enseña lo que ya llegó antes de cada una, y la página siguiente sigue donde quedó la anterior
+    en vez de volver a pedirlas todas desde la primera."""
+    MAX_AGE = 600  # segundos: después, lo que falta podría estar caducado
+
+    def __init__(self, url):
+        self.lock, self.born, self._on_request = threading.Lock(), time.monotonic(), None
+        self.entries, self._url, self._source, self._ydl = [], url, None, None
+
+    def _open(self):
+        yt_dlp = load_ytdlp_module()
+        if yt_dlp is None:
+            raise RuntimeError(QCoreApplication.translate("media_search", "No se pudo cargar yt-dlp."))
+        ydl = self._ydl = yt_dlp.YoutubeDL(get_base_ydl_opts({"extract_flat": "in_playlist", "skip_download": True}))
+        send = ydl.urlopen
+
+        def urlopen(request):
+            if self._on_request:
+                self._on_request()
+            return send(request)
+
+        ydl.urlopen = urlopen
+        info = {"_type": "url", "url": self._url}
+        for _ in range(4):  # una dirección puede llevar a otra
+            if (info or {}).get("_type") not in ("url", "url_transparent"):
+                break
+            info = ydl.extract_info(info["url"], download=False, process=False, ie_key=info.get("ie_key"))
+        self._source = iter((info or {}).get("entries") or ())
+
+    def page(self, number, on_partial=None):
+        start, end = (number - 1) * PAGE_SIZE, number * PAGE_SIZE
+        with self.lock:
+            shown = 0
+
+            def on_request():
+                nonlocal shown
+                ready = self.entries[start:end]
+                if on_partial and len(ready) > shown:
+                    shown = len(ready)
+                    on_partial(ready)
+
+            self._on_request = on_request
+            try:
+                if self._source is None:
+                    self._open()
+                while len(self.entries) < end:
+                    entry = next(self._source, None)
+                    if entry is None:
+                        break
+                    self.entries.append(entry)
+            finally:
+                self._on_request = None
+            return self.entries[start:end]
+
+    def close(self):
+        if self._ydl and self.lock.acquire(blocking=False):  # en uso: se cerrará al soltarse
+            try:
+                self._ydl.close()
+            except Exception as e:
+                logger.debug(f"MediaSearch: {e}")
+            finally:
+                self.lock.release()
+
+
+_listings: dict = {}  # dirección -> _Listing, el más reciente al final
+_listings_lock = threading.Lock()
+
+
+def _list_youtube(url: str, page: int, on_partial=None) -> list:
+    with _listings_lock:
+        listing = _listings.pop(url, None)
+        if listing is None or page == 1 or time.monotonic() - listing.born > _Listing.MAX_AGE:
+            listing = _Listing(url)  # buscar otra vez lo mismo trae resultados nuevos
+        _listings[url] = listing
+        old = [_listings.pop(key) for key in list(_listings)[:-4]]
+    for other in old:
+        other.close()
+    try:
+        return listing.page(page, on_partial)
+    except Exception:
+        with _listings_lock:
+            if _listings.get(url) is listing:
+                del _listings[url]  # un listado que falló no se puede continuar
+        raise
+
+
+def _youtube_page(url: str, page: int, on_partial=None, hint: str = "") -> dict:
+    partial = on_partial and (lambda raw: on_partial(_finish(raw, _normalize_youtube, hint)))
+    return _finish(_list_youtube(url, page, partial), _normalize_youtube, hint)
 
 
 def _youtube_video_thumb(video_id: str) -> str:
@@ -221,9 +315,11 @@ def _finish(raw_entries: list, normalizer, hint: str = "") -> dict:
     }
 
 
-def search(query: str, source: str = SOURCE_YOUTUBE, filter_key: str = FILTER_ALL, page: int = 1) -> dict:
+def search(query: str, source: str = SOURCE_YOUTUBE, filter_key: str = FILTER_ALL, page: int = 1,
+           on_partial=None) -> dict:
     """Devuelve {'results': [item, ...], 'has_more': bool, 'hint': str}. Lanza excepción si
-    yt-dlp falla (la ventana muestra el mensaje)."""
+    yt-dlp falla (la ventana muestra el mensaje). on_partial recibe lo mismo, desde este hilo,
+    con lo que ya haya de la página mientras se pide el resto (solo YouTube)."""
     query = (query or "").strip()
     if not query:
         return {"results": [], "has_more": False, "hint": ""}
@@ -237,35 +333,34 @@ def search(query: str, source: str = SOURCE_YOUTUBE, filter_key: str = FILTER_AL
         tag = shorts_hashtag(query)
         if tag:
             try:
-                raw = _extract_entries(f"https://www.youtube.com/hashtag/{quote(tag)}/shorts", page)
-                if raw or page > 1:
-                    return _finish(raw, _normalize_youtube, hint="hashtag")
+                found = _youtube_page(f"https://www.youtube.com/hashtag/{quote(tag)}/shorts", page, on_partial, "hashtag")
+                if found["results"] or page > 1:
+                    return found
             except Exception as e:
                 logger.info(f"MediaSearch: Hashtag #{tag} sin Shorts ({e}), usando filtro nativo.")
-        raw = _extract_entries(_YT_RESULTS_URL.format(q=quote_plus(query)) + "&sp=" + _YT_SP[FILTER_SHORTS], page)
-        return _finish(raw, _normalize_youtube, hint="fallback")
+        return _youtube_page(_YT_RESULTS_URL.format(q=quote_plus(query)) + "&sp=" + _YT_SP[FILTER_SHORTS], page,
+                             on_partial, "fallback")
 
     url = _YT_RESULTS_URL.format(q=quote_plus(query))
     if filter_key in _YT_SP:
         url += "&sp=" + _YT_SP[filter_key]
-    return _finish(_extract_entries(url, page), _normalize_youtube)
+    return _youtube_page(url, page, on_partial)
 
 
-def browse_channel(channel_url: str, filter_key: str = FILTER_VIDEOS, page: int = 1) -> dict:
+def browse_channel(channel_url: str, filter_key: str = FILTER_VIDEOS, page: int = 1, on_partial=None) -> dict:
     """Lista una sección (Videos / Shorts / Directos) de un canal de YouTube."""
     tab = _YT_CHANNEL_TABS.get(filter_key, "/videos")
     try:
-        raw = _extract_entries(channel_url.rstrip("/") + tab, page)
+        return _youtube_page(channel_url.rstrip("/") + tab, page, on_partial)
     except Exception as e:
         # Un canal sin esa sección (ej. sin Shorts) no es un error para el usuario: yt-dlp
         # responde "This channel does not have a shorts tab".
         if "does not have a" in str(e):
             return {"results": [], "has_more": False, "hint": ""}
         raise
-    return _finish(raw, _normalize_youtube)
 
 
-def search_in_channel(channel_url: str, query: str, filter_key: str = FILTER_ALL, page: int = 1) -> dict:
+def search_in_channel(channel_url: str, query: str, filter_key: str = FILTER_ALL, page: int = 1, on_partial=None) -> dict:
     """Busca DENTRO de un canal (YouTube tiene su propia página de búsqueda acotada por
     canal, probada en conversación: youtube.com/channel/<id>/search?query=texto). Mismos
     filtros 'sp' que la búsqueda general -- también componen con esta URL."""
@@ -275,7 +370,7 @@ def search_in_channel(channel_url: str, query: str, filter_key: str = FILTER_ALL
     url = channel_url.rstrip("/") + "/search?query=" + quote_plus(query)
     if filter_key in _YT_SP:
         url += "&sp=" + _YT_SP[filter_key]
-    return _finish(_extract_entries(url, page), _normalize_youtube)
+    return _youtube_page(url, page, on_partial)
 
 
 def is_live_now(info):

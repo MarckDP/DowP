@@ -70,11 +70,16 @@ def _build_item_row(title: str, description: str, parent=None) -> QWidget:
     return row
 
 
-def build_whats_new_content(version: str, parent=None) -> QWidget:
+SHOWN = 4  # las que se ven en la ventana sin pulsar "Ver todo"
+
+
+def build_whats_new_content(version: str, parent=None, shown=None) -> QWidget:
     """Encabezado + lista de novedades de `version`, sin scroll propio ni
     tamaño fijo -- quien la use decide si la mete en un QScrollArea (el
     dialog) o la agrega tal cual a un layout ya scrolleable (la página de
-    Ajustes). Una sola implementación para los dos sitios."""
+    Ajustes). Una sola implementación para los dos sitios.
+
+    shown: cuántas enseñar de entrada; las demás quedan en `container.rest` (en Ajustes, todas)."""
     container = QWidget(parent)
     layout = QVBoxLayout(container)
     layout.setContentsMargins(0, 0, 0, 0)
@@ -101,9 +106,18 @@ def build_whats_new_content(version: str, parent=None) -> QWidget:
 
     items_layout = QVBoxLayout()
     items_layout.setSpacing(12)
-    for title, description in get_whats_new_items(version):
-        items_layout.addWidget(_build_item_row(title, description, container))
+    container.rest = []
+    items = get_whats_new_items(version)
+    if shown and len(items) <= shown + 1:
+        shown = None  # esconder una sola no ahorra nada
+    for number, (title, description) in enumerate(items):
+        row = _build_item_row(title, description, container)
+        items_layout.addWidget(row)
+        if shown and number >= shown:
+            row.hide()
+            container.rest.append(row)
     layout.addLayout(items_layout)
+    layout.addStretch(1)  # si sobra alto, que quede abajo y no repartido entre los textos
 
     return container
 
@@ -114,8 +128,10 @@ class WhatsNewDialog(QDialog):
         self.setWindowFlags(Qt.Window | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setWindowTitle(QCoreApplication.translate("WhatsNewDialog", "Novedades"))
-        self.setFixedSize(460, 560)
+        self.setFixedWidth(460)
+        self._around = None
         self._init_ui(version)
+        self._fit()
 
     def _init_ui(self, version: str):
         from gui.styles import get_theme_token
@@ -159,7 +175,7 @@ class WhatsNewDialog(QDialog):
         content_layout.setContentsMargins(20, 16, 20, 16)
         content_layout.setSpacing(12)
 
-        scroll = QScrollArea()
+        scroll = self._scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.NoFrame)
         # "QScrollArea { ... }" solo pinta el marco exterior -- el viewport interno
@@ -172,7 +188,7 @@ class WhatsNewDialog(QDialog):
                 border: none;
             }
         """)
-        scroll.setWidget(build_whats_new_content(version, scroll))
+        scroll.setWidget(build_whats_new_content(version, scroll, SHOWN))
         content_layout.addWidget(scroll, 1)
 
         btn_close = QPushButton(QCoreApplication.translate("WhatsNewDialog", "Entendido"))
@@ -195,8 +211,44 @@ class WhatsNewDialog(QDialog):
         btn_close.clicked.connect(self.accept)
 
         btn_row = QHBoxLayout()
+        rest = scroll.widget().rest
+        if rest:
+            self.more = QPushButton(QCoreApplication.translate("WhatsNewDialog", "Ver todo ({0} más)").format(len(rest)))
+            self.more.setCursor(Qt.PointingHandCursor)
+            self.more.setAutoDefault(False)
+            set_themed_style(self.more, lambda: f"""
+                QPushButton {{ background: transparent; border: none; padding: 8px 0px; font-size: 12px;
+                               color: {get_theme_token("boton_secundario_texto", "#B9E640")}; }}
+                QPushButton:hover {{ color: {get_theme_token("texto_activo", "#ffffff")}; }}""")
+            self.more.clicked.connect(self._show_all)
+            btn_row.addWidget(self.more)
         btn_row.addStretch()
         btn_row.addWidget(btn_close)
         content_layout.addLayout(btn_row)
 
         central_layout.addLayout(content_layout)
+
+    def _show_all(self):
+        self.more.hide()
+        for row in self._scroll.widget().rest:
+            row.show()
+        before = self.height()
+        self._fit()
+        self.move(self.x(), max(0, self.y() - (self.height() - before) // 2))  # crece hacia los dos lados
+
+    def _fit(self):
+        """Tan alta como su contenido; con mucho texto, hasta 560 y con barra de desplazamiento."""
+        self.ensurePolished()
+        content = self._scroll.widget()
+        width = self.width() - 42  # márgenes de 20 y el borde
+        for widget in (content, *content.findChildren(QWidget)):
+            widget.ensurePolished()  # sin el estilo puesto, la letra aún no tiene su tamaño
+        content.layout().invalidate()
+        text = content.layout().heightForWidth(width)
+        height = min(max(text, 60) + 4, 430)
+        if self._around is None:  # la barra de título, los márgenes y el botón: no cambia
+            self._scroll.setFixedHeight(height)
+            self.layout().activate()
+            self._around = self.layout().sizeHint().height() - height
+        self._scroll.setFixedHeight(height)
+        self.setFixedHeight(height + self._around)
