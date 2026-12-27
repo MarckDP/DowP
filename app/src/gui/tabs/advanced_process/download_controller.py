@@ -294,7 +294,12 @@ class DownloadController(QObject):
                             download_key=_SOLO_RECODE_KEY,
                         )
                 else:
-                    self.tab.output_options.set_progress(100, QCoreApplication.translate("AdvancedProcessTab", "Descarga completada con éxito"), "done")
+                    from core.ytdlp_logic.downloader_master import DownloaderMaster
+                    prefix = DownloaderMaster.POSTPROCESS_WARNING_PREFIX
+                    done = QCoreApplication.translate("AdvancedProcessTab", "Descarga completada con éxito")
+                    if (message or "").startswith(prefix):  # ej. se bajó sin subtítulos
+                        done = QCoreApplication.translate("AdvancedProcessTab", "Descarga completada") + ". " + message[len(prefix):]
+                    self.tab.output_options.set_progress(100, done, "done")
                     get_sound_notifier().single_finished(SOURCE_ADVANCED_SOLO, True)
                     actual_path = self._resolve_final_download_path(resolved_request_data, self.last_downloaded_filepath)
                     # Sin recodificación pedida, el proceso terminó aquí: ya se puede

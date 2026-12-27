@@ -30,6 +30,7 @@ class EditorClient(QObject):
         super().__init__(parent)
         self.editors, self.auto = [], True
         self.effects = 0  # los de Premiere: 0 sin panel, 1 panel anterior, 2 listo
+        self.presets = False  # si está DowP Presets, el panel que los aplica
         self._log_path, self._wanted, self._launched, self._data, self._last_id = log_path, False, 0, b"", 0
         self._waiting = []  # cambios de colecciones pedidos antes de estar conectado
         self._retry = QTimer(self, singleShot=True)
@@ -85,7 +86,7 @@ class EditorClient(QObject):
         self._retry.start(300 if self._launched < 60 else 5000)
 
     def _on_lost(self):
-        self.editors, self.effects = [], 0
+        self.editors, self.effects, self.presets = [], 0, False
         self.changed.emit()
         if self._wanted:
             self._retry.start(700)
@@ -96,6 +97,7 @@ class EditorClient(QObject):
             d = json.loads(line)
             if "editors" in d:
                 self.editors, self.auto, self.effects = d["editors"], d["auto"], d.get("effects", 0)
+                self.presets = d.get("presets", False)
                 self.changed.emit()
             elif "say" in d:
                 self.said.emit(d["say"])
@@ -127,7 +129,8 @@ class EditorClient(QObject):
         return self._last_id
 
     def ask_effects(self, what, **more) -> int:
-        """"list", "count" o "apply" (con kind y name, y side y alone si es una transición), al panel de Premiere. No necesita que esté conectado."""
+        """"list", "count" o "apply" (con kind y name, y side y alone si es una transición), al panel de Premiere. No necesita que esté conectado.
+        "targets" y "preset", a DowP Presets (ver editor_link.py)."""
         self._last_id += 1
         self._tell(effects=what, id=self._last_id, **more)
         return self._last_id

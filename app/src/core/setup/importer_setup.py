@@ -18,6 +18,7 @@ antigua puesta a mano declara el mismo ExtensionBundleId, y CEP acabaría cargan
 paneles idénticos. Para ese único caso existe remove_system_install_elevated().
 """
 
+import filecmp
 import os
 import platform
 import shutil
@@ -25,6 +26,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 from core.logger.logger_manager import logger
+from core.setup import presets_setup
 from core.utils.paths import get_bundled_importer_dir
 from core.version import APP_VERSION
 from PySide6.QtCore import QCoreApplication
@@ -224,8 +226,8 @@ def get_status() -> dict:
     state:
       'unsupported'   -> la plataforma no tiene CEP (Linux)
       'not_installed' -> no hay panel en el perfil del usuario
-      'up_to_date'    -> instalado y coincide con el que lleva la app
-      'outdated'      -> instalado pero con otra versión
+      'up_to_date'    -> instalado e idéntico al que lleva la app
+      'outdated'      -> instalado pero distinto; puede tener el mismo número (otra compilación)
 
     'system_installs' es independiente del estado: son copias antiguas en la ubicación
     de sistema, que hay que quitar con elevación y pueden convivir con cualquier estado.
@@ -236,12 +238,16 @@ def get_status() -> dict:
                 "user_install": None, "system_installs": [], "install_dir": None}
 
     installs = find_installed()
-    user_install = next((i for i in installs if i["scope"] == "user"), None)
+    in_user = [i for i in installs if i["scope"] == "user"]
+    # Primero la carpeta en la que instala la app: puede convivir con una puesta a mano.
+    user_install = next((i for i in in_user if i["folder"] == INSTALL_FOLDER_NAME), in_user[0] if in_user else None)
     system_installs = [i for i in installs if i["scope"] == "system"]
 
     if user_install is None:
         state = "not_installed"
-    elif user_install["version"] == bundled:
+    elif user_install["version"] == bundled and (
+            not _read_manifest(get_bundled_importer_dir())  # sin panel que copiar no hay con qué comparar
+            or _same_files(get_bundled_importer_dir(), user_install["path"])):
         state = "up_to_date"
     else:
         state = "outdated"
@@ -349,6 +355,7 @@ def install():
 
     version = get_bundled_version()
     logger.info(f"Importer: panel {version} instalado en {target}")
+    presets_setup.sync()  # va con él: es la parte que Premiere solo admite en otro tipo de panel
 
     debug_ok, debug_msg = enable_player_debug_mode()
     if not debug_ok:
@@ -379,25 +386,43 @@ def uninstall():
 
     if not removed:
         return False, QCoreApplication.translate("importer_setup", "No hay ningún panel instalado en tu perfil de usuario.")
+    presets_setup.remove()
     logger.info(f"Importer: panel desinstalado de {removed}")
     return True, QCoreApplication.translate("importer_setup", "Panel desinstalado. Reinicia Adobe para que desaparezca del menú.")
 
 
-def sync_if_installed() -> bool:
-    """Reinstala el panel si el que hay quedó viejo respecto al que trae la app.
+def _same_files(source, target) -> bool:
+    """Si target tiene, idénticos, todos los archivos que copiaría install()."""
+    for folder, dirs, files in os.walk(source):
+        ignored = _INSTALL_IGNORE(folder, dirs + files)
+        dirs[:] = [d for d in dirs if d not in ignored]
+        for name in files:
+            if name in ignored:
+                continue
+            path = os.path.join(folder, name)
+            try:
+                if not filecmp.cmp(path, os.path.join(target, os.path.relpath(path, source)), shallow=False):
+                    return False
+            except OSError:
+                return False
+    return True
+
+
+def sync_if_installed() -> str:
+    """Reinstala el panel si el que hay no es el que trae la app: "updated", "failed" o "".
 
     Pensada para llamarse al arrancar, después de una actualización: quien ya tiene el
     panel puesto no debería tener que ir a Ajustes a pulsar un botón cada vez. Si no hay
     panel instalado no hace nada, porque instalarlo es siempre decisión del usuario."""
     if not is_supported():
-        return False
+        return ""
     status = get_status()
     if status["state"] != "outdated":
-        return False
-    logger.info(f"Importer: panel {status['user_install']['version']} desactualizado "
-                f"frente a {status['bundled_version']}; se refresca")
+        return ""
+    logger.info(f"Importer: panel {status['user_install']['version']} distinto del que trae la app "
+                f"({status['bundled_version']}); se refresca")
     ok, _msg = install()
-    return ok
+    return "updated" if ok else "failed"
 
 
 # ─────────────────────────────────────────────────────────────────────────

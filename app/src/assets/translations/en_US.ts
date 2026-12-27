@@ -595,7 +595,7 @@ Are you sure?</translation>
     <message>
         <location filename="../../gui/tabs/advanced_process/advanced_process_view.py" line="733"/>
         <location filename="../../gui/tabs/advanced_process/advanced_process_view.py" line="1061"/>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="502"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="507"/>
         <source>En espera</source>
         <translation>Waiting</translation>
     </message>
@@ -808,116 +808,121 @@ Do you want to continue?</translation>
         <translation>Download</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="297"/>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="672"/>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1140"/>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1231"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="299"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="677"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1145"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1236"/>
         <source>Descarga completada con éxito</source>
         <translation>Download completed successfully</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="320"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="301"/>
+        <source>Descarga completada</source>
+        <translation>Download complete</translation>
+    </message>
+    <message>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="325"/>
         <source>Error: {0}</source>
         <translation>Error: {0}</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="337"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="342"/>
         <source>Descarga cancelada</source>
         <translation>Download cancelled</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="355"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="360"/>
         <source>Pausando...</source>
         <translation>Pausing...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="359"/>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="481"/>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="508"/>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="609"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="364"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="486"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="513"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="614"/>
         <source>Reanudar cola</source>
         <translation>Resume queue</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="438"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="443"/>
         <source>Analizando...</source>
         <translation>Analyzing...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="652"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="657"/>
         <source>Recodificando...</source>
         <translation>Recoding...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="654"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="659"/>
         <source>{0} ({1} de {2})</source>
         <translation>{0} ({1} of {2})</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="674"/>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1126"/>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1143"/>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1170"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="679"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1131"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1148"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1175"/>
         <source>Error al recodificar (original conservado)</source>
         <translation>Recoding error (original kept)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="678"/>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1149"/>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1233"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="683"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1154"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1238"/>
         <source>Completado</source>
         <translation>Completed</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="678"/>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1127"/>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1150"/>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1171"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="683"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1132"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1155"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1176"/>
         <source>Error al recodificar</source>
         <translation>Recoding error</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1142"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1147"/>
         <source>Recodificación cancelada (original conservado)</source>
         <translation>Recoding cancelled (original kept)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1150"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1155"/>
         <source>Recodificación cancelada</source>
         <translation>Recoding cancelled</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1194"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1199"/>
         <source>Crear subtítulos con IA</source>
         <translation>Create subtitles with AI</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1195"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1200"/>
         <source>Elige un modelo de Whisper en Subtítulos &gt; Crear con IA.</source>
         <translation>Choose a Whisper model in Subtitles &gt; Create with AI.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1222"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1227"/>
         <source>Subtítulos: {0}</source>
         <translation>Subtitles: {0}</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1243"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1248"/>
         <source>Creando subtítulos...</source>
         <translation>Creating subtitles...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1270"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1275"/>
         <source>Cancelado</source>
         <translation>Cancelled</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1280"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1285"/>
         <source>Error al crear subtítulos: {0}</source>
         <translation>Error creating subtitles: {0}</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1290"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="1295"/>
         <source>Error al crear subtítulos</source>
         <translation>Error creating subtitles</translation>
     </message>
@@ -2787,15 +2792,15 @@ Export it without the font? Whoever imports it will see the default font.</trans
     </message>
     <message>
         <location filename="../../gui/tabs/video_tools/compress_panel.py" line="112"/>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="804"/>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="842"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="809"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="847"/>
         <source>Rápido</source>
         <translation>Quick</translation>
     </message>
     <message>
         <location filename="../../gui/tabs/video_tools/compress_panel.py" line="166"/>
         <location filename="../../gui/tabs/video_tools/compress_panel.py" line="239"/>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="848"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="853"/>
         <source>Compatibilidad universal</source>
         <translation>Universal compatibility</translation>
     </message>
@@ -2811,7 +2816,7 @@ Export it without the font? Whoever imports it will see the default font.</trans
     </message>
     <message>
         <location filename="../../gui/tabs/video_tools/compress_panel.py" line="265"/>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="568"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="573"/>
         <source>La transparencia solo se puede codificar por CPU.</source>
         <translation>Transparency can only be encoded on the CPU.</translation>
     </message>
@@ -2826,180 +2831,180 @@ Export it without the font? Whoever imports it will see the default font.</trans
         <translation>Universal: AAC/MP3. Better compression: Opus, smaller files.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="314"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="313"/>
         <source>Selecciona un archivo en la cola para ver una sugerencia.</source>
         <translation>Select a file in the queue to see a suggestion.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="319"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="318"/>
         <source>Sugerencia: {0}. {1}</source>
         <translation>Suggestion: {0}. {1}</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="338"/>
-        <source>Peso total estimado de la cola ({0} archivos): ~{1:.0f} MB (-{2:.0f}% vs. ~{3:.0f} MB actuales)</source>
-        <translation>Estimated total size of the queue ({0} files): ~{1:.0f} MB (-{2:.0f}% vs. ~{3:.0f} MB currently)</translation>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="343"/>
+        <source>Peso total estimado de la cola ({0} archivos): ~{1:.0f} MB ({2} vs. ~{3:.0f} MB actuales)</source>
+        <translation>Estimated total size of the queue ({0} files): ~{1:.0f} MB ({2} vs. ~{3:.0f} MB currently)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="343"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="348"/>
         <source>Peso total estimado de la cola ({0} archivos): ~{1:.0f} MB</source>
         <translation>Estimated total size of the queue ({0} files): ~{1:.0f} MB</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="357"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="362"/>
         <source>Video + Audio</source>
         <translation>Video + Audio</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="357"/>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="493"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="362"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="498"/>
         <source>Solo Video</source>
         <translation>Video Only</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="357"/>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="491"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="362"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="496"/>
         <source>Solo Audio</source>
         <translation>Audio Only</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="363"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="368"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="366"/>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="438"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="371"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="443"/>
         <source>Códec:</source>
         <translation>Codec:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="379"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="384"/>
         <source>Modo de calidad:</source>
         <translation>Quality mode:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="384"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="389"/>
         <source>Calidad constante (CRF)</source>
         <translation>Constant quality (CRF)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="385"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="390"/>
         <source>Bitrate de video (kbps)</source>
         <translation>Video bitrate (kbps)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="386"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="391"/>
         <source>Tamaño objetivo (MB)</source>
         <translation>Target size (MB)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="397"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="402"/>
         <source> (CRF/CQ — más bajo = más calidad y más peso)</source>
         <translation> (CRF/CQ — lower = higher quality and larger size)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="420"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="425"/>
         <source>El bitrate se calcula según la duración real de CADA archivo al iniciar — el tamaño final de cada uno se acerca al objetivo, sin importar cuánto dure.</source>
         <translation>The bitrate is calculated from the real duration of EACH file when it starts — every final file lands close to the target size, no matter how long it runs.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="436"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="441"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="452"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="457"/>
         <source>Bitrate de audio:</source>
         <translation>Audio bitrate:</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="466"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="471"/>
         <source>Contenedor de salida</source>
         <translation>Output container</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="471"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="476"/>
         <source>Solo se muestran los contenedores compatibles con los códecs elegidos.</source>
         <translation>Only containers compatible with the chosen codecs are shown.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="478"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="483"/>
         <source>Peso final estimado</source>
         <translation>Estimated final size</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="645"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="650"/>
         <source>Mismo que el original</source>
         <translation>Same as the original</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="716"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="721"/>
         <source>Se guarda en WebM (VP9) para conservarla.</source>
         <translation>Saved as WebM (VP9) to keep it.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="718"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="723"/>
         <source>Se descarta la transparencia (MP4).</source>
         <translation>Transparency is discarded (MP4).</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="720"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="725"/>
         <source>La cola mezcla archivos con transparencia ({0}) y sin ella ({1}): los primeros se guardan en WebM (VP9, por CPU); el resto, en MP4 como siempre.</source>
         <translation>The queue mixes files with transparency ({0}) and without it ({1}): the former are saved as WebM (VP9, on the CPU); the rest, as MP4 as usual.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="731"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="736"/>
         <source>Se descarta la transparencia.</source>
         <translation>Transparency is discarded.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="735"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="740"/>
         <source>Cambiado a VP9 para conservar la transparencia.</source>
         <translation>Switched to VP9 to keep the transparency.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="742"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="747"/>
         <source>Se conserva la transparencia.</source>
         <translation>Transparency is kept.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="745"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="750"/>
         <source>{0} en {1} no conserva la transparencia: se perderá. Para conservarla usa VP9 en WebM o MKV.</source>
         <translation>{0} in {1} doesn&apos;t keep transparency: it will be lost. To keep it, use VP9 in WebM or MKV.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="753"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="758"/>
         <source>Selecciona un archivo en la cola para estimar el peso.</source>
         <translation>Select a file in the queue to estimate the size.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="757"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="762"/>
         <source>Duración del archivo todavía no disponible.</source>
         <translation>File duration not available yet.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="770"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="775"/>
         <source>~{0:.1f} MB (audio: {1:.0f} kbps)</source>
         <translation>~{0:.1f} MB (audio: {1:.0f} kbps)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="776"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="781"/>
         <source>No se puede estimar con calidad constante (CRF): el tamaño final depende del contenido del video, no es predecible de antemano.</source>
         <translation>Cannot be estimated with constant quality (CRF): the final size depends on the video content, it is not predictable beforehand.</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="788"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="793"/>
         <source>~{0:.1f} MB (video: {1:.0f} kbps)</source>
         <translation>~{0:.1f} MB (video: {1:.0f} kbps)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="798"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="803"/>
         <source>~{0:.1f} MB (video: {1:.0f} kbps, audio: {2:.0f} kbps)</source>
         <translation>~{0:.1f} MB (video: {1:.0f} kbps, audio: {2:.0f} kbps)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="812"/>
+        <location filename="../../gui/tabs/video_tools/compress_panel.py" line="817"/>
         <source>Iniciar Recodificación</source>
         <translation>Start Recoding</translation>
     </message>
@@ -4743,32 +4748,32 @@ You can download it again whenever you want.</translation>
 <context>
     <name>DownloadController</name>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="859"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="864"/>
         <source>Recodificando...</source>
         <translation>Recoding...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="944"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="949"/>
         <source>Creando mapa de profundidad...</source>
         <translation>Creating depth map...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="946"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="951"/>
         <source>Creando mapa de normales...</source>
         <translation>Creating normal map...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="947"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="952"/>
         <source>Reescalando con IA...</source>
         <translation>AI Upscaling...</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="986"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="991"/>
         <source>Error al reescalar (original conservado)</source>
         <translation>Error upscaling (original kept)</translation>
     </message>
     <message>
-        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="990"/>
+        <location filename="../../gui/tabs/advanced_process/download_controller.py" line="995"/>
         <source>Error al reescalar</source>
         <translation>Error upscaling</translation>
     </message>
@@ -4776,39 +4781,49 @@ You can download it again whenever you want.</translation>
 <context>
     <name>DownloaderMaster</name>
     <message>
-        <location filename="../../core/ytdlp_logic/downloader_master.py" line="452"/>
+        <location filename="../../core/ytdlp_logic/downloader_master.py" line="487"/>
         <source>YouTube bloqueó la máxima calidad: se descargó en {0}p en lugar de {1}p</source>
         <translation>YouTube blocked the highest quality: downloaded at {0}p instead of {1}p</translation>
     </message>
     <message>
-        <location filename="../../core/ytdlp_logic/downloader_master.py" line="149"/>
-        <location filename="../../core/ytdlp_logic/downloader_master.py" line="597"/>
-        <location filename="../../core/ytdlp_logic/downloader_master.py" line="1594"/>
+        <location filename="../../core/ytdlp_logic/downloader_master.py" line="150"/>
+        <location filename="../../core/ytdlp_logic/downloader_master.py" line="632"/>
+        <location filename="../../core/ytdlp_logic/downloader_master.py" line="1629"/>
         <source>Descarga cancelada por el usuario</source>
         <translation>Download cancelled by the user</translation>
     </message>
     <message>
-        <location filename="../../core/ytdlp_logic/downloader_master.py" line="479"/>
+        <location filename="../../core/ytdlp_logic/downloader_master.py" line="414"/>
+        <source>Sin subtítulos: el sitio limitó su descarga (429). Prueba más tarde</source>
+        <translation>No subtitles: the site limited their download (429). Try again later</translation>
+    </message>
+    <message>
+        <location filename="../../core/ytdlp_logic/downloader_master.py" line="416"/>
+        <source>Sin subtítulos: no se pudieron descargar</source>
+        <translation>No subtitles: they couldn&apos;t be downloaded</translation>
+    </message>
+    <message>
+        <location filename="../../core/ytdlp_logic/downloader_master.py" line="514"/>
         <source>El fragmento {0} quedó vacío: el rango elegido puede estar fuera de la duración del video.</source>
         <translation>Fragment {0} came out empty: the selected range may be outside the video&apos;s duration.</translation>
     </message>
     <message>
-        <location filename="../../core/ytdlp_logic/downloader_master.py" line="694"/>
+        <location filename="../../core/ytdlp_logic/downloader_master.py" line="729"/>
         <source>Descarga cancelada por el usuario en conflicto de archivo.</source>
         <translation>Download cancelled by the user on a file conflict.</translation>
     </message>
     <message>
-        <location filename="../../core/ytdlp_logic/downloader_master.py" line="1749"/>
+        <location filename="../../core/ytdlp_logic/downloader_master.py" line="1784"/>
         <source>No se pudo incrustar la carátula en este formato</source>
         <translation>The cover couldn&apos;t be embedded in this format</translation>
     </message>
     <message>
-        <location filename="../../core/ytdlp_logic/downloader_master.py" line="1750"/>
+        <location filename="../../core/ytdlp_logic/downloader_master.py" line="1785"/>
         <source>No se pudieron incrustar los subtítulos</source>
         <translation>The subtitles couldn&apos;t be embedded</translation>
     </message>
     <message>
-        <location filename="../../core/ytdlp_logic/downloader_master.py" line="1751"/>
+        <location filename="../../core/ytdlp_logic/downloader_master.py" line="1786"/>
         <source>No se pudieron incrustar los metadatos</source>
         <translation>The metadata couldn&apos;t be embedded</translation>
     </message>
@@ -8667,7 +8682,7 @@ Continue?</translation>
 <context>
     <name>Launcher</name>
     <message>
-        <location filename="../../core/quick_launcher/editor_link.py" line="198"/>
+        <location filename="../../core/quick_launcher/editor_link.py" line="205"/>
         <source>DaVinci no deja conectar: activa su External scripting (desde la 21.1, solo en Studio)</source>
         <translation>DaVinci won&apos;t let DowP connect: enable its External scripting (from 21.1, Studio only)</translation>
     </message>
@@ -8678,13 +8693,13 @@ Continue?</translation>
     </message>
     <message>
         <location filename="../../../quick_launcher/clip.py" line="299"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1128"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1194"/>
         <source>Abrir el editor, para varios fragmentos</source>
         <translation>Open the editor, for several fragments</translation>
     </message>
     <message>
         <location filename="../../../quick_launcher/clip.py" line="300"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1090"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1156"/>
         <source>Guardar el fragmento en Subclips</source>
         <translation>Save the clip to Subclips</translation>
     </message>
@@ -8756,13 +8771,13 @@ Continue?</translation>
         <location filename="../../../quick_launcher/downloads.py" line="198"/>
         <location filename="../../../quick_launcher/downloads.py" line="199"/>
         <location filename="../../../quick_launcher/downloads.py" line="301"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1031"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1097"/>
         <source>Mostrar en su carpeta</source>
         <translation>Show in folder</translation>
     </message>
     <message>
         <location filename="../../../quick_launcher/downloads.py" line="233"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1535"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1601"/>
         <source>Analizando…</source>
         <translation>Analyzing…</translation>
     </message>
@@ -8828,636 +8843,656 @@ Continue?</translation>
         <translation>Wait for a download to finish</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="68"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="73"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="69"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="74"/>
         <source>Mejor compatible</source>
         <translation>Best compatible</translation>
     </message>
     <message>
         <location filename="../../core/quick_launcher/qualities.py" line="107"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="68"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="77"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1522"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="69"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="78"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1588"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="69"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="74"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="70"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="75"/>
         <source>Máxima calidad</source>
         <translation>Maximum quality</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="69"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="70"/>
         <source>Video máx.</source>
         <translation>Video max.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="70"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="71"/>
         <source>Hasta 1080p</source>
         <translation>Up to 1080p</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="70"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="71"/>
         <source>Video 1080p</source>
         <translation>Video 1080p</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="71"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="72"/>
         <source>Hasta 720p</source>
         <translation>Up to 720p</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="71"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="72"/>
         <source>Video 720p</source>
         <translation>Video 720p</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="72"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="73"/>
         <source>Video sin audio</source>
         <translation>Video without audio</translation>
     </message>
     <message>
         <location filename="../../core/quick_launcher/convert.py" line="19"/>
         <location filename="../../core/quick_launcher/qualities.py" line="120"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="73"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="77"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1522"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1811"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="74"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="78"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1588"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1877"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="74"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="75"/>
         <source>Audio máx.</source>
         <translation>Audio max.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="75"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="76"/>
         <source>Audio MP3</source>
         <translation>MP3 audio</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1029"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1833"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1095"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1899"/>
         <source>Convertir</source>
         <translation>Convert</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="556"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="561"/>
         <source>DowP Quick</source>
         <translation>DowP Quick</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="558"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="563"/>
         <source>Recortar un fragmento</source>
         <translation>Cut a fragment</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="559"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="564"/>
         <source>Solo audio</source>
         <translation>Audio only</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="560"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="565"/>
         <source>Solo la miniatura</source>
         <translation>Thumbnail only</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="563"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1150"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="568"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1216"/>
         <source>Abrir DowP</source>
         <translation>Open DowP</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="566"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="571"/>
         <source>Arrastra para mover la barra. Doble clic: vuelve a su sitio</source>
         <translation>Drag to move the bar. Double-click: back to its place</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1368"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1434"/>
         <source>No se pudo analizar el enlace</source>
         <translation>Couldn&apos;t analyze the link</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1370"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1436"/>
         <source>Sin vista previa: escribe los tiempos</source>
         <translation>No preview: type the times</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1401"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1467"/>
         <source>No se encontraron calidades</source>
         <translation>No qualities found</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1490"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1556"/>
         <source>tarda más</source>
         <translation>slower</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1496"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1562"/>
         <source>Convertir a</source>
         <translation>Convert to</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1496"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1562"/>
         <source>Sin convertir</source>
         <translation>Don&apos;t convert</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1516"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1529"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1582"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1595"/>
         <source>Idioma</source>
         <translation>Language</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1537"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1603"/>
         <source>Este video</source>
         <translation>This video</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1095"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1538"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1161"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1604"/>
         <source>Analizar calidades</source>
         <translation>Analyze qualities</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1687"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1694"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1753"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1760"/>
         <source>Enviado a {}</source>
         <translation>Sent to {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1696"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1762"/>
         <source>{} no pudo abrirlo; está en tu carpeta</source>
         <translation>{} couldn&apos;t open it; it&apos;s in your folder</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1689"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1697"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1755"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1763"/>
         <source>No se pudo enviar al editor</source>
         <translation>Couldn&apos;t send it to the editor</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="142"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="143"/>
         <source>Solo un archivo a la vez</source>
         <translation>Only one file at a time</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="143"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="144"/>
         <source>Eso no es un video, audio o imagen</source>
         <translation>That is not a video, audio or image</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="557"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="562"/>
         <source>Pega un enlace o busca en tus medios</source>
         <translation>Paste a link or search your media</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="840"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="845"/>
         <source>Nada con ese nombre en Premiere</source>
         <translation>Nothing with that name in Premiere</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="841"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="846"/>
         <source>Nada con ese nombre en tus medios</source>
         <translation>Nothing with that name in your media</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="842"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="847"/>
         <source>Nada con ese nombre en Premiere ni en tus medios</source>
         <translation>Nothing with that name in Premiere or your media</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="844"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="849"/>
         <source>Buscando en tus carpetas…</source>
         <translation>Searching your folders…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="845"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="850"/>
         <source>Nada con ese nombre en el Gestor de Medios ni en tus descargas</source>
         <translation>Nothing with that name in the Media Manager or your downloads</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="846"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="851"/>
         <source>Aún no tienes favoritos ni descargas</source>
         <translation>You have no favorites or downloads yet</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="877"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="905"/>
+        <source>Preset: {}</source>
+        <translation>Preset: {}</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="920"/>
         <source>A un solo lado: sin cruzar con el otro clip</source>
         <translation>One side only: doesn&apos;t blend with the other clip</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="878"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="921"/>
         <source>A un solo lado: cruza con el otro clip</source>
         <translation>One side only: blends with the other clip</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="886"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="929"/>
         <source>Actualiza DowP Importer desde DowP para usar los efectos</source>
         <translation>Update DowP Importer from DowP to use effects</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="888"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="931"/>
         <source>Abre el panel DowP Importer en Premiere para usar los efectos</source>
         <translation>Open the DowP Importer panel in Premiere to use effects</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="889"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="932"/>
         <source>Conectando con Premiere…</source>
         <translation>Connecting to Premiere…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="918"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="962"/>
         <source>sin clips seleccionados</source>
         <translation>no clips selected</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="918"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="962"/>
         <source>1 clip</source>
         <translation>1 clip</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="919"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="963"/>
         <source>{} clips</source>
         <translation>{} clips</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="948"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="993"/>
+        <source>Para aplicar presets, abre DowP y luego reinicia Premiere</source>
+        <translation>To apply presets, open DowP and then restart Premiere</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1006"/>
         <source>Aplicando {}…</source>
         <translation>Applying {}…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="957"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1018"/>
         <source>Selecciona en Premiere un clip de ese tipo</source>
         <translation>Select a clip of that type in Premiere</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="958"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1019"/>
         <source>Abre una secuencia en Premiere</source>
         <translation>Open a sequence in Premiere</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="959"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1020"/>
         <source>Este Premiere no tiene ese efecto</source>
         <translation>This Premiere doesn&apos;t have that effect</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="960"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1021"/>
+        <source>La selección cambió: vuelve a intentarlo</source>
+        <translation>The selection changed: try again</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1022"/>
+        <source>Ese preset ya no está en Premiere</source>
+        <translation>That preset is no longer in Premiere</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1023"/>
         <source>El panel DowP Importer se cerró</source>
         <translation>The DowP Importer panel was closed</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="961"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1024"/>
         <source>Premiere no pudo aplicarlo</source>
         <translation>Premiere couldn&apos;t apply it</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="963"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1026"/>
         <source>Aplicado a {0} de {1} clips</source>
         <translation>Applied to {0} of {1} clips</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="965"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1028"/>
         <source>Aplicado</source>
         <translation>Applied</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1007"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1015"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1179"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1223"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1073"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1081"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1245"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1289"/>
         <source>Ese archivo ya no está</source>
         <translation>That file is gone</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1016"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1082"/>
         <source>No se pudo abrir</source>
         <translation>Couldn&apos;t open it</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1029"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1831"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1095"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1897"/>
         <source>Enviar a {}</source>
         <translation>Send to {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1030"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1096"/>
         <source>Recortar</source>
         <translation>Trim</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1058"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1124"/>
         <source>Quitar de Favoritos</source>
         <translation>Remove from Favorites</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1058"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1124"/>
         <source>Añadir a Favoritos</source>
         <translation>Add to Favorites</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1061"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1127"/>
         <source>Añadir a colección</source>
         <translation>Add to collection</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1110"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1176"/>
         <source>Aplicar</source>
         <translation>Apply</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1111"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1177"/>
         <source>Aplicar sin cerrar</source>
         <translation>Apply without closing</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1118"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1184"/>
         <source>Ver todo, solo efectos o solo medios</source>
         <translation>Show all, only effects or only media</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1158"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1224"/>
         <location filename="../../../quick_launcher/media.py" line="23"/>
         <source>Favoritos</source>
         <translation>Favorites</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1159"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1225"/>
         <source>Añadido a {}</source>
         <translation>Added to {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1159"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1225"/>
         <source>Quitado de {}</source>
         <translation>Removed from {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1164"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1230"/>
         <source>No se pudo cambiar la colección</source>
         <translation>Couldn&apos;t change the collection</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1677"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1743"/>
         <source>Guardado en Subclips</source>
         <translation>Saved to Subclips</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1688"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1754"/>
         <source>{} no pudo abrirlo</source>
         <translation>{} couldn&apos;t open it</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1836"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1902"/>
         <source>Se guarda en {}</source>
         <translation>Saved in {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1149"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1215"/>
         <location filename="../../../quick_launcher/settings_window.py" line="148"/>
         <source>Carpeta de descarga</source>
         <translation>Download folder</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1714"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1780"/>
         <source>Cambiar carpeta…</source>
         <translation>Change folder…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1715"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1781"/>
         <source>Abrir carpeta</source>
         <translation>Open folder</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1717"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1783"/>
         <location filename="../../../quick_launcher/settings_window.py" line="146"/>
         <source>Usar la de DowP</source>
         <translation>Use DowP&apos;s folder</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1722"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1788"/>
         <source>No se encuentra esa carpeta</source>
         <translation>That folder can&apos;t be found</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1727"/>
-        <location filename="../../../quick_launcher/settings_window.py" line="299"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1793"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="306"/>
         <source>Dónde guardar las descargas</source>
         <translation>Where to save downloads</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1738"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1804"/>
         <source>No se pudo guardar el cambio de carpeta</source>
         <translation>Couldn&apos;t save the folder change</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1764"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1830"/>
         <source>Abriendo el editor…</source>
         <translation>Opening the editor…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1780"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1846"/>
         <source>{0} de {1} en cola.</source>
         <translation>{0} of {1} queued.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1807"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2075"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1873"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2141"/>
         <source>Miniatura</source>
         <translation>Thumbnail</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1867"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1933"/>
         <source>Enter: {}
 Tab: opciones</source>
         <translation>Enter: {}
 Tab: options</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2065"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2086"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2131"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2152"/>
         <source>Audio {}</source>
         <translation>{} audio</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2065"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2131"/>
         <source>Video {}</source>
         <translation>{} video</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1246"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2071"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1312"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2137"/>
         <source>Fragmento</source>
         <translation>Fragment</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2080"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2146"/>
         <source>No se encuentra tu carpeta de descarga</source>
         <translation>Your download folder can&apos;t be found</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2407"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2422"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2424"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2473"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2488"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2490"/>
         <source>DowP rápido</source>
         <translation>DowP Quick</translation>
     </message>
     <message>
         <location filename="../../../quick_launcher/downloads.py" line="301"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1030"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2408"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1096"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2474"/>
         <source>Abrir</source>
         <translation>Open</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1869"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1935"/>
         <source>Flecha abajo: favoritos y últimas descargas</source>
         <translation>Down arrow: favorites and latest downloads</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1871"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1937"/>
         <source>Enter: enviar el fragmento a {} · Esc: volver</source>
         <translation>Enter: send the clip to {} · Esc: back</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1872"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1938"/>
         <source>Enter: guardar el fragmento en Subclips · Esc: volver</source>
         <translation>Enter: save the clip to Subclips · Esc: back</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1886"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1952"/>
         <source>Enter: aplicar · {}+Enter: sin cerrar</source>
         <translation>Enter: apply · {}+Enter: keep open</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1887"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1953"/>
         <source>{}: filtrar</source>
         <translation>{}: filter</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1883"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1949"/>
         <source>Enter: aplicar · Flechas: inicio o final</source>
         <translation>Enter: apply · Arrows: start or end</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1884"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1950"/>
         <source>{}: cruzar o no</source>
         <translation>{}: blend or not</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1889"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1955"/>
         <source>Enter o doble clic: enviar a {} · Clic derecho: más</source>
         <translation>Enter or double-click: send to {} · Right-click: more</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1890"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1956"/>
         <source>Enter o doble clic: abrir · Clic derecho: más</source>
         <translation>Enter or double-click: open · Right-click: more</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2408"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2474"/>
         <source>Salir</source>
         <translation>Exit</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2422"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2488"/>
         <source>Pulsa {} para abrirlo.</source>
         <translation>Press {} to open it.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2424"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2490"/>
         <source>{} ya lo usa otro programa. Ábrelo desde este icono.</source>
         <translation>{} is used by another program. Open it from this icon.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2433"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2499"/>
         <source>Descarga lista</source>
         <translation>Download ready</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2435"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2501"/>
         <source>No se pudo descargar</source>
         <translation>Couldn&apos;t download</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2435"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2501"/>
         <source>Abre el lanzador para ver el motivo.</source>
         <translation>Open the launcher to see why.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2453"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2519"/>
         <source>Actualizar a DowP {}…</source>
         <translation>Update to DowP {}…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2456"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2522"/>
         <source>DowP {} está disponible</source>
         <translation>DowP {} is available</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2456"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2522"/>
         <source>Haz clic para abrir DowP y actualizar.</source>
         <translation>Click to open DowP and update.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2463"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2529"/>
         <source>DowP está listo</source>
         <translation>DowP is ready</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2463"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2529"/>
         <source>Ya puedes descargar.</source>
         <translation>You can download now.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2464"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2530"/>
         <location filename="../../../quick_launcher/setup_row.py" line="108"/>
         <source>No se pudo preparar DowP</source>
         <translation>Couldn&apos;t set up DowP</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2464"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2530"/>
         <source>Abre el lanzador para reintentarlo.</source>
         <translation>Open the launcher to try again.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/editors.py" line="194"/>
+        <location filename="../../../quick_launcher/editors.py" line="197"/>
         <source>Envío automático apagado</source>
         <translation>Automatic sending is off</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/editors.py" line="194"/>
+        <location filename="../../../quick_launcher/editors.py" line="197"/>
         <source>Las descargas se envían al editor</source>
         <translation>Downloads are sent to the editor</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/editors.py" line="195"/>
+        <location filename="../../../quick_launcher/editors.py" line="198"/>
         <source>Hay un editor abierto, sin conectar</source>
         <translation>An editor is open, not connected</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/editors.py" line="195"/>
+        <location filename="../../../quick_launcher/editors.py" line="198"/>
         <source>Ningún editor abierto</source>
         <translation>No editor open</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/editors.py" line="221"/>
+        <location filename="../../../quick_launcher/editors.py" line="224"/>
         <source>{} · clic para abrirlo</source>
         <translation>{} · click to open it</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/editors.py" line="221"/>
+        <location filename="../../../quick_launcher/editors.py" line="224"/>
         <source>{} · clic para conectarlo</source>
         <translation>{} · click to connect it</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/editors.py" line="221"/>
+        <location filename="../../../quick_launcher/editors.py" line="224"/>
         <source>{} · conectado, clic para desconectarlo</source>
         <translation>{} · connected, click to disconnect it</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1134"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1200"/>
         <location filename="../../../quick_launcher/setup_row.py" line="46"/>
         <source>Reintentar</source>
         <translation>Retry</translation>
@@ -9539,12 +9574,12 @@ Tab: options</translation>
         <translation>Couldn&apos;t trim it.</translation>
     </message>
     <message>
-        <location filename="../../core/quick_launcher/editor_link.py" line="199"/>
+        <location filename="../../core/quick_launcher/editor_link.py" line="206"/>
         <source>Abre el panel de DowP en {} para conectarlo</source>
         <translation>Open the DowP panel in {} to connect it</translation>
     </message>
     <message>
-        <location filename="../../core/quick_launcher/editor_link.py" line="203"/>
+        <location filename="../../core/quick_launcher/editor_link.py" line="210"/>
         <source>No se pudo abrir {}</source>
         <translation>Couldn&apos;t open {}</translation>
     </message>
@@ -9641,38 +9676,48 @@ Tab: options</translation>
     </message>
     <message>
         <location filename="../../../quick_launcher/media.py" line="27"/>
+        <source>Presets</source>
+        <translation>Presets</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/media.py" line="29"/>
         <source>solo al inicio</source>
         <translation>start only</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="27"/>
+        <location filename="../../../quick_launcher/media.py" line="29"/>
         <source>inicio y final</source>
         <translation>start and end</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="28"/>
+        <location filename="../../../quick_launcher/media.py" line="30"/>
         <source>solo al final</source>
         <translation>end only</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="29"/>
+        <location filename="../../../quick_launcher/media.py" line="31"/>
         <source>inicio, sin cruzar</source>
         <translation>start, no blend</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="29"/>
+        <location filename="../../../quick_launcher/media.py" line="31"/>
         <source>final, sin cruzar</source>
         <translation>end, no blend</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="364"/>
+        <location filename="../../../quick_launcher/media.py" line="372"/>
         <source>obsoleto</source>
         <translation>obsolete</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="378"/>
+        <location filename="../../../quick_launcher/media.py" line="386"/>
         <source>Ver más ({})</source>
         <translation>Show more ({})</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/media.py" line="386"/>
+        <source>Mostrar presets de fábrica ({})</source>
+        <translation>Show factory presets ({})</translation>
     </message>
     <message>
         <location filename="../../../quick_launcher/downloads.py" line="302"/>
@@ -9680,123 +9725,128 @@ Tab: options</translation>
         <translation>Remove from the list</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="561"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1101"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="566"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1167"/>
         <source>Favoritos y últimas descargas</source>
         <translation>Favorites and latest downloads</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="562"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="567"/>
         <source>Todo lo que puedes hacer</source>
         <translation>Everything you can do</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1091"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1497"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1516"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1016"/>
+        <source>Aplicado. Falta {}</source>
+        <translation>Applied. Missing {}</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1157"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1563"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1582"/>
         <source>Volver</source>
         <translation>Back</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1093"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1827"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1159"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1893"/>
         <source>Opciones y calidades</source>
         <translation>Options and qualities</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1096"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1162"/>
         <source>Convertir a otro formato…</source>
         <translation>Convert to another format…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1102"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1168"/>
         <source>Pegar</source>
         <translation>Paste</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1106"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1172"/>
         <source>Reproducir</source>
         <translation>Play</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1116"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1182"/>
         <source>A un solo lado, cruzar con el otro clip</source>
         <translation>One side only: blend with the other clip</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1120"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1186"/>
         <source>Vista previa</source>
         <translation>Preview</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1121"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1187"/>
         <source>Reproducir o parar el tramo</source>
         <translation>Play or stop the section</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1122"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1188"/>
         <source>Reproducir los últimos 2 segundos</source>
         <translation>Play the last 2 seconds</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1124"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1190"/>
         <source>Silenciar</source>
         <translation>Mute</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1126"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1192"/>
         <source>Volumen {} %</source>
         <translation>Volume {}%</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1143"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1209"/>
         <source>Editores</source>
         <translation>Editors</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1145"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1211"/>
         <source>Abrir {}</source>
         <translation>Open {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1145"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1211"/>
         <source>Conectar {}</source>
         <translation>Connect {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1145"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1211"/>
         <source>Desconectar {}</source>
         <translation>Disconnect {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1148"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1214"/>
         <source>Enviar las descargas al editor</source>
         <translation>Send downloads to the editor</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1151"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2408"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1217"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2474"/>
         <source>Configuración…</source>
         <translation>Settings…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1519"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1539"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1585"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1605"/>
         <source>Convertir a otro…</source>
         <translation>Convert to another…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1530"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1596"/>
         <source>Formato</source>
         <translation>Format</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1831"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1897"/>
         <source>Guardar fragmento</source>
         <translation>Save clip</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1833"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1899"/>
         <source>Descargar</source>
         <translation>Download</translation>
     </message>
@@ -9843,48 +9893,58 @@ Tab: options</translation>
         <translation>When off, the transition only uses its own side and leaves the other clip alone.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="180"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="172"/>
+        <source>Mostrar siempre los presets de fábrica</source>
+        <translation>Always show factory presets</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/settings_window.py" line="173"/>
+        <source>Apagado, quedan plegados debajo de los tuyos. Los presets necesitan Premiere 2027 o posterior.</source>
+        <translation>When off, they stay folded below yours. Presets need Premiere 2027 or later.</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/settings_window.py" line="187"/>
         <source>Atajos</source>
         <translation>Shortcuts</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="184"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="191"/>
         <source>Teclas fijas</source>
         <translation>Fixed keys</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="196"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="203"/>
         <source>Restaurar atajos</source>
         <translation>Reset shortcuts</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="225"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="232"/>
         <source>Principal</source>
         <translation>Primary</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="225"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="232"/>
         <source>Alternativa (opcional)</source>
         <translation>Alternative (optional)</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="235"/>
-        <location filename="../../../quick_launcher/settings_window.py" line="236"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="242"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="243"/>
         <source>Volver al de fábrica</source>
         <translation>Restore the default</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="245"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="252"/>
         <source>Clic en una tecla para cambiarla · Retroceso la quita · Esc cancela</source>
         <translation>Click a key to change it · Backspace clears it · Esc cancels</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="270"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="277"/>
         <source>{0} ya es «{1}»</source>
         <translation>{0} is already “{1}”</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="307"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="314"/>
         <source>No se pudo cambiar el inicio con el sistema</source>
         <translation>Couldn&apos;t change starting with the system</translation>
     </message>
@@ -11817,6 +11877,39 @@ You can download it again whenever you want.</translation>
     </message>
 </context>
 <context>
+    <name>PanelSync</name>
+    <message>
+        <location filename="../../core/setup/panel_sync.py" line="44"/>
+        <source>DowP Quick ya puede aplicar tus presets en Premiere. Si lo tienes abierto, reinícialo.</source>
+        <translation>DowP Quick can now apply your presets in Premiere. If it is open, restart it.</translation>
+    </message>
+    <message>
+        <location filename="../../core/setup/panel_sync.py" line="45"/>
+        <source>No se pudo preparar Premiere para los presets: DowP lo volverá a intentar.</source>
+        <translation>Couldn&apos;t set up Premiere for presets: DowP will try again.</translation>
+    </message>
+    <message>
+        <location filename="../../core/setup/panel_sync.py" line="48"/>
+        <source>DowP Importer se actualizó en VEGAS Pro.</source>
+        <translation>DowP Importer was updated in VEGAS Pro.</translation>
+    </message>
+    <message>
+        <location filename="../../core/setup/panel_sync.py" line="49"/>
+        <source>DowP Importer se actualizó. Si tienes Adobe abierto, cierra el panel y vuelve a abrirlo.</source>
+        <translation>DowP Importer was updated. If you have Adobe open, close the panel and open it again.</translation>
+    </message>
+    <message>
+        <location filename="../../core/setup/panel_sync.py" line="51"/>
+        <source>Hay un DowP Importer nuevo: se instalará cuando cierres VEGAS Pro.</source>
+        <translation>There&apos;s a new DowP Importer: it will be installed when you close VEGAS Pro.</translation>
+    </message>
+    <message>
+        <location filename="../../core/setup/panel_sync.py" line="52"/>
+        <source>No se pudo actualizar DowP Importer. Cierra tus programas de Adobe: DowP lo volverá a intentar.</source>
+        <translation>DowP Importer couldn&apos;t be updated. Close your Adobe programs: DowP will try again.</translation>
+    </message>
+</context>
+<context>
     <name>PdfPageRangeDialog</name>
     <message>
         <location filename="../../gui/dialogs/dialogs.py" line="517"/>
@@ -12609,89 +12702,89 @@ to play it or view its details</translation>
         <translation>Could not get the thumbnail for this video.</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="823"/>
+        <location filename="../../core/utils/queue_manager.py" line="826"/>
         <source>Omitido: el archivo ya existe</source>
         <translation>Skipped: the file already exists</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="854"/>
+        <location filename="../../core/utils/queue_manager.py" line="857"/>
         <source>La playlist no tiene medios seleccionados.</source>
         <translation>The playlist has no media selected.</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="1187"/>
+        <location filename="../../core/utils/queue_manager.py" line="1190"/>
         <source>[{0}/{1}] Creando subtítulos {2}%</source>
         <translation>[{0}/{1}] Creating subtitles {2}%</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="1225"/>
+        <location filename="../../core/utils/queue_manager.py" line="1228"/>
         <source>No se encontró ffmpeg.</source>
         <translation>ffmpeg was not found.</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="1480"/>
+        <location filename="../../core/utils/queue_manager.py" line="1483"/>
         <source>Cancelado por el usuario</source>
         <translation>Cancelled by the user</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="1570"/>
+        <location filename="../../core/utils/queue_manager.py" line="1573"/>
         <source>Error desconocido en FFmpeg</source>
         <translation>Unknown FFmpeg error</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="1577"/>
+        <location filename="../../core/utils/queue_manager.py" line="1580"/>
         <source>Transcribiendo…</source>
         <translation>Transcribing…</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="1577"/>
+        <location filename="../../core/utils/queue_manager.py" line="1580"/>
         <source>Error de transcripción</source>
         <translation>Transcription error</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="1585"/>
+        <location filename="../../core/utils/queue_manager.py" line="1588"/>
         <source>Calculando profundidad...</source>
         <translation>Computing depth...</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="1586"/>
+        <location filename="../../core/utils/queue_manager.py" line="1589"/>
         <source>Error desconocido en Mapa de Profundidad de video</source>
         <translation>Unknown error in video Depth Map</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="1594"/>
+        <location filename="../../core/utils/queue_manager.py" line="1597"/>
         <source>Calculando normales...</source>
         <translation>Computing normals...</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="1595"/>
+        <location filename="../../core/utils/queue_manager.py" line="1598"/>
         <source>Error desconocido en Mapa de Normales de video</source>
         <translation>Unknown error in video Normal Map</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="1671"/>
-        <location filename="../../core/utils/queue_manager.py" line="1713"/>
+        <location filename="../../core/utils/queue_manager.py" line="1674"/>
+        <location filename="../../core/utils/queue_manager.py" line="1716"/>
         <source>Extrayendo fotogramas...</source>
         <translation>Extracting frames...</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="1720"/>
+        <location filename="../../core/utils/queue_manager.py" line="1723"/>
         <source>Reescalando fotogramas...</source>
         <translation>Upscaling frames...</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="1725"/>
+        <location filename="../../core/utils/queue_manager.py" line="1728"/>
         <source>Recomponiendo video...</source>
         <translation>Reassembling video...</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="1646"/>
-        <location filename="../../core/utils/queue_manager.py" line="1743"/>
+        <location filename="../../core/utils/queue_manager.py" line="1649"/>
+        <location filename="../../core/utils/queue_manager.py" line="1746"/>
         <source>Completado</source>
         <translation>Completed</translation>
     </message>
     <message>
-        <location filename="../../core/utils/queue_manager.py" line="1748"/>
+        <location filename="../../core/utils/queue_manager.py" line="1751"/>
         <source>Error desconocido en Reescalado de Video IA</source>
         <translation>Unknown error in AI Video Upscaling</translation>
     </message>
@@ -17988,95 +18081,94 @@ only needed if you&apos;re going to export to that format.</translation>
 <context>
     <name>WhatsNewContent</name>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="274"/>
+        <location filename="../../core/updater/whats_new_content.py" line="282"/>
         <source>Estás probando una Beta</source>
         <translation>You&apos;re testing a Beta</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="275"/>
+        <location filename="../../core/updater/whats_new_content.py" line="283"/>
         <source>Esta es una versión de prueba, previa al lanzamiento oficial de DowP 2.0.0 -- puede tener errores todavía sin detectar. Vas a recibir actualizaciones seguidas mientras se termina de pulir, sin que tengas que reinstalar nada.</source>
         <translation>This is a test version, ahead of the official release of DowP 2.0.0 -- it may still have undetected bugs. You&apos;ll receive frequent updates while it&apos;s being polished, without having to reinstall anything.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="297"/>
+        <location filename="../../core/updater/whats_new_content.py" line="305"/>
         <source>Herramientas de Imagen mejoradas</source>
         <translation>Improved Image Tools</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="314"/>
+        <location filename="../../core/updater/whats_new_content.py" line="322"/>
         <source>Nueva ventana para organizar archivos, cortar fragmentos y buscar medios en Wikimedia, Freesound, Pexels y Pixabay.</source>
         <translation>New window to organize files, cut clips and search for media on Wikimedia, Freesound, Pexels and Pixabay.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="317"/>
+        <location filename="../../core/updater/whats_new_content.py" line="325"/>
         <source>Buscador integrado</source>
         <translation>Built-in search</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="318"/>
+        <location filename="../../core/updater/whats_new_content.py" line="326"/>
         <source>Busca videos, canales y listas de reproducción de YouTube y SoundCloud sin salir de DowP.</source>
         <translation>Search for YouTube and SoundCloud videos, channels and playlists without leaving DowP.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="321"/>
+        <location filename="../../core/updater/whats_new_content.py" line="329"/>
         <source>Historial de descargas</source>
         <translation>Download history</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="322"/>
+        <location filename="../../core/updater/whats_new_content.py" line="330"/>
         <source>Consulta todo lo que has descargado desde un solo lugar.</source>
         <translation>See everything you have downloaded in one place.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="333"/>
+        <location filename="../../core/updater/whats_new_content.py" line="341"/>
         <source>Nuevos idiomas</source>
         <translation>New languages</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="334"/>
+        <location filename="../../core/updater/whats_new_content.py" line="342"/>
         <source>La aplicación ahora está completamente traducida al inglés y al portugués (Brasil).</source>
         <translation>The app is now fully translated into English and Portuguese (Brazil).</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="285"/>
+        <location filename="../../core/updater/whats_new_content.py" line="293"/>
         <source>Interfaz renovada</source>
         <translation>Redesigned interface</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="202"/>
+        <location filename="../../core/updater/whats_new_content.py" line="210"/>
         <source>Temas con modo claro y oscuro</source>
         <translation>Themes with light and dark mode</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="203"/>
+        <location filename="../../core/updater/whats_new_content.py" line="211"/>
         <source>Cada tema trae su modo claro y su modo oscuro: elige Oscuro, Claro o Según el sistema en Ajustes &gt; General. El modo claro se revisó en toda la app y el cambio se aplica al momento, sin reiniciar.</source>
         <translation>Every theme comes with a light and a dark mode: choose Dark, Light or Follow system in Settings &gt; General. Light mode was reviewed across the whole app, and the change applies instantly, without restarting.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="206"/>
+        <location filename="../../core/updater/whats_new_content.py" line="214"/>
         <source>Cuatro temas nuevos</source>
         <translation>Four new themes</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="207"/>
+        <location filename="../../core/updater/whats_new_content.py" line="215"/>
         <source>Tokyo Night, Café Noir, Rubí y Nórdico, cada uno con su modo claro y oscuro. Elígelos en Ajustes &gt; General &gt; Tema visual.</source>
         <translation>Tokyo Night, Café Noir, Rubí and Nórdico, each with its light and dark mode. Pick them in Settings &gt; General &gt; Visual theme.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="210"/>
+        <location filename="../../core/updater/whats_new_content.py" line="218"/>
         <source>Crea e importa tus temas</source>
         <translation>Create and import your themes</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="211"/>
+        <location filename="../../core/updater/whats_new_content.py" line="219"/>
         <source>Con el botón junto a Tema visual puedes importar, exportar y eliminar temas. Un tema define colores, esquinas, bordes y tamaño de letra, y los temas de DowP 1 se convierten solos al importarlos.</source>
         <translation>With the button next to Visual theme you can import, export and delete themes. A theme defines colors, corners, borders and text size, and DowP 1 themes are converted automatically when imported.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="82"/>
-        <location filename="../../core/updater/whats_new_content.py" line="127"/>
-        <location filename="../../core/updater/whats_new_content.py" line="188"/>
-        <location filename="../../core/updater/whats_new_content.py" line="230"/>
+        <location filename="../../core/updater/whats_new_content.py" line="135"/>
+        <location filename="../../core/updater/whats_new_content.py" line="196"/>
+        <location filename="../../core/updater/whats_new_content.py" line="238"/>
         <source>Problema conocido: subtítulos de YouTube</source>
         <translation>Known issue: YouTube subtitles</translation>
     </message>
@@ -18086,78 +18178,77 @@ only needed if you&apos;re going to export to that format.</translation>
         <translation>Press Ctrl+Alt+D in any program to download, trim, convert or search your media without opening DowP. On Windows for now.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="79"/>
+        <location filename="../../core/updater/whats_new_content.py" line="91"/>
         <source>Los editores que desinstalaste ya no aparecen, y &quot;Comprimir&quot; responde al primer clic. El Gestor de Medios sigue cargando resultados aunque quepan todos en pantalla.</source>
         <translation>Editors you uninstalled no longer appear, and &quot;Compress&quot; responds to the first click. The Media Manager keeps loading results even when they all fit on screen.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="83"/>
-        <location filename="../../core/updater/whats_new_content.py" line="128"/>
-        <location filename="../../core/updater/whats_new_content.py" line="189"/>
-        <location filename="../../core/updater/whats_new_content.py" line="231"/>
+        <location filename="../../core/updater/whats_new_content.py" line="136"/>
+        <location filename="../../core/updater/whats_new_content.py" line="197"/>
+        <location filename="../../core/updater/whats_new_content.py" line="239"/>
         <source>Sin cookies, YouTube a veces limita la descarga de subtítulos (error 429) y eso cancela toda la descarga, no solo los subtítulos. Mientras lo solucionamos: espera unos minutos antes de reintentar, usa las cookies de tu navegador (Ajustes &gt; Cookies), o descarga el video sin subtítulos y bájalos después con el botón &quot;Descargar subtítulos&quot;.</source>
         <translation>Without cookies, YouTube sometimes rate-limits subtitle downloads (error 429), and that cancels the whole download, not just the subtitles. While we fix it: wait a few minutes before retrying, use your browser&apos;s cookies (Settings &gt; Cookies), or download the video without subtitles and get them later with the &quot;Download subtitles&quot; button.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="239"/>
+        <location filename="../../core/updater/whats_new_content.py" line="247"/>
         <source>Sonido al terminar</source>
         <translation>Sound when finished</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="240"/>
+        <location filename="../../core/updater/whats_new_content.py" line="248"/>
         <source>Un sonido avisa cuando termina una descarga o un proceso, y otro distinto si algo falla. Puedes elegir tus propios sonidos en Ajustes &gt; General.</source>
         <translation>A sound lets you know when a download or process finishes, and a different one if something fails. You can pick your own sounds in Settings &gt; General.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="243"/>
+        <location filename="../../core/updater/whats_new_content.py" line="251"/>
         <source>Colas independientes</source>
         <translation>Independent queues</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="244"/>
+        <location filename="../../core/updater/whats_new_content.py" line="252"/>
         <source>Cada pestaña maneja su propia cola: analizar en Proceso Avanzado ya no empieza a descargar mientras el Modo Rápido procesa otra cosa.</source>
         <translation>Each tab handles its own queue: analyzing in Advanced Process no longer starts downloading while Quick Mode is processing something else.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="247"/>
+        <location filename="../../core/updater/whats_new_content.py" line="255"/>
         <source>Crear preajustes desde Posprocesar</source>
         <translation>Create presets from Post-process</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="248"/>
+        <location filename="../../core/updater/whats_new_content.py" line="256"/>
         <source>Nueva opción &quot;+ Crear preajuste...&quot; en los menús de Posprocesar, que te lleva directo a crearlo en Herramientas Multimedia.</source>
         <translation>New &quot;+ Create preset...&quot; option in the Post-process menus, which takes you straight to creating it in Media Tools.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="251"/>
+        <location filename="../../core/updater/whats_new_content.py" line="259"/>
         <source>Etiquetas más compactas</source>
         <translation>More compact labels</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="255"/>
+        <location filename="../../core/updater/whats_new_content.py" line="263"/>
         <source>Búsqueda más precisa</source>
         <translation>More precise search</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="256"/>
+        <location filename="../../core/updater/whats_new_content.py" line="264"/>
         <source>En la ventana de búsqueda ya no se marcan resultados por accidente al mover el ratón mientras haces clic.</source>
         <translation>In the search window, results are no longer selected by accident when the mouse moves while you click.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="259"/>
+        <location filename="../../core/updater/whats_new_content.py" line="267"/>
         <source>Créditos y apoyo</source>
         <translation>Credits and support</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="260"/>
+        <location filename="../../core/updater/whats_new_content.py" line="268"/>
         <source>Nueva sección en Ajustes &gt; Acerca de con agradecimientos, créditos y licencias, y formas de apoyar DowP.</source>
         <translation>New section in Settings &gt; About with acknowledgements, credits and licenses, and ways to support DowP.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="78"/>
-        <location filename="../../core/updater/whats_new_content.py" line="184"/>
-        <location filename="../../core/updater/whats_new_content.py" line="226"/>
-        <location filename="../../core/updater/whats_new_content.py" line="263"/>
+        <location filename="../../core/updater/whats_new_content.py" line="90"/>
+        <location filename="../../core/updater/whats_new_content.py" line="192"/>
+        <location filename="../../core/updater/whats_new_content.py" line="234"/>
+        <location filename="../../core/updater/whats_new_content.py" line="271"/>
         <source>Correcciones</source>
         <translation>Fixes</translation>
     </message>
@@ -18178,436 +18269,466 @@ only needed if you&apos;re going to export to that format.</translation>
     </message>
     <message>
         <location filename="../../core/updater/whats_new_content.py" line="50"/>
+        <source>Efectos y transiciones de Premiere</source>
+        <translation>Premiere effects and transitions</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="51"/>
+        <source>Abre DowP Quick desde Premiere, escribe el nombre y pulsa Enter para aplicarlo a los clips seleccionados. Necesita el panel DowP Importer abierto. Probado en Premiere 2027 para Windows: si usas otra versión, cuéntanos cómo te va.</source>
+        <translation>Open DowP Quick from Premiere, type the name and press Enter to apply it to the selected clips. The DowP Importer panel must be open. Tested in Premiere 2027 for Windows: if you use another version, let us know how it goes.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="54"/>
+        <source>Tus presets de Premiere</source>
+        <translation>Your Premiere presets</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="55"/>
+        <source>DowP Quick también encuentra y aplica tus ajustes preestablecidos de video, con sus fotogramas clave y a varios clips a la vez. Desde Premiere 2027, con DowP Importer instalado: reinicia Premiere una vez.</source>
+        <translation>DowP Quick also finds and applies your video presets, with their keyframes and to several clips at once. From Premiere 2027 on, with DowP Importer installed: restart Premiere once.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="58"/>
         <source>Pega imágenes en tu editor</source>
         <translation>Paste images into your editor</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="51"/>
+        <location filename="../../core/updater/whats_new_content.py" line="59"/>
         <source>El panel de Adobe y el de VEGAS importan la imagen o los archivos que copiaste. También estrenan diseño y ajustes. Reinstálalos en Ajustes &gt; Integraciones.</source>
         <translation>The Adobe and VEGAS panels import the image or files you copied. They also have a new design and settings. Reinstall them in Settings &gt; Integrations.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="54"/>
+        <location filename="../../core/updater/whats_new_content.py" line="62"/>
         <source>Cortes con la calidad del original</source>
         <translation>Cuts with the original quality</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="55"/>
+        <location filename="../../core/updater/whats_new_content.py" line="63"/>
         <source>Los cortes exactos ya no pierden calidad, también con GPU NVIDIA.</source>
         <translation>Precise cuts no longer lose quality, with NVIDIA GPUs too.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="58"/>
+        <location filename="../../core/updater/whats_new_content.py" line="66"/>
+        <source>Los subtítulos ya no cancelan la descarga</source>
+        <translation>Subtitles no longer cancel the download</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="67"/>
+        <source>Si YouTube rechaza los subtítulos, el video se baja igual y DowP te avisa de que faltan.</source>
+        <translation>If YouTube rejects the subtitles, the video still downloads and DowP tells you they&apos;re missing.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="70"/>
         <source>Actualizaciones más seguras</source>
         <translation>Safer updates</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="59"/>
+        <location filename="../../core/updater/whats_new_content.py" line="71"/>
         <source>Si la versión nueva no abre, DowP vuelve solo a la anterior.</source>
         <translation>If the new version won&apos;t open, DowP goes back to the previous one by itself.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="62"/>
+        <location filename="../../core/updater/whats_new_content.py" line="74"/>
         <source>MP3 en la calidad que elijas</source>
         <translation>MP3 in the quality you choose</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="63"/>
+        <location filename="../../core/updater/whats_new_content.py" line="75"/>
         <source>El MP3 sale ahora con los kbps que elegiste, y no siempre a 128.</source>
         <translation>MP3s now come out at the kbps you chose, not always at 128.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="66"/>
+        <location filename="../../core/updater/whats_new_content.py" line="78"/>
         <source>Mejor con VEGAS Pro</source>
         <translation>Better with VEGAS Pro</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="67"/>
+        <location filename="../../core/updater/whats_new_content.py" line="79"/>
         <source>Con VEGAS conectado, el audio en &quot;Mejor compatible&quot; se baja en WAV. Y si VEGAS no puede abrir un archivo, DowP te avisa.</source>
         <translation>With VEGAS connected, &quot;Best compatible&quot; audio downloads as WAV. And if VEGAS can&apos;t open a file, DowP tells you.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="70"/>
+        <location filename="../../core/updater/whats_new_content.py" line="82"/>
         <source>Búsqueda más rápida</source>
         <translation>Faster search</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="71"/>
+        <location filename="../../core/updater/whats_new_content.py" line="83"/>
         <source>La lupa enseña los primeros resultados en cuanto llegan, y al bajar ya no vuelve a empezar.</source>
         <translation>The search window shows the first results as soon as they arrive, and scrolling down no longer starts over.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="74"/>
+        <location filename="../../core/updater/whats_new_content.py" line="86"/>
         <source>FFmpeg en Mac con Intel</source>
         <translation>FFmpeg on Intel Macs</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="75"/>
+        <location filename="../../core/updater/whats_new_content.py" line="87"/>
         <source>DowP ya puede instalarlo, aunque su servidor rechace la primera descarga.</source>
         <translation>DowP can now install it, even if its server rejects the first download.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="91"/>
+        <location filename="../../core/updater/whats_new_content.py" line="99"/>
         <source>Ordena tus colas</source>
         <translation>Sort your queues</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="92"/>
+        <location filename="../../core/updater/whats_new_content.py" line="100"/>
         <source>En Herramientas de Imagen, Herramientas Multimedia y Herramientas IA puedes arrastrar los archivos para cambiar su orden. Con clic derecho también puedes ordenarlos por nombre, fecha, tamaño o tipo, o invertir el orden, en toda la lista o solo en lo que selecciones.</source>
         <translation>In Image Tools, Media Tools and AI Tools you can drag files to change their order. You can also right-click to sort them by name, date, size or type, or reverse the order, for the whole list or just your selection.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="95"/>
+        <location filename="../../core/updater/whats_new_content.py" line="103"/>
         <source>Los archivos entran en orden</source>
         <translation>Files are added in order</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="96"/>
+        <location filename="../../core/updater/whats_new_content.py" line="104"/>
         <source>Al agregar capturas, fotos o páginas numeradas, DowP respeta su secuencia: la 2 va antes que la 10. El contenido de las carpetas también entra ordenado.</source>
         <translation>When you add numbered screenshots, photos or pages, DowP keeps their sequence: 2 comes before 10. Folder contents are added in order too.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="99"/>
+        <location filename="../../core/updater/whats_new_content.py" line="107"/>
         <source>Agrega archivos mientras se procesa un lote</source>
         <translation>Add files while a batch is running</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="100"/>
+        <location filename="../../core/updater/whats_new_content.py" line="108"/>
         <source>Lo que agregues a la cola queda marcado como &quot;En espera (próximo lote)&quot;, y puedes mover o quitar filas sin afectar el lote en curso.</source>
         <translation>Anything you add to the queue is marked &quot;Waiting (next batch)&quot;, and you can move or remove rows without affecting the current batch.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="103"/>
+        <location filename="../../core/updater/whats_new_content.py" line="111"/>
         <source>DowP recuerda tu volumen</source>
         <translation>DowP remembers your volume</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="104"/>
+        <location filename="../../core/updater/whats_new_content.py" line="112"/>
         <source>El volumen y el silencio de los reproductores se conservan al cerrar DowP. La vista previa, el buscador y el editor de fragmentos guardan cada uno el suyo.</source>
         <translation>The players&apos; volume and mute state are kept when you close DowP. The preview, the search window and the fragment editor each keep their own.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="107"/>
+        <location filename="../../core/updater/whats_new_content.py" line="115"/>
         <source>Instalación de componentes más confiable</source>
         <translation>More reliable component installation</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="108"/>
+        <location filename="../../core/updater/whats_new_content.py" line="116"/>
         <source>Si GitHub limita las consultas o no responde, algo común en redes compartidas o con VPN, DowP usa otra vía para encontrar yt-dlp, FFmpeg y sus propias actualizaciones.</source>
         <translation>If GitHub limits requests or doesn&apos;t respond, which is common on shared networks or VPNs, DowP uses another route to find yt-dlp, FFmpeg and its own updates.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="111"/>
+        <location filename="../../core/updater/whats_new_content.py" line="119"/>
         <source>Actualiza sin entrar a Ajustes</source>
         <translation>Update without opening Settings</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="112"/>
+        <location filename="../../core/updater/whats_new_content.py" line="120"/>
         <source>Un aviso junto al engranaje te dice cuándo hay una versión nueva, la descarga con un clic y te pregunta antes de reiniciar. Las próximas actualizaciones también se instalan más rápido.</source>
         <translation>A notice next to the gear tells you when there&apos;s a new version, downloads it with one click and asks before restarting. Future updates also install faster.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="115"/>
+        <location filename="../../core/updater/whats_new_content.py" line="123"/>
         <source>Instalador de respaldo</source>
         <translation>Backup installer</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="116"/>
+        <location filename="../../core/updater/whats_new_content.py" line="124"/>
         <source>Si una actualización automática falla, DowP te ofrece descargar el instalador completo. En Mac, las actualizaciones ahora se instalan siempre con el .dmg.</source>
         <translation>If an automatic update fails, DowP offers to download the full installer. On Mac, updates are now always installed with the .dmg.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="119"/>
+        <location filename="../../core/updater/whats_new_content.py" line="127"/>
         <source>DowP abre de nuevo en inglés y portugués</source>
         <translation>DowP opens again in English and Portuguese</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="120"/>
+        <location filename="../../core/updater/whats_new_content.py" line="128"/>
         <source>Al pasar a la 1.9.4 en uno de estos idiomas, DowP podía no abrirse. Ya está corregido.</source>
         <translation>After updating to 1.9.4 in one of these languages, DowP could fail to open. This is now fixed.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="123"/>
+        <location filename="../../core/updater/whats_new_content.py" line="131"/>
         <source>Avisos más claros al buscar en la web</source>
         <translation>Clearer messages when searching the web</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="124"/>
+        <location filename="../../core/updater/whats_new_content.py" line="132"/>
         <source>Cuando un servicio limita las búsquedas o está caído, DowP te lo dice, en lugar de mostrar un error de red que parecía un problema de tu conexión.</source>
         <translation>When a service limits searches or is down, DowP tells you so, instead of showing a network error that looked like a problem with your connection.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="136"/>
+        <location filename="../../core/updater/whats_new_content.py" line="144"/>
         <source>Nueva pestaña Herramientas IA</source>
         <translation>New AI Tools tab</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="137"/>
+        <location filename="../../core/updater/whats_new_content.py" line="145"/>
         <source>Reescalado, profundidad, normales y transcripción de video en su propia pestaña, con vista previa y recorte de tramos como en el Gestor de Medios. Los procesos de IA esperan su turno para no competir por la GPU con otras tareas.</source>
         <translation>Upscaling, depth, normals and video transcription in their own tab, with a preview and range trimming like in the Media Manager. AI jobs wait their turn so they don&apos;t compete with other tasks for the GPU.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="140"/>
+        <location filename="../../core/updater/whats_new_content.py" line="148"/>
         <source>Transcripción con IA</source>
         <translation>AI transcription</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="141"/>
+        <location filename="../../core/updater/whats_new_content.py" line="149"/>
         <source>Convierte el audio de un video en subtítulos o texto, directamente en tu equipo: SRT, VTT, ASS, LRC, TXT, Markdown, JSON o CSV, como archivo, como pista o quemados en el video. Aprovecha tu GPU y puede saltarse los silencios. En Proceso Avanzado también puedes crear los subtítulos con IA al descargar.</source>
         <translation>Turn a video&apos;s audio into subtitles or text, right on your computer: SRT, VTT, ASS, LRC, TXT, Markdown, JSON or CSV, as a file, as a track or burned into the video. It uses your GPU and can skip silences. In Advanced Process you can also create subtitles with AI while downloading.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="144"/>
+        <location filename="../../core/updater/whats_new_content.py" line="152"/>
         <source>Nueva página Apariencia</source>
         <translation>New Appearance page</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="145"/>
+        <location filename="../../core/updater/whats_new_content.py" line="153"/>
         <source>Todo el aspecto de DowP en un solo lugar: tus temas en una galería, una vista previa al momento y un botón Aplicar que junta todos los cambios en una sola recarga.</source>
         <translation>All of DowP&apos;s look in one place: your themes in a gallery, an instant preview and an Apply button that groups every change into a single reload.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="148"/>
+        <location filename="../../core/updater/whats_new_content.py" line="156"/>
         <source>Crea tus propios temas</source>
         <translation>Create your own themes</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="149"/>
+        <location filename="../../core/updater/whats_new_content.py" line="157"/>
         <source>Crea un tema a partir de una imagen: DowP saca sus colores y te propone variantes para revisar antes de aplicar. También puedes cambiar cualquier color a mano, desde los básicos hasta la lista completa, y ajustar la redondez de la interfaz.</source>
         <translation>Create a theme from an image: DowP extracts its colors and suggests variants to review before applying. You can also change any color by hand, from the basics to the full list, and adjust the interface&apos;s roundness.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="152"/>
+        <location filename="../../core/updater/whats_new_content.py" line="160"/>
         <source>Guarda y comparte tu apariencia</source>
         <translation>Save and share your look</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="153"/>
+        <location filename="../../core/updater/whats_new_content.py" line="161"/>
         <source>Guarda colores, imágenes, opacidades, letra y redondez en un tema, y vuelve a todo eligiéndolo en la galería. Exporta el tema completo, solo sus colores o un paquete .dthmp con sus imágenes y fuentes. Aplicar guarda todo en tu tema y Guardar como crea otro con el nombre que elijas.</source>
         <translation>Save colors, images, opacities, font and roundness in a theme, and get everything back by choosing it in the gallery. Export the full theme, only its colors or a .dthmp package with its images and fonts. Apply saves everything in your theme, and Save as creates another with the name you choose.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="156"/>
+        <location filename="../../core/updater/whats_new_content.py" line="164"/>
         <source>Imagen de fondo</source>
         <translation>Background image</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="157"/>
+        <location filename="../../core/updater/whats_new_content.py" line="165"/>
         <source>Pon una imagen tuya detrás de la ventana, con paneles translúcidos y vidrio en los menús. También puedes elegir otra para las vistas previas vacías.</source>
         <translation>Put your own image behind the window, with translucent panels and glass menus. You can also choose another one for empty previews.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="160"/>
+        <location filename="../../core/updater/whats_new_content.py" line="168"/>
         <source>PDF más livianos</source>
         <translation>Lighter PDFs</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="161"/>
+        <location filename="../../core/updater/whats_new_content.py" line="169"/>
         <source>Nueva opción Compresión al convertir a PDF: Baja, Recomendada, Extrema o Personalizado. Un documento escaneado puede pesar hasta 10 veces menos, sin tocar el texto ni la transparencia. También puedes elegir el tamaño de página (A4, Carta u Oficio), y un PDF convertido a PDF conserva todas sus páginas.</source>
         <translation>New Compression option when converting to PDF: Low, Recommended, Extreme or Custom. A scanned document can become up to 10 times smaller without touching the text or transparency. You can also choose the page size (A4, Letter or Legal), and a PDF converted to PDF keeps all its pages.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="164"/>
+        <location filename="../../core/updater/whats_new_content.py" line="172"/>
         <source>Arranque mucho más rápido</source>
         <translation>Much faster startup</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="165"/>
+        <location filename="../../core/updater/whats_new_content.py" line="173"/>
         <source>DowP abre en un par de segundos: las pestañas y las páginas de Ajustes se cargan cuando hacen falta.</source>
         <translation>DowP opens in a couple of seconds: tabs and Settings pages load when they&apos;re needed.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="168"/>
+        <location filename="../../core/updater/whats_new_content.py" line="176"/>
         <source>Ajustes &gt; Modelos renovado</source>
         <translation>Settings &gt; Models redesigned</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="169"/>
+        <location filename="../../core/updater/whats_new_content.py" line="177"/>
         <source>Los modelos van agrupados en secciones plegables, con buscador y filtro de descargados. Los modelos importados ya no se copian, y al eliminarlos eliges si quitarlos de la lista o mandarlos a la Papelera. Si a un preajuste le falta su modelo, DowP te ofrece descargarlo.</source>
         <translation>Models are grouped in collapsible sections, with search and a downloaded filter. Imported models are no longer copied, and when removing one you choose whether to remove it from the list or send it to the Trash. If a preset is missing its model, DowP offers to download it.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="172"/>
+        <location filename="../../core/updater/whats_new_content.py" line="180"/>
         <source>Potencia del reescalado</source>
         <translation>Upscaling power</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="173"/>
+        <location filename="../../core/updater/whats_new_content.py" line="181"/>
         <source>Automático ajusta el reescalado a tu GPU, Bajo consumo es para equipos con poca memoria de video, y Personalizado permite elegir los hilos a mano. Si no hay una GPU compatible, DowP te lo dice claramente.</source>
         <translation>Automatic adjusts upscaling to your GPU, Low power is for computers with little video memory, and Custom lets you set the threads by hand. If there&apos;s no compatible GPU, DowP tells you clearly.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="176"/>
+        <location filename="../../core/updater/whats_new_content.py" line="184"/>
         <source>Subtítulos de YouTube sin líneas repetidas</source>
         <translation>YouTube subtitles without repeated lines</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="177"/>
+        <location filename="../../core/updater/whats_new_content.py" line="185"/>
         <source>La opción &quot;Limpiar y convertir a SRT&quot; quita las líneas duplicadas que traen algunos subtítulos con estilo, sin borrar diálogos reales. Si prefieres el archivo original, desmárcala: DowP recuerda tu elección.</source>
         <translation>The &quot;Clean up and convert to SRT&quot; option removes the duplicated lines that some styled subtitles have, without deleting real dialogue. If you prefer the original file, uncheck it: DowP remembers your choice.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="180"/>
+        <location filename="../../core/updater/whats_new_content.py" line="188"/>
         <source>Correcciones en Mac</source>
         <translation>Fixes on Mac</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="181"/>
+        <location filename="../../core/updater/whats_new_content.py" line="189"/>
         <source>Los fragmentos ya no fallan al cortarlos, desaparecen las líneas raras de la interfaz, y DowP ya no se cierra de golpe al recodificar por GPU.</source>
         <translation>Fragments no longer fail when cutting them, the strange lines in the interface are gone, and DowP no longer crashes when re-encoding with the GPU.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="185"/>
+        <location filename="../../core/updater/whats_new_content.py" line="193"/>
         <source>Recodificar un video con carátula ya no falla. En Proceso Avanzado, la recodificación y la IA después de descargar un solo video vuelven a funcionar. Arrastrar una descarga o abrirla desde el historial ya no mezcla archivos de otras descargas. Al exportar la consola o un preajuste, DowP propone tu carpeta de descargas o tu carpeta personal.</source>
         <translation>Re-encoding a video with cover art no longer fails. In Advanced Process, re-encoding and AI after downloading a single video work again. Dragging a download or opening it from the history no longer mixes in files from other downloads. When exporting the console or a preset, DowP suggests your downloads folder or your home folder.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="198"/>
+        <location filename="../../core/updater/whats_new_content.py" line="206"/>
         <source>Integración con VEGAS Pro</source>
         <translation>VEGAS Pro Integration</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="199"/>
+        <location filename="../../core/updater/whats_new_content.py" line="207"/>
         <source>Nueva extensión acoplable para VEGAS Pro (versiones 14 a 22). Envía tus descargas, fragmentos y subclips directamente a la línea de tiempo o al depósito de medios de Vegas con un solo clic. Configúrala desde Ajustes &gt; Integraciones.</source>
         <translation>New dockable extension for VEGAS Pro (versions 14 to 22). Send your downloads, fragments, and subclips directly to the Vegas timeline or media bin with a single click. Configure it in Settings &gt; Integrations.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="214"/>
+        <location filename="../../core/updater/whats_new_content.py" line="222"/>
         <source>Elige dónde guardar los modelos de IA</source>
         <translation>Choose where to store the AI models</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="215"/>
+        <location filename="../../core/updater/whats_new_content.py" line="223"/>
         <source>Los modelos pueden ocupar varios GB: ahora puedes guardarlos en otro disco desde Ajustes &gt; Modelos, y DowP mueve los que ya tienes descargados.</source>
         <translation>Models can take up several GB: you can now store them on another drive from Settings &gt; Models, and DowP moves the ones you already downloaded.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="218"/>
+        <location filename="../../core/updater/whats_new_content.py" line="226"/>
         <source>RMBG 2.0 con tu cuenta de Hugging Face</source>
         <translation>RMBG 2.0 with your Hugging Face account</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="219"/>
+        <location filename="../../core/updater/whats_new_content.py" line="227"/>
         <source>Conecta tu cuenta de Hugging Face para descargar desde DowP los modelos de RMBG 2.0, o descárgalos a mano y DowP los instala. Nuevo modelo recomendado: Q4F16, el más liviano y con resultados excelentes. Además, las listas de modelos ahora van ordenadas de mejor a más antiguo.</source>
         <translation>Connect your Hugging Face account to download the RMBG 2.0 models from DowP, or download them manually and DowP installs them. New recommended model: Q4F16, the lightest one, with excellent results. Model lists are now also ordered from best to oldest.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="222"/>
+        <location filename="../../core/updater/whats_new_content.py" line="230"/>
         <source>Combinar imágenes en un PDF, mucho más rápido</source>
         <translation>Combine images into a PDF, much faster</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="223"/>
+        <location filename="../../core/updater/whats_new_content.py" line="231"/>
         <source>Combinar fotos en un PDF pasa de casi un minuto a menos de un segundo, sin perder calidad ni congelar la app. Las páginas de PDF conservan el texto seleccionable, y al importar un TIFF o un AI de varias páginas eliges cuáles quieres.</source>
         <translation>Combining photos into a PDF goes from almost a minute to under a second, without losing quality or freezing the app. PDF pages keep their selectable text, and when importing a multi-page TIFF or AI you choose which pages you want.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="227"/>
+        <location filename="../../core/updater/whats_new_content.py" line="235"/>
         <source>Ya puedes cortar un solo fragmento sin pulsar &quot;+&quot;. La miniatura &quot;junto al medio&quot; se guarda en JPG. La consola ya no salta al final mientras la lees. Añadir un medio a una colección ya no te saca de donde estabas, y la vista previa del Gestor de Medios ya no crece sin límite.</source>
         <translation>You can now cut a single fragment without pressing &quot;+&quot;. The &quot;next to the media&quot; thumbnail is saved as JPG. The console no longer jumps to the end while you read it. Adding media to a collection no longer takes you away from where you were, and the Media Manager preview no longer grows without limit.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="252"/>
+        <location filename="../../core/updater/whats_new_content.py" line="260"/>
         <source>Los menús de etiquetas ocupan menos espacio, y Herramientas de Imagen ahora también tiene etiquetas.</source>
         <translation>Tag menus take up less space, and Image Tools now has tags too.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="264"/>
+        <location filename="../../core/updater/whats_new_content.py" line="272"/>
         <source>DowP ya no termina con un error al cerrarse (en Mac aparecía el aviso de cierre inesperado), y se corrigió un fallo del Gestor de Medios con los favoritos web.</source>
         <translation>DowP no longer ends with an error when it closes (on Mac, the unexpected quit warning appeared), and a Media Manager bug with web favorites was fixed.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="286"/>
+        <location filename="../../core/updater/whats_new_content.py" line="294"/>
         <source>Rediseño visual completo de la aplicación.</source>
         <translation>Complete visual redesign of the application.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="289"/>
+        <location filename="../../core/updater/whats_new_content.py" line="297"/>
         <source>Modo Rápido</source>
         <translation>Quick Mode</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="290"/>
+        <location filename="../../core/updater/whats_new_content.py" line="298"/>
         <source>Nueva forma de descargar en segundos, sin pasar por el proceso avanzado.</source>
         <translation>A new way to download in seconds, without going through the advanced process.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="293"/>
+        <location filename="../../core/updater/whats_new_content.py" line="301"/>
         <source>Proceso Avanzado unificado</source>
         <translation>Unified Advanced Process</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="294"/>
+        <location filename="../../core/updater/whats_new_content.py" line="302"/>
         <source>Proceso único y proceso por lotes ahora viven en una sola pestaña.</source>
         <translation>Single process and batch process now live in a single tab.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="298"/>
+        <location filename="../../core/updater/whats_new_content.py" line="306"/>
         <source>Interfaz renovada para las herramientas de imagen.</source>
         <translation>Redesigned interface for the image tools.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="301"/>
+        <location filename="../../core/updater/whats_new_content.py" line="309"/>
         <source>Herramientas de IA</source>
         <translation>AI tools</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="302"/>
+        <location filename="../../core/updater/whats_new_content.py" line="310"/>
         <source>Mapas de profundidad y mapas de normales para imágenes y videos, con varios modelos a elegir, y reescalado de video con IA.</source>
         <translation>Depth maps and normal maps for images and videos, with several models to choose from, plus AI video upscaling.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="305"/>
+        <location filename="../../core/updater/whats_new_content.py" line="313"/>
         <source>Más conversiones de imagen</source>
         <translation>More image conversions</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="306"/>
+        <location filename="../../core/updater/whats_new_content.py" line="314"/>
         <source>Convierte PDF a imágenes y vectoriza imágenes a SVG.</source>
         <translation>Convert PDFs to images and vectorize images to SVG.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="309"/>
+        <location filename="../../core/updater/whats_new_content.py" line="317"/>
         <source>Recodificación mejorada</source>
         <translation>Improved re-encoding</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="310"/>
+        <location filename="../../core/updater/whats_new_content.py" line="318"/>
         <source>Proceso de recodificación con su propia pestaña dentro de Herramientas Multimedia.</source>
         <translation>Re-encoding process with its own tab inside Media Tools.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="313"/>
+        <location filename="../../core/updater/whats_new_content.py" line="321"/>
         <source>Organizador de medios</source>
         <translation>Media organizer</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="325"/>
+        <location filename="../../core/updater/whats_new_content.py" line="333"/>
         <source>Envío a editores mejorado</source>
         <translation>Improved editor handoff</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="326"/>
+        <location filename="../../core/updater/whats_new_content.py" line="334"/>
         <source>Sistema mejorado para mandar medios a los editores compatibles (Premiere, After Effects, DaVinci...).</source>
         <translation>Improved system for sending media to compatible editors (Premiere, After Effects, DaVinci...).</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="329"/>
+        <location filename="../../core/updater/whats_new_content.py" line="337"/>
         <source>Arrastre universal</source>
         <translation>Universal drag and drop</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="330"/>
+        <location filename="../../core/updater/whats_new_content.py" line="338"/>
         <source>Arrastra fragmentos, medios locales o descargas directamente a cualquier editor, como si arrastraras desde una carpeta.</source>
         <translation>Drag clips, local media, or downloads straight into any editor, just like dragging from a folder.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="337"/>
+        <location filename="../../core/updater/whats_new_content.py" line="345"/>
         <source>Multiplataforma</source>
         <translation>Cross-platform</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="338"/>
+        <location filename="../../core/updater/whats_new_content.py" line="346"/>
         <source>Ahora compatible con macOS, y en teoría con Linux.</source>
         <translation>Now compatible with macOS, and in theory with Linux.</translation>
     </message>
@@ -22146,89 +22267,89 @@ Click &apos;...&apos; to select the executable manually.</translation>
 <context>
     <name>importer_setup</name>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="282"/>
-        <location filename="../../core/setup/importer_setup.py" line="298"/>
+        <location filename="../../core/setup/importer_setup.py" line="288"/>
+        <location filename="../../core/setup/importer_setup.py" line="304"/>
         <source>No se pudo activar el modo de depuración de CEP: </source>
         <translation>Could not enable CEP debug mode: </translation>
     </message>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="284"/>
-        <location filename="../../core/setup/importer_setup.py" line="300"/>
+        <location filename="../../core/setup/importer_setup.py" line="290"/>
+        <location filename="../../core/setup/importer_setup.py" line="306"/>
         <source>Modo de depuración de CEP activado ({0} versiones).</source>
         <translation>CEP debug mode enabled ({0} versions).</translation>
     </message>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="302"/>
-        <location filename="../../core/setup/importer_setup.py" line="316"/>
-        <location filename="../../core/setup/importer_setup.py" line="367"/>
-        <location filename="../../core/setup/importer_setup.py" line="449"/>
+        <location filename="../../core/setup/importer_setup.py" line="308"/>
+        <location filename="../../core/setup/importer_setup.py" line="322"/>
+        <location filename="../../core/setup/importer_setup.py" line="374"/>
+        <location filename="../../core/setup/importer_setup.py" line="474"/>
         <source>Esta plataforma no usa extensiones CEP.</source>
         <translation>This platform does not use CEP extensions.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="320"/>
+        <location filename="../../core/setup/importer_setup.py" line="326"/>
         <source>No se encontró el panel incluido en la app ({0}).</source>
         <translation>The panel bundled with the app was not found ({0}).</translation>
     </message>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="348"/>
+        <location filename="../../core/setup/importer_setup.py" line="354"/>
         <source>No se pudo instalar el panel: {0}</source>
         <translation>Could not install the panel: {0}</translation>
     </message>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="355"/>
+        <location filename="../../core/setup/importer_setup.py" line="362"/>
         <source>Panel {0} instalado, pero no se pudo activar el modo de depuración de CEP ({1}). El panel podría no aparecer.</source>
         <translation>Panel {0} installed, but CEP debug mode could not be enabled ({1}). The panel may not show up.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="360"/>
+        <location filename="../../core/setup/importer_setup.py" line="367"/>
         <source>Panel {0} instalado. Reinicia Adobe para verlo en el menú.</source>
         <translation>Panel {0} installed. Restart Adobe to see it in the menu.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="378"/>
+        <location filename="../../core/setup/importer_setup.py" line="385"/>
         <source>No se pudo eliminar el panel: {0}</source>
         <translation>Could not remove the panel: {0}</translation>
     </message>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="381"/>
+        <location filename="../../core/setup/importer_setup.py" line="388"/>
         <source>No hay ningún panel instalado en tu perfil de usuario.</source>
         <translation>There is no panel installed in your user profile.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="383"/>
+        <location filename="../../core/setup/importer_setup.py" line="391"/>
         <source>Panel desinstalado. Reinicia Adobe para que desaparezca del menú.</source>
         <translation>Panel uninstalled. Restart Adobe so it disappears from the menu.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="441"/>
+        <location filename="../../core/setup/importer_setup.py" line="466"/>
         <source>La ruta no corresponde a una instalación de DowP Importer del sistema.</source>
         <translation>The path does not correspond to a system installation of DowP Importer.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="500"/>
-        <location filename="../../core/setup/importer_setup.py" line="527"/>
+        <location filename="../../core/setup/importer_setup.py" line="525"/>
+        <location filename="../../core/setup/importer_setup.py" line="552"/>
         <source>Se canceló la solicitud de permisos de administrador.</source>
         <translation>The administrator permission request was cancelled.</translation>
     </message>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="501"/>
+        <location filename="../../core/setup/importer_setup.py" line="526"/>
         <source>No se pudo solicitar permisos de administrador (error {0}).</source>
         <translation>Could not request administrator permissions (error {0}).</translation>
     </message>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="512"/>
+        <location filename="../../core/setup/importer_setup.py" line="537"/>
         <source>La carpeta sigue ahí tras el intento de borrado (código {0}).</source>
         <translation>The folder is still there after the deletion attempt (code {0}).</translation>
     </message>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="528"/>
-        <location filename="../../core/setup/importer_setup.py" line="530"/>
+        <location filename="../../core/setup/importer_setup.py" line="553"/>
+        <location filename="../../core/setup/importer_setup.py" line="555"/>
         <source>No se pudo eliminar la copia antigua: {0}</source>
         <translation>Could not remove the old copy: {0}</translation>
     </message>
     <message>
-        <location filename="../../core/setup/importer_setup.py" line="533"/>
+        <location filename="../../core/setup/importer_setup.py" line="558"/>
         <source>La carpeta sigue ahí tras el intento de borrado.</source>
         <translation>The folder is still there after the deletion attempt.</translation>
     </message>
@@ -22399,7 +22520,7 @@ Click &apos;...&apos; to select the executable manually.</translation>
 <context>
     <name>paths</name>
     <message>
-        <location filename="../../core/utils/paths.py" line="375"/>
+        <location filename="../../core/utils/paths.py" line="382"/>
         <source>Moviendo dependencias a la nueva ubicación...</source>
         <translation>Moving dependencies to the new location...</translation>
     </message>

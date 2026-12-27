@@ -55,6 +55,7 @@ class AdobeSocketServer(QThread):
         self.active_target_sid = None
         self.clients = {}  # sid -> appIdentifier
         self._effects_sids = []  # paneles de Premiere que saben de efectos, el último al final
+        self._presets_sids = []  # DowP Presets, el panel aparte que aplica presets
         
         self._setup_handlers()
         
@@ -84,6 +85,8 @@ class AdobeSocketServer(QThread):
                 del self.clients[sid]
             if sid in self._effects_sids:
                 self._effects_sids.remove(sid)
+            if sid in self._presets_sids:
+                self._presets_sids.remove(sid)
             self.client_disconnected.emit(sid)
 
         @self.sio.event
@@ -194,6 +197,13 @@ class AdobeSocketServer(QThread):
                 self.files_pushed.emit(items, app_id)
 
         @self.sio.event
+        async def register_presets(sid, data):
+            self._presets_sids.append(sid)
+            self.clients[sid] = "premiere-presets"
+            logger.info(f"[Socket.IO] DowP Presets conectado (Premiere {(data or {}).get('host')})")
+            self.client_registered.emit(sid, "premiere-presets")
+
+        @self.sio.event
         async def effects_answer(sid, data):
             if isinstance(data, dict):
                 self.effects_answered.emit(data)
@@ -262,6 +272,16 @@ class AdobeSocketServer(QThread):
         if not (self._effects_sids and self.loop and self.loop.is_running()):
             return False
         asyncio.run_coroutine_threadsafe(self.sio.emit('effects', request, to=self._effects_sids[-1]), self.loop)
+        return True
+
+    def has_presets(self) -> bool:
+        return bool(self._presets_sids)
+
+    def ask_presets(self, request) -> bool:
+        """A DowP Presets: {"number", "do": "targets"}, o "preset" con el proyecto temporal. Contesta por effects_answered."""
+        if not (self._presets_sids and self.loop and self.loop.is_running()):
+            return False
+        asyncio.run_coroutine_threadsafe(self.sio.emit('presets', request, to=self._presets_sids[-1]), self.loop)
         return True
 
     def send_file_to_adobe(self, file_package):

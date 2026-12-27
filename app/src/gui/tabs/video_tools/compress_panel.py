@@ -305,8 +305,7 @@ class CompressPanel(QWidget):
             if est_mb is None:
                 btn.setText(label)
             elif source_mb:
-                pct = max(0.0, (1 - est_mb / source_mb) * 100) if source_mb > 0 else 0.0
-                btn.setText(f"{label}\n~{est_mb:.1f} MB (-{pct:.0f}%)")
+                btn.setText(f"{label}\n~{est_mb:.1f} MB ({self._size_change(est_mb, source_mb)})")
             else:
                 btn.setText(f"{label}\n~{est_mb:.1f} MB")
 
@@ -319,6 +318,12 @@ class CompressPanel(QWidget):
             self.lbl_suggestion.setText(self.tr("Sugerencia: {0}. {1}").format(recommended, note))
 
         self._refresh_queue_total_label()
+
+    @staticmethod
+    def _size_change(new_mb, old_mb):
+        """"-40%", o "+15%" si va a pesar más que el original."""
+        change = round((new_mb / old_mb - 1) * 100)
+        return f"{change:+d}%" if change else "0%"
 
     def _refresh_queue_total_label(self):
         if not hasattr(self, "lbl_queue_total"):
@@ -333,9 +338,9 @@ class CompressPanel(QWidget):
         current = totals["current_total_mb"]
         projected = totals["projected_total_mb"]
         if current > 0:
-            pct = max(0.0, (1 - projected / current) * 100)
+            pct = self._size_change(projected, current)
             self.lbl_queue_total.setText(
-                self.tr("Peso total estimado de la cola ({0} archivos): ~{1:.0f} MB (-{2:.0f}% vs. ~{3:.0f} MB actuales)")
+                self.tr("Peso total estimado de la cola ({0} archivos): ~{1:.0f} MB ({2} vs. ~{3:.0f} MB actuales)")
                 .format(totals["file_count"], projected, pct, current)
             )
         else:

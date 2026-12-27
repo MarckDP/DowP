@@ -772,6 +772,9 @@ class QueueWorker(QThread):
         if success:
             job.status = JobStatus.COMPLETED
             job.progress = 100.0
+            # Lo que no se pudo hacer (sin subtítulos, menos calidad): la tarjeta lo enseña.
+            prefix = DownloaderMaster.POSTPROCESS_WARNING_PREFIX
+            job.error_message = message[len(prefix):] if (message or "").startswith(prefix) else ""
 
             # config_to_use quedó con el título REAL usado (sanitizado, y renombrado con
             # "(1)" si hubo conflicto con policy "conservar") - DownloaderMaster muta esa

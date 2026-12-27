@@ -24,6 +24,7 @@ LAUNCHER_SPEC = os.path.join(SCRIPT_DIR, "quick_launcher", "DowP_Quick.spec")
 # El importer es hermano de app/, no hijo: <repo>/importer
 IMPORTER_DIR = os.path.join(os.path.dirname(SCRIPT_DIR), "importer_adobe", "src")
 # La extensión nativa de VEGAS viaja como binario compilado, separado del panel CEP.
+PRESETS_PANEL_DIR = os.path.join(os.path.dirname(SCRIPT_DIR), "importer_premiere", "src")
 VEGAS_IMPORTER_RELEASE_DIR = os.path.join(os.path.dirname(SCRIPT_DIR), "importer_vegas", "dist")
 
 # Firma ad-hoc de macOS consolidada en core/updater/ (la necesita tambien el
@@ -395,6 +396,7 @@ args = [
     # propia: se actualiza junto con la app. Destino "importer" a secas, que es donde
     # lo busca get_bundled_importer_dir() bajo sys._MEIPASS.
     f"--add-data={IMPORTER_DIR}{path_sep}importer_adobe{os.sep}src",
+    f"--add-data={PRESETS_PANEL_DIR}{path_sep}importer_premiere{os.sep}src",
 
     # python-engineio resuelve su driver async con importlib.import_module()
     # a partir de un string armado en runtime ('engineio.async_drivers.' +

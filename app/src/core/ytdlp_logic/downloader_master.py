@@ -77,6 +77,7 @@ class DownloaderMaster:
         # Aviso para la fila si YouTube obligó a bajar menos calidad de la pedida (ver
         # _recover_from_youtube_block).
         self._quality_warning = None
+        self._subtitle_warning = None  # se bajó sin subtítulos (ver _ydl)
         self._download_started_at = time.time()
         url = request_data.get("url")
         if not url:
@@ -175,7 +176,7 @@ class DownloaderMaster:
                     gpu_encoder_used = self._last_gpu_encoder_used
                     artifacts_before = len(self._artifacts)
                     try:
-                        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                        with self._ydl(yt_dlp, ydl_opts) as ydl:
                             ydl.download([url])
                     except DownloadCancelledError:
                         raise
@@ -187,7 +188,7 @@ class DownloaderMaster:
                             )
 
                             def download_with(opts):
-                                with yt_dlp.YoutubeDL(opts) as ydl_fallback:
+                                with self._ydl(yt_dlp, opts) as ydl_fallback:
                                     ydl_fallback.download([url])
 
                             try:
@@ -229,7 +230,7 @@ class DownloaderMaster:
                                 f"corte preciso del fragmento {i+1} ({frag_err}). Reintentando con CPU (libx264)..."
                             )
                             cpu_opts = self._prepare_opts(frag_data, progress_callback, force_cpu_encoder=True)
-                            with yt_dlp.YoutubeDL(cpu_opts) as ydl_cpu:
+                            with self._ydl(yt_dlp, cpu_opts) as ydl_cpu:
                                 ydl_cpu.download([url])
                         else:
                             raise frag_err
@@ -237,7 +238,9 @@ class DownloaderMaster:
                     self._reject_empty_fragment(artifacts_before, i + 1)
 
                     # Recortar subtítulos si es necesario
-                    if request_data.get("cut_subtitles") and frag_data.get("subtitle_lang"):
+                    if self._subtitle_warning:
+                        pass  # no hay: buscarlos podría dar con los de otro video
+                    elif request_data.get("cut_subtitles") and frag_data.get("subtitle_lang"):
                         self._handle_subtitle_cuts_for_fragment(ydl_opts.get('outtmpl'), frag, request_data)
                     elif request_data.get("standardize_srt"):
                         # Estandarizar aunque no haya recorte
@@ -245,7 +248,7 @@ class DownloaderMaster:
 
                 self._consolidate_fragment_thumbnails(request_data, fragments)
 
-                return True, "Download finished successfully"
+                return True, self._success_message()
             
             else:
                 # Caso estándar: Descarga única (Completa, o para corte local posterior)
@@ -274,7 +277,7 @@ class DownloaderMaster:
                 )
 
                 try:
-                    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                    with self._ydl(yt_dlp, ydl_opts) as ydl:
                         info = ydl.extract_info(url, download=True)
                 except DownloadCancelledError:
                     raise
@@ -311,11 +314,12 @@ class DownloaderMaster:
                         progress_callback=progress_callback
                     )
 
-                    if request_data.get("cut_subtitles") and request_data.get("subtitle_lang"):
+                    if (request_data.get("cut_subtitles") and request_data.get("subtitle_lang")
+                            and not self._subtitle_warning):
                         self._handle_subtitle_cuts_local(filename, fragments, request_data.get("subtitle_lang"), request_data)
 
                 # Procesamiento de Subtítulos (Estandarización y Recorte)
-                if request_data.get("subtitle_lang"):
+                if request_data.get("subtitle_lang") and not self._subtitle_warning:
                     if request_data.get("mode") == "subtitle_only":
                         # Maneja tanto estandarización como recorte para solo subtítulos
                         self._handle_subtitle_processing_only_sub(request_data, fragments)
@@ -354,9 +358,7 @@ class DownloaderMaster:
                     except Exception as summary_err:
                         logger.debug(f"DownloaderMaster: No se pudo armar el resumen de playlist: {summary_err}")
 
-                if self._quality_warning:
-                    return True, f"{self.POSTPROCESS_WARNING_PREFIX}{self._quality_warning}"
-                return True, "Download finished successfully"
+                return True, self._success_message()
 
         except DownloadCancelledError as e:
             keep_thumbnails = False
@@ -387,6 +389,39 @@ class DownloaderMaster:
             logger.info(f"DownloaderMaster: Manifiesto de salidas ({len(existing)} en disco): "
                         f"{[os.path.basename(p) for p in existing]}")
 
+    def _success_message(self):
+        warnings = " · ".join(w for w in (self._quality_warning, self._subtitle_warning) if w)
+        return f"{self.POSTPROCESS_WARNING_PREFIX}{warnings}" if warnings else "Download finished successfully"
+
+    def _ydl(self, yt_dlp, opts):
+        """El YoutubeDL de una descarga. Los subtítulos se bajan antes que el medio, y si
+        fallan (YouTube los limita con 429 a menudo) yt-dlp cancela todo. Aquí el medio
+        sigue sin ellos y queda el aviso, salvo que se pidieran solo los subtítulos.
+        'ignoreerrors' no sirve: se tragaría también los errores del medio."""
+        ydl = yt_dlp.YoutubeDL(opts)
+        if opts.get('skip_download'):
+            return ydl
+        write = ydl._write_subtitles
+
+        def write_or_warn(info_dict, filename):
+            try:
+                files = write(info_dict, filename)
+            except yt_dlp.utils.DownloadError as e:
+                if getattr(self, "cancellation_event", None) is not None and self.cancellation_event.is_set():
+                    raise
+                logger.warning(f"DownloaderMaster: el medio se baja sin subtítulos: {e}")
+                limited = "429" in str(e) or "too many requests" in str(e).lower()
+                self._subtitle_warning = QCoreApplication.translate(
+                    "DownloaderMaster", "Sin subtítulos: el sitio limitó su descarga (429). Prueba más tarde"
+                ) if limited else QCoreApplication.translate(
+                    "DownloaderMaster", "Sin subtítulos: no se pudieron descargar")
+                info_dict['requested_subtitles'] = None  # para que no se intenten convertir ni incrustar
+                return []
+            return files
+
+        ydl._write_subtitles = write_or_warn
+        return ydl
+
     # Pausa antes de repetir con el mismo cliente tras un 403: lo justo para que la
     # extracción nueva no caiga en la misma ventana del bloqueo.
     _SAME_CLIENT_RETRY_DELAY_S = 3
@@ -414,7 +449,7 @@ class DownloaderMaster:
             self._wait_cancellable(self._SAME_CLIENT_RETRY_DELAY_S)
             self._discard_shared_partials(err)
             try:
-                ydl = yt_dlp.YoutubeDL(ydl_opts)
+                ydl = self._ydl(yt_dlp, ydl_opts)
                 with ydl:
                     info = ydl.extract_info(url, download=True)
                 logger.info("DownloaderMaster: El reintento con el mismo cliente funcionó.")
@@ -438,7 +473,7 @@ class DownloaderMaster:
             expected_height = self._probe_selected_height(yt_dlp, url, ydl_opts)
 
         def download_with(opts):
-            ydl_fb = yt_dlp.YoutubeDL(opts)
+            ydl_fb = self._ydl(yt_dlp, opts)
             with ydl_fb:
                 return ydl_fb.extract_info(url, download=True), ydl_fb
 
@@ -1727,7 +1762,7 @@ class DownloaderMaster:
             fallback_opts["playlist_items"] = ",".join(str(i) for i in pending)
             self._discard_shared_partials(None)
             try:
-                with yt_dlp.YoutubeDL(fallback_opts) as ydl_fallback:
+                with self._ydl(yt_dlp, fallback_opts) as ydl_fallback:
                     ydl_fallback.extract_info(url, download=True)
             except DownloadCancelledError:
                 raise

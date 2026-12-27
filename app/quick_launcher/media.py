@@ -13,7 +13,7 @@ from PySide6.QtGui import QColor, QDrag, QFont, QFontMetricsF, QImage, QImageRea
 from PySide6.QtWidgets import QFrame, QLabel, QListWidget, QListWidgetItem, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget
 
 from core.logger.logger_manager import logger
-from core.quick_launcher.effects import OLD
+from core.quick_launcher.effects import OLD, group_of
 from core.quick_launcher.media_index import MediaIndex
 from core.utils.paths import get_thumbnail_cache_dir
 
@@ -23,7 +23,9 @@ PATH, KIND, TAGS, GROUP, EFFECT = (Qt.ItemDataRole.UserRole + i for i in range(5
 TITLES = {"favoritos": QT_TRANSLATE_NOOP("Launcher", "Favoritos"), "subclips": QT_TRANSLATE_NOOP("Launcher", "Subclips"),
           "colecciones": QT_TRANSLATE_NOOP("Launcher", "Colecciones"), "carpetas": QT_TRANSLATE_NOOP("Launcher", "Carpetas"),
           "descargas": QT_TRANSLATE_NOOP("Launcher", "Descargas"), "efectos": QT_TRANSLATE_NOOP("Launcher", "Efectos"),
-          "transiciones": QT_TRANSLATE_NOOP("Launcher", "Transiciones")}
+          "transiciones": QT_TRANSLATE_NOOP("Launcher", "Transiciones"),
+          "presets": QT_TRANSLATE_NOOP("Launcher", "Presets")}
+PREMIERE = ("efectos", "transiciones", "presets", "fabrica")  # los grupos que vienen de ahí. "fabrica" va plegado bajo "presets"
 SIDES = {"start": QT_TRANSLATE_NOOP("Launcher", "solo al inicio"), "both": QT_TRANSLATE_NOOP("Launcher", "inicio y final"),
          "end": QT_TRANSLATE_NOOP("Launcher", "solo al final")}  # de izquierda a derecha, como las flechas
 ALONE = {"start": QT_TRANSLATE_NOOP("Launcher", "inicio, sin cruzar"), "end": QT_TRANSLATE_NOOP("Launcher", "final, sin cruzar")}
@@ -227,6 +229,7 @@ class MediaRows(QStyledItemDelegate):
         box = self.picture_box(area)
         left = box.right() + 11
         if kind == "more":
+            left = area.left() + 34 if index.data(GROUP) in PREMIERE else left  # alineado con sus filas
             painter.setFont(small)
             painter.setPen(QColor(self.muted))
             painter.drawText(QRectF(left, area.top(), area.right() - left, area.height()), Qt.AlignmentFlag.AlignVCenter, name)
@@ -236,11 +239,12 @@ class MediaRows(QStyledItemDelegate):
             left, right = area.left() + (34 if kind == "effect" else 11), area.right() - 10
             if kind == "effect":
                 kind_of = index.data(EFFECT)[1]
-                icon = self.icons.get("audio" if kind_of.startswith("audio") else "transition" if kind_of.endswith("transition") else "effect")
+                family = group_of(kind_of)
+                icon = self.icons.get("audio" if kind_of.startswith("audio") else {"efectos": "effect", "transiciones": "transition"}.get(family, "preset"))
                 if icon:
                     painter.drawPixmap(area.left() + 10, area.center().y() - 8, icon)
             other = index.data(TAGS) or ""
-            if kind == "effect" and kind_of.endswith("transition") and option.state & QStyle.StateFlag.State_Selected:
+            if kind == "effect" and family == "transiciones" and option.state & QStyle.StateFlag.State_Selected:
                 other, zone = "", QRectF(area.right() - self.SIDE, area.top(), self.SIDE - 6, area.height())
                 right = zone.left() - 6
                 self._paint_side(painter, zone, small)
@@ -321,7 +325,7 @@ class MediaList(QListWidget):
         self._groups, self._open = [], set()  # los grupos, y cuáles se ven enteros
         self._pressed, self._on_picture_of, self._pressed_effect = "", "", None
         self._on_side = 0
-        self.effects_title = ""  # lo que acompaña al título de los efectos
+        self.effects_title = ""  # lo que acompaña al título del primer grupo de Premiere
         self.playing, self.at = "", 0.0  # lo que suena, y por dónde va (0-1)
         self.delegate = MediaRows(self)
         self.setItemDelegate(self.delegate)
@@ -346,20 +350,24 @@ class MediaList(QListWidget):
         self._finder.forget_wanted()
         self.blockSignals(True)
         self.clear()
-        height, first = 0, None
+        height, first, folded = 0, None, None
         for group, rows in groups:
-            title = QListWidgetItem(translate("Launcher", TITLES[group]).upper() + (self.effects_title if group == "efectos" else ""), self)
-            title.setData(KIND, "title")
-            title.setFlags(Qt.ItemFlag.NoItemFlags)
+            if group != "fabrica":
+                title = QListWidgetItem(translate("Launcher", TITLES[group]).upper()
+                                        + (self.effects_title if group in PREMIERE and group == groups[0][0] else ""), self)
+                title.setData(KIND, "title")
+                title.setFlags(Qt.ItemFlag.NoItemFlags)
+                height += self.HEIGHTS["title"]
             if isinstance(rows, str):
                 note = QListWidgetItem(rows, self)
                 note.setData(KIND, "note")
                 note.setFlags(Qt.ItemFlag.NoItemFlags)
-                height += self.HEIGHTS["title"] + self.HEIGHTS["note"]
+                height += self.HEIGHTS["note"]
                 continue
-            shown = rows if group in self._open or len(rows) <= self.SHOWN + 1 else rows[:self.SHOWN]  # un "Ver 1 más" ocupa lo mismo
+            shown = (rows if group in self._open or group != "fabrica" and len(rows) <= self.SHOWN + 1  # un "Ver 1 más" ocupa lo mismo
+                     else rows[:0 if group == "fabrica" else self.SHOWN])
             for path, kind, tags in shown:
-                if group in ("efectos", "transiciones"):
+                if group in PREMIERE:
                     item = QListWidgetItem(path, self)
                     tags = translate("Launcher", "obsoleto") if tags == OLD else tags
                     for role, value in ((EFFECT, (path, kind)), (KIND, "effect"), (TAGS, tags)):
@@ -373,14 +381,16 @@ class MediaList(QListWidget):
                 item.setToolTip(path)
                 if first is None or path == kept:
                     first = item
-            height += self.HEIGHTS["title"] + len(shown) * (self.HEIGHTS["effect"] if group in ("efectos", "transiciones") else self.ROW)
+            height += len(shown) * (self.HEIGHTS["effect"] if group in PREMIERE else self.ROW)
             if len(shown) < len(rows):
-                more = QListWidgetItem(translate("Launcher", "Ver más ({})").format(len(rows) - len(shown)), self)
+                text_of = translate("Launcher", "Mostrar presets de fábrica ({})") if group == "fabrica" else translate("Launcher", "Ver más ({})")
+                more = QListWidgetItem(text_of.format(len(rows) - len(shown)), self)
+                folded = folded or more
                 more.setData(KIND, "more")
                 more.setData(GROUP, group)
                 height += self.HEIGHTS["more"]
         self.setFixedHeight(min(height, self.MOST) + 2)
-        self.setCurrentItem(first)
+        self.setCurrentItem(first or folded)
         self.blockSignals(False)
         if same:
             self.verticalScrollBar().setValue(scroll)
@@ -395,7 +405,7 @@ class MediaList(QListWidget):
         return (self.currentItem() and self.currentItem().data(KIND)) or ""
 
     def effect(self):
-        """(nombre, "video" | "audio") del efecto marcado, o None."""
+        """(nombre, clase) del efecto marcado, o None. Las clases: las de effects.KINDS y las de los presets."""
         effect = self.currentItem() and self.currentItem().data(EFFECT)
         return tuple(effect) if effect else None
 
@@ -408,7 +418,10 @@ class MediaList(QListWidget):
         return 0 if from_right > self.delegate.SIDE else 1 if from_right < self.delegate.SIDE / 2 else -1
 
     def is_transition(self) -> bool:
-        return bool(self.effect()) and self.effect()[1].endswith("transition")
+        return bool(self.effect()) and group_of(self.effect()[1]) == "transiciones"
+
+    def is_preset(self) -> bool:
+        return bool(self.effect()) and group_of(self.effect()[1]) in ("presets", "fabrica")
 
     def set_side(self, side, alone):
         self.delegate.side, self.delegate.alone = side, alone

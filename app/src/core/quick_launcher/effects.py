@@ -8,6 +8,7 @@ import time
 
 from core.logger.logger_manager import logger
 from core.quick_launcher.media_index import plain
+from core.quick_launcher.presets import FACTORY, OWN, Presets
 from core.utils.paths import get_app_data_dir, get_cache_dir
 
 VERSION = 3  # del archivo guardado
@@ -71,6 +72,12 @@ OBSOLETE = {"adaptive noise reduction"}  # al aplicarlo, Premiere pregunta si po
 HALF_LIFE = 30 * 86400  # un uso de hace un mes cuenta la mitad que uno de hoy
 
 
+def group_of(kind) -> str:
+    """En qué grupo de la lista va: "efectos", "transiciones", "presets" o "fabrica"."""
+    return ("fabrica" if kind.startswith(FACTORY) else "presets" if kind.startswith(OWN)
+            else "transiciones" if kind.endswith("-transition") else "efectos")
+
+
 def _used_path() -> str:
     return os.path.join(get_app_data_dir(), "quick_effects_used.json")  # no en la caché: vaciarla no debe olvidarlo
 
@@ -119,9 +126,14 @@ def prepare(raw, language="es") -> list:
     return rows
 
 
+def _folder(kind) -> str:
+    return kind.partition("|")[2]
+
+
 class Effects:
     def __init__(self):
         self.rows, self._key, self._used = [], None, {}
+        self.presets = Presets()
         try:
             with open(_used_path(), encoding="utf-8") as f:
                 self._used = {key: (float(count), float(at)) for key, (count, at) in json.load(f).items()}
@@ -150,6 +162,11 @@ class Effects:
             logger.warning(f"No se pudo guardar la lista de efectos: {e}")
         return True
 
+    def update_presets(self) -> bool:
+        """-> si cambiaron. Necesita saber qué Premiere es: después de update(), o con lo guardado."""
+        _, version, locale, folder, *_ = self._key or [None] * 4
+        return self.presets.update(version, folder, locale)
+
     def _score(self, name, kind, others, now=None) -> float:
         """Cuánto se usa, contando más lo reciente. Con cualquiera de sus nombres: Premiere puede cambiar de idioma."""
         now, best = now or time.time(), 0
@@ -169,21 +186,22 @@ class Effects:
         except OSError as e:
             logger.warning(f"No se pudo guardar el uso de los efectos: {e}")
 
-    def most_used(self, transitions=False, most=8) -> list:
-        """Como search(), sin escribir nada."""
-        scored = [(self._score(*row), row) for row in self.rows if row[1].endswith("transition") == transitions]
-        return [(row[0], row[1], "") for score, row in sorted((r for r in scored if r[0]), key=lambda r: -r[0])[:most]]
+    def _of(self, groups) -> list:
+        return [row for row in (*self.rows, *self.presets.rows) if group_of(row[1]) in groups]
 
-    def search(self, text, transitions=False) -> list:
-        """[(nombre, tipo, el otro nombre si fue ese el que coincidió)]. Todas las palabras; primero lo más usado y lo
+    def most_used(self, *groups, most=8) -> list:
+        """Como search(), sin escribir nada."""
+        scored = [(self._score(*row), row) for row in self._of(groups)]
+        return [(row[0], row[1], _folder(row[1])) for score, row in sorted((r for r in scored if r[0]), key=lambda r: -r[0])[:most]]
+
+    def search(self, text, *groups) -> list:
+        """[(nombre, tipo, el otro nombre si fue ese el que coincidió, o la carpeta de un preset)]. Todas las palabras; primero lo más usado y lo
         que empieza así, y al final los obsoletos."""
         words, found = plain(text).split(), []
         if not words:
             return []
         whole = " ".join(words)
-        for name, kind, others in self.rows:
-            if kind.endswith("transition") != transitions:
-                continue
+        for name, kind, others in self._of(groups):
             for at, option in enumerate([name, *others]):
                 words_of = plain(option)
                 if all(word in words_of for word in words):
@@ -191,6 +209,6 @@ class Effects:
                     old = any("(legacy)" in other or other in OBSOLETE for other in names)
                     inside = not re.search(rf"(?<!\w){re.escape(words[0])}", words_of)  # "lumetri" en "volumétricos"
                     found.append(((inside, -self._score(name, kind, others), old, not words_of.startswith(whole), at > 0, plain(name)),
-                                  (name, kind, OLD if any(other in OBSOLETE for other in names) else option if at else "")))
+                                  (name, kind, OLD if any(other in OBSOLETE for other in names) else option if at else _folder(kind))))
                     break
         return [row for _, row in sorted(found)]

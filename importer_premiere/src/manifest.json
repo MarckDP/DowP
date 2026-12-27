@@ -1,0 +1,15 @@
+{
+  "id": "com.dowp.presets",
+  "name": "DowP Presets",
+  "version": "1.0.0",
+  "main": "index.html",
+  "manifestVersion": 5,
+  "host": { "app": "premierepro", "minVersion": "27.0.0", "data": { "loadEvent": "startup" } },
+  "entrypoints": [
+    { "type": "panel", "id": "dowpPresets", "label": { "default": "DowP Presets" },
+      "minimumSize": { "width": 230, "height": 80 }, "preferredDockedSize": { "width": 280, "height": 120 } }
+  ],
+  "requiredPermissions": {
+    "network": { "domains": ["ws://localhost:7788", "http://localhost:7788"] }
+  }
+}

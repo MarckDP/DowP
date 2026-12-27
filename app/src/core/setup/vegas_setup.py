@@ -1,3 +1,4 @@
+import filecmp
 import os
 import platform
 import shutil
@@ -106,7 +107,14 @@ def install_vegas_extension() -> tuple[bool, str]:
     dest_dir = get_vegas_extensions_dir()
     try:
         os.makedirs(dest_dir, exist_ok=True)
-        shutil.copy2(src_dll, dest_dir)
+        # Aparte y luego se cambia: a medias dejaría a VEGAS sin extensión.
+        staging = os.path.join(dest_dir, "DowPImporter.dll.new")
+        try:
+            shutil.copy2(src_dll, staging)
+            os.replace(staging, os.path.join(dest_dir, "DowPImporter.dll"))
+        finally:
+            if os.path.exists(staging):
+                os.remove(staging)
         if os.path.isfile(src_cfg):
             shutil.copy2(src_cfg, dest_dir)
         elif os.path.isfile(os.path.join(dest_dir, "DowPImporter.dll.config")):
@@ -119,6 +127,18 @@ def install_vegas_extension() -> tuple[bool, str]:
     except Exception as e:
         logger.error(f"[VegasSetup] Error al instalar la extensión: {e}")
         return False, str(e)
+
+
+def sync_if_installed() -> str:
+    """Como la de importer_setup: "updated", "failed" o "". Con VEGAS abierto falla, porque tiene la DLL en uso."""
+    source = os.path.join(get_bundled_vegas_importer_dir(), "DowPImporter.dll")
+    if not is_extension_installed() or not os.path.isfile(source):
+        return ""
+    if filecmp.cmp(source, os.path.join(get_vegas_extensions_dir(), "DowPImporter.dll"), shallow=False):
+        return ""
+    logger.info("[VegasSetup] La extensión instalada no es la que trae la app; se refresca")
+    ok, _msg = install_vegas_extension()
+    return "updated" if ok else "failed"
 
 
 def remove_vegas_extension() -> tuple[bool, str]:

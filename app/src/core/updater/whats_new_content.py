@@ -47,12 +47,24 @@ def get_whats_new_items(version: str) -> list:
                 QCoreApplication.translate("WhatsNewContent", "Pulsa Ctrl+Alt+D en cualquier programa para descargar, recortar, convertir o buscar en tus medios sin abrir DowP. De momento, en Windows."),
             ),
             (
+                QCoreApplication.translate("WhatsNewContent", "Efectos y transiciones de Premiere"),
+                QCoreApplication.translate("WhatsNewContent", "Abre DowP Quick desde Premiere, escribe el nombre y pulsa Enter para aplicarlo a los clips seleccionados. Necesita el panel DowP Importer abierto. Probado en Premiere 2027 para Windows: si usas otra versión, cuéntanos cómo te va."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Tus presets de Premiere"),
+                QCoreApplication.translate("WhatsNewContent", "DowP Quick también encuentra y aplica tus ajustes preestablecidos de video, con sus fotogramas clave y a varios clips a la vez. Desde Premiere 2027, con DowP Importer instalado: reinicia Premiere una vez."),
+            ),
+            (
                 QCoreApplication.translate("WhatsNewContent", "Pega imágenes en tu editor"),
                 QCoreApplication.translate("WhatsNewContent", "El panel de Adobe y el de VEGAS importan la imagen o los archivos que copiaste. También estrenan diseño y ajustes. Reinstálalos en Ajustes > Integraciones."),
             ),
             (
                 QCoreApplication.translate("WhatsNewContent", "Cortes con la calidad del original"),
                 QCoreApplication.translate("WhatsNewContent", "Los cortes exactos ya no pierden calidad, también con GPU NVIDIA."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Los subtítulos ya no cancelan la descarga"),
+                QCoreApplication.translate("WhatsNewContent", "Si YouTube rechaza los subtítulos, el video se baja igual y DowP te avisa de que faltan."),
             ),
             (
                 QCoreApplication.translate("WhatsNewContent", "Actualizaciones más seguras"),
@@ -77,10 +89,6 @@ def get_whats_new_items(version: str) -> list:
             (
                 QCoreApplication.translate("WhatsNewContent", "Correcciones"),
                 QCoreApplication.translate("WhatsNewContent", "Los editores que desinstalaste ya no aparecen, y \"Comprimir\" responde al primer clic. El Gestor de Medios sigue cargando resultados aunque quepan todos en pantalla."),
-            ),
-            (
-                QCoreApplication.translate("WhatsNewContent", "Problema conocido: subtítulos de YouTube"),
-                QCoreApplication.translate("WhatsNewContent", "Sin cookies, YouTube a veces limita la descarga de subtítulos (error 429) y eso cancela toda la descarga, no solo los subtítulos. Mientras lo solucionamos: espera unos minutos antes de reintentar, usa las cookies de tu navegador (Ajustes > Cookies), o descarga el video sin subtítulos y bájalos después con el botón \"Descargar subtítulos\"."),
             ),
         ]
 

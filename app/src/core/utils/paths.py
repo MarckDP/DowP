@@ -82,6 +82,13 @@ def get_bundled_importer_dir() -> str:
     return os.path.join(os.path.dirname(os.path.dirname(get_src_dir())), "importer_adobe", "src")
 
 
+def get_bundled_presets_dir() -> str:
+    """El panel UXP de Premiere con el que se aplican presets (ver presets_setup.py)."""
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        return os.path.join(sys._MEIPASS, "importer_premiere", "src")
+    return os.path.join(os.path.dirname(os.path.dirname(get_src_dir())), "importer_premiere", "src")
+
+
 def get_bundled_vegas_importer_dir() -> str:
     """Carpeta que contiene la DLL y config del DowP Importer para VEGAS Pro."""
     if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):

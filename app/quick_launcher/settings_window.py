@@ -169,6 +169,13 @@ class SettingsWindow(QWidget):
         self._crossing.toggled.connect(lambda on: self._bar.set_alone(not on))
         effects.toggled.connect(self._crossing.setEnabled)
         box.addWidget(self._crossing)
+        self._factory = Switch(translate("Launcher", "Mostrar siempre los presets de fábrica"))
+        self._factory.setToolTip(translate("Launcher", "Apagado, quedan plegados debajo de los tuyos. Los presets necesitan Premiere 2027 o posterior."))
+        self._factory.setChecked(bool(settings.load().get("presets_fabrica")))
+        self._factory.setEnabled(effects.isChecked())
+        self._factory.toggled.connect(self._bar.set_factory)
+        effects.toggled.connect(self._factory.setEnabled)
+        box.addWidget(self._factory)
 
         self._names = []
         grid = QGridLayout()

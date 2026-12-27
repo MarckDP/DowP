@@ -15,6 +15,8 @@ Una línea JSON por mensaje.
   {"effects": "list" | "count" | "apply", "kind", "name", "id"}: los efectos de Premiere, por su panel. Con "side"
   ("start", "end" o "both") es una transición, y con "alone" no cruza con el clip de al lado. Se contesta
   {"answer": id} con lo que devuelve extendscript.js, o con "error"
+  "presets": si está el panel DowP Presets. {"effects": "targets" | "preset", "id", ...}: a ese panel (ver importer_premiere);
+  "preset" lleva el proyecto temporal de presets.py: "path", "targets", "names" y "title"
   De DowP al proceso sin ventana: {"release": true}
   De una descarga del lanzador: {"downloaded": true}
 """
@@ -76,7 +78,8 @@ class EditorLink(QObject):
                    for app in SYSTEMS.get(platform.system(), ("davinci",))
                    if is_editor_present(app, integrations, running, active)]
         return {"editors": editors, "auto": self.manager.is_auto_send_enabled,
-                "effects": self._adobe.effects_state() if self._adobe else 0}
+                "effects": self._adobe.effects_state() if self._adobe else 0,
+                "presets": bool(self._adobe and self._adobe.has_presets())}
 
     def _find_vegas_icon(self):
         if not self._vegas_icon:  # recorre el disco: una vez basta
@@ -154,7 +157,11 @@ class EditorLink(QObject):
         elif "effects" in order:
             self._asks += 1
             self._asked[self._asks] = (client, order.get("id"))
-            if not (self._adobe and self._adobe.ask_effects({"number": self._asks, "do": str(order["effects"]),
+            if order["effects"] in ("targets", "preset"):
+                request = {key: order.get(key) for key in ("path", "targets", "names", "title")}
+                if not (self._adobe and self._adobe.ask_presets({**request, "number": self._asks, "do": order["effects"]})):
+                    self._on_effects({"number": self._asks, "error": "panel"})
+            elif not (self._adobe and self._adobe.ask_effects({"number": self._asks, "do": str(order["effects"]),
                                                              "kind": order.get("kind"), "name": order.get("name"), "side": order.get("side"),
                                                              "alone": bool(order.get("alone"))})):
                 self._on_effects({"number": self._asks, "error": "panel"})

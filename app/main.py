@@ -197,6 +197,7 @@ def main():
             WhatsNewDialog(__version__, main_window).exec()
             config["last_seen_version"] = __version__
             save_config(config)
+        panel_sync.show_in(main_window.say)
     
     def on_splash_failed():
         logger.error("Dependency installation failed. Exiting.")
@@ -222,14 +223,12 @@ def main():
     if recovered:
         logger.info(f"Se restauraron {len(recovered)} archivo(s) tras un cierre inesperado: {recovered}")
 
-    # Mantener al día el panel de Adobe para quien lo tenga instalado. NO instala nada
+    # Mantener al día los paneles de Adobe y VEGAS para quien lo tenga instalado. NO instala nada
     # por su cuenta: si no hay panel, no hace nada. Instalarlo es siempre una decisión
     # del usuario desde Ajustes > Integraciones.
-    from core.setup.importer_setup import sync_if_installed
-    try:
-        sync_if_installed()
-    except Exception as e:
-        logger.debug(f"No se pudo sincronizar el DowP Importer: {e}")
+    from core.setup.panel_sync import PanelSync
+    panel_sync = PanelSync(app)
+    panel_sync.run()
 
     # Iniciar Master Manager de Editores (Adobe, DaVinci, Vegas)
     from core.services.editor_integration_manager import EditorIntegrationManager

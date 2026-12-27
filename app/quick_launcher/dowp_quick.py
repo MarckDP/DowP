@@ -18,6 +18,7 @@ import os
 import re
 import shutil
 import sys
+import threading
 
 # El log de DowP rota archivos: dos procesos escribiendo en él se estorbarían.
 os.environ["DOWP_NO_FILE_LOG"] = "1"
@@ -53,7 +54,7 @@ from clip import ClipPanel, time_text
 from core.version import APP_VERSION
 from downloads import Download, DownloadList, Helper, start_dowp
 from editors import EditorBar, EditorClient
-from media import PATH, SIDES, MediaFinder, MediaList, Peek, paint_title, place_beside
+from media import PATH, PREMIERE, SIDES, MediaFinder, MediaList, Peek, paint_title, place_beside
 from settings_window import SettingsWindow
 from setup_row import SetupRow
 
@@ -397,6 +398,7 @@ class QuickWindow(QWidget):
 
     hotkey_changed = Signal(str)
     language_changed = Signal()
+    worked = Signal(str, object)  # lo que se pidió con _work(), y su resultado
 
     def __init__(self, hotkey, spec, hide_on_blur=True):
         super().__init__(None, Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint
@@ -426,6 +428,8 @@ class QuickWindow(QWidget):
         self._asked = {}        # número de pedido a Premiere -> qué se pidió
         self._opened_at, self._effects_were = 0, 0
         self._keep_open = False  # tras aplicar un efecto, no cerrar
+        self._factory = False    # los presets de fábrica, siempre a la vista
+        self._targets, self._parts, self._building = [], {}, False  # al aplicar uno: los clips, los nombres de sus efectos, y si se está preparando
         self._waiting = QTimer(self, singleShot=True, interval=1500)  # Premiere puede estar preguntando algo: que se vea
         self._waiting.timeout.connect(self.hide)
         self._player_on = None  # lo que tiene abierto el reproductor
@@ -540,6 +544,7 @@ class QuickWindow(QWidget):
         self.link.collected.connect(self._on_collected)
         self.link.changed.connect(self._on_editors)
         self.link.answered.connect(self._on_answer)
+        self.worked.connect(self._on_worked)
         self._linked = ""  # el editor conectado
         self.editors = EditorBar(self, self.link)
         self._sending = {}  # número de envío -> fila
@@ -605,7 +610,7 @@ class QuickWindow(QWidget):
         self.grip.color = c["texto_medio"]
         self.media.delegate.muted, self.media.delegate.base = c["texto_medio"], c["fondo_elemento"]
         self.media.delegate.icons = {kind: tinted(icon, c["texto_medio"]) for kind, icon in
-                                     (("video", "play_arrow.svg"), ("audio", "music_note.svg"), ("imagen", "image.svg"), ("effect", "magic_button.svg"), ("transition", "transition.svg"))}
+                                     (("video", "play_arrow.svg"), ("audio", "music_note.svg"), ("imagen", "image.svg"), ("effect", "magic_button.svg"), ("transition", "transition.svg"), ("preset", "tune.svg"))}
         self.media.delegate.icons["side"] = tinted("arrow_right.svg", c["texto_principal"], 18)
         self.media.delegate.icons.update(play=tinted("play_arrow.svg", "white", 18), stop=tinted("pause.svg", "white", 18))
         self.media.delegate.accent = c["acento_primario"]
@@ -829,9 +834,9 @@ class QuickWindow(QWidget):
             effects = self._find_effects(text) if self._only != "medios" else []
             groups = effects + (groups if self._only != "efectos" else [])
         elif not text and self._premiere and self._effects.rows:  # con la caja vacía, los que más usa
-            groups = self._effect_groups(self._effects.most_used) + groups
+            groups = self._effect_groups(self._effects.most_used, home=True) + groups
         self.media.fill(groups, text)
-        if groups and groups[0][0] in ("efectos", "transiciones") and not self._picked and not self.media.effect():
+        if groups and groups[0][0] in PREMIERE and groups[0][1] and not self._picked and not self.media.effect():
             self.media.to_first()  # llegaron después que los medios
         self.refresh()
         if time.monotonic() < self._news[1]:
@@ -854,12 +859,50 @@ class QuickWindow(QWidget):
     def _find_effects(self, text):
         """Los grupos de Premiere: lo encontrado, o por qué no hay."""
         if self._effects.rows:
-            return self._effect_groups(lambda transitions: self._effects.search(text, transitions))
+            return self._effect_groups(lambda *of: self._effects.search(text, *of))
         return [("efectos", self._effects_problem())]
 
-    def _effect_groups(self, find):
-        groups = [("efectos", find(False)), ("transiciones", find(True))]
-        return [group for group in groups if group[1]]
+    def _effect_groups(self, find, home=False):
+        """Los presets de fábrica van plegados al final, salvo que se pidan siempre. Al inicio, los que más usa son suyos ya."""
+        together = home or self._factory
+        presets = find("presets", "fabrica") if together else find("presets")
+        factory = [] if together else find("fabrica")
+        groups = [group for group in (("efectos", find("efectos")), ("transiciones", find("transiciones"))) if group[1]]
+        if presets or factory:
+            groups.append(("presets", presets))
+        return groups + ([("fabrica", factory)] if factory else [])
+
+    def set_factory(self, on):
+        """Los presets de fábrica, siempre con los del usuario."""
+        self._factory = on
+        settings.save("presets_fabrica", True if on else None)
+
+    def _work(self, what, job):
+        """job() en un hilo; el resultado llega a _on_worked."""
+        def run():
+            try:
+                result = job()
+            except Exception as e:
+                logger.warning(f"[Presets] {what}: {e}")
+                result = None
+            try:
+                self.worked.emit(what, result)
+            except RuntimeError:
+                pass  # la ventana ya no está
+        threading.Thread(target=run, daemon=True).start()
+
+    def _on_worked(self, what, result):
+        if what == "presets" and result and self.isVisible() and self._premiere and not self._own and (self._searched() or self._home and self.media.count()):
+            self._show_found()
+        elif what == "carrier":
+            self._building = False
+            if not result:
+                self._on_applied({"error": "gone"})
+                return
+            path, _, parts = result
+            self._parts = dict(parts)
+            self._asked[self.link.ask_effects("preset", path=path, targets=self._targets, names=[match for match, _ in parts],
+                                              title=translate("Launcher", "Preset: {}").format(self._applying[0]))] = "preset"
 
     def set_side(self, side):
         """Dónde se pone la transición."""
@@ -891,13 +934,14 @@ class QuickWindow(QWidget):
     def _start_effects(self):
         """Al abrir la barra desde Premiere: cuántos clips hay seleccionados, y si su lista de efectos cambió."""
         self._clips, self._opened_at, self._only = None, time.monotonic(), ""
-        self._alone = bool(settings.load().get("transicion_sola"))
+        self._alone, self._factory = (bool(settings.load().get(name)) for name in ("transicion_sola", "presets_fabrica"))
         self.set_side("both")
         self._show_clips()
         if not self._premiere:
             return
         if not self._effects:
             self._effects = Effects()
+        self._work("presets", self._effects.update_presets)
         self._ask_premiere()
         QTimer.singleShot(6100, self._effects_late)
 
@@ -922,11 +966,18 @@ class QuickWindow(QWidget):
         what, problem = self._asked.pop(number, ""), d.get("error")
         if what == "list" and not problem:
             changed = self._effects.update(d, LANGUAGE[0])
+            if changed:  # puede ser otro Premiere
+                self._work("presets", self._effects.update_presets)
         elif what == "count":
             self._clips = {kind: d.get(kind, 0) for kind in ("video", "audio")} if problem in (None, "sequence") else None
             self._show_clips()
             changed = True
-        elif what == "apply":
+        elif what == "targets" and not problem:
+            self._targets, self._building = d["targets"], True
+            spans = [(int(start), int(end)) for start, end in self._targets]
+            self._work("carrier", lambda: self._effects.presets.carrier(*self._applying, spans))
+            return
+        elif what in ("apply", "targets", "preset"):
             self._on_applied(d)
             return
         else:
@@ -937,14 +988,21 @@ class QuickWindow(QWidget):
     def apply_effect(self, keep=False):
         """El efecto marcado, a los clips seleccionados en Premiere. keep: la barra sigue abierta."""
         name, kind = self.media.effect()
-        if self.link.effects != 2:
+        preset = self.media.is_preset()
+        if preset and not self.link.presets:
+            self.say(translate("Launcher", "Para aplicar presets, abre DowP y luego reinicia Premiere"))
+            return
+        if not preset and self.link.effects != 2:
             self.say(self._effects_problem())
             return
-        if "apply" in self._asked.values():
+        if self._building or {"apply", "targets", "preset"} & set(self._asked.values()):
             return
         self._keep_open, self._applying = keep, (name, kind)
         side = {"side": self._side, "alone": self._alone} if self.media.is_transition() else {}
-        self._asked[self.link.ask_effects("apply", kind=kind.split("-")[0], name=name, **side)] = "apply"
+        if preset:
+            self._asked[self.link.ask_effects("targets")] = "targets"
+        else:
+            self._asked[self.link.ask_effects("apply", kind=kind.split("-")[0], name=name, **side)] = "apply"
         self.say(translate("Launcher", "Aplicando {}…").format(name))
         self._waiting.start()
 
@@ -953,10 +1011,15 @@ class QuickWindow(QWidget):
         problem = d.get("error")
         if d.get("done"):
             self._effects.use(*self._applying)
-        if problem:
+        missing = d.get("missing")
+        if missing and not problem:
+            self.say(translate("Launcher", "Aplicado. Falta {}").format(", ".join(self._parts.get(name, name) for name in missing)))
+        elif problem:
             self.say({"selection": translate("Launcher", "Selecciona en Premiere un clip de ese tipo"),
                       "sequence": translate("Launcher", "Abre una secuencia en Premiere"),
                       "missing": translate("Launcher", "Este Premiere no tiene ese efecto"),
+                      "changed": translate("Launcher", "La selección cambió: vuelve a intentarlo"),
+                      "gone": translate("Launcher", "Ese preset ya no está en Premiere"),
                       "panel": translate("Launcher", "El panel DowP Importer se cerró")}.get(
                           problem, translate("Launcher", "Premiere no pudo aplicarlo")))
         elif d["done"] < d["of"]:
@@ -980,6 +1043,9 @@ class QuickWindow(QWidget):
             self._explain_media()
 
     def _on_editors(self):
+        if not self.link.presets and {"targets", "preset"} & set(self._asked.values()):
+            self._asked = {number: what for number, what in self._asked.items() if what not in ("targets", "preset")}
+            self._waiting.stop()
         if self.link.effects != self._effects_were:
             self._effects_were = self.link.effects
             if not self.link.effects:
