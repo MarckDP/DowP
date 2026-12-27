@@ -1964,6 +1964,172 @@ function getSelectionForDowP() {
     }
 }
 
+// ── Efectos de Premiere para DowP Quick ─────────────────────────────────
+// Premiere no tiene una API publica para aplicar efectos: se usa QE, que solo los encuentra por su
+// nombre visible, en el idioma de la aplicacion. Por eso los nombres salen siempre de listEffectsForDowP().
+
+function listEffectsForDowP() {
+    try {
+        app.enableQE();
+        var names = function (list) {
+            var out = [];
+            for (var i = 0; list && i < list.length; i++) out.push(String(list[i]));
+            return out;
+        };
+        var folder = "";
+        try { folder = String(app.path || ""); } catch (eP) {}
+        return JSON.stringify({
+            version: String(app.version), locale: String($.locale), path: folder,
+            video: names(qe.project.getVideoEffectList()), audio: names(qe.project.getAudioEffectList()),
+            videoTransitions: names(qe.project.getVideoTransitionList()), audioTransitions: names(qe.project.getAudioTransitionList())
+        });
+    } catch (e) {
+        return JSON.stringify({ error: "list", detail: e.toString() });
+    }
+}
+
+// Los clips seleccionados de "video" o "audio": [{track, clip}]
+function selectedClipsForDowP(kind) {
+    var sequence = app.project.activeSequence;
+    var tracks = kind === "video" ? sequence.videoTracks : sequence.audioTracks;
+    var found = [];
+    for (var t = 0; t < tracks.numTracks; t++) {
+        var clips = tracks[t].clips;
+        for (var c = 0; c < clips.numItems; c++) {
+            if (clips[c].isSelected()) found.push({ track: t, at: c, clip: clips[c] });
+        }
+    }
+    return found;
+}
+
+function countSelectedForDowP() {
+    try {
+        if (!app.project || !app.project.activeSequence) return JSON.stringify({ error: "sequence" });
+        return JSON.stringify({ video: selectedClipsForDowP("video").length, audio: selectedClipsForDowP("audio").length });
+    } catch (e) {
+        return JSON.stringify({ error: "count", detail: e.toString() });
+    }
+}
+
+// El mismo clip visto por QE. Ahi los huecos tambien cuentan como elementos: se busca por su tiempo.
+function qeClipForDowP(qeTrack, target) {
+    var clips = [];
+    for (var i = 0; i < qeTrack.numItems; i++) {
+        var item = qeTrack.getItemAt(i);
+        if (!item || String(item.type) !== "Clip") continue;
+        if (String(item.start.ticks) === String(target.clip.start.ticks)) return item;
+        clips.push(item);
+    }
+    var same = clips[target.at];
+    return same && same.name === target.clip.name ? same : null;
+}
+
+function applyEffectForDowP(kind, name) {
+    try {
+        if (!app.project || !app.project.activeSequence) return JSON.stringify({ error: "sequence" });
+        var chosen = selectedClipsForDowP(kind);
+        if (!chosen.length) return JSON.stringify({ error: "selection" });
+        app.enableQE();
+        var video = kind === "video";
+        var effect = video ? qe.project.getVideoEffectByName(name) : qe.project.getAudioEffectByName(name);
+        // Con un nombre que no existe no falla: devuelve un efecto sin nombre.
+        if (!effect || !effect.name) return JSON.stringify({ error: "missing" });
+        var sequence = qe.project.getActiveSequence(), done = 0, detail = "";
+        for (var i = 0; i < chosen.length; i++) {
+            try {
+                var track = video ? sequence.getVideoTrackAt(chosen[i].track) : sequence.getAudioTrackAt(chosen[i].track);
+                var item = qeClipForDowP(track, chosen[i]);
+                if (!item) { detail = "clip"; continue; }
+                var before = chosen[i].clip.components.numItems;
+                video ? item.addVideoEffect(effect) : item.addAudioEffect(effect);
+                if (chosen[i].clip.components.numItems > before) done++;
+            } catch (eC) {
+                detail = eC.toString();
+            }
+        }
+        return JSON.stringify(done ? { done: done, of: chosen.length, detail: detail } : { error: "apply", detail: detail });
+    } catch (e) {
+        return JSON.stringify({ error: "apply", detail: e.toString() });
+    }
+}
+
+// La duracion predeterminada de Premiere (Preferencias > Linea de tiempo), en fotogramas de la secuencia. Si no se
+// puede leer, un segundo. Unidades de Premiere: 0 es la que trae de fabrica (fotogramas en video, segundos en audio).
+function transitionFramesForDowP(video) {
+    var perSecond = 254016000000 / Number(app.project.activeSequence.timebase);
+    var frames = 0;
+    try {
+        var read = function (key) { return parseFloat(app.properties.getProperty("BE.Prefs.Default" + key)); };
+        if (video) {
+            frames = read("VideoTransitionDuration") * (read("VideoTransitionDurationUnit") === 1 ? perSecond : 1);
+        } else {
+            frames = read("AudioTransitionDurationUnit") === 1 ? read("AudioTransitionDurationInFrames")
+                : read("AudioTransitionDurationInSeconds") * perSecond;
+        }
+    } catch (e) {}
+    if (!(frames > 0)) frames = perSecond;
+    return String(Math.max(1, Math.round(Math.min(frames, perSecond * 60))));
+}
+
+// Las transiciones de un corte. edge: "start" o "end", solo la que va dentro del clip que empieza o acaba
+// ahi; sin edge, tambien la del clip de al lado. La que va centrada sale siempre.
+function transitionsAtForDowP(track, seconds, edge) {
+    var found = [];
+    for (var i = 0; i < track.transitions.numItems; i++) {
+        var transition = track.transitions[i], from = transition.start.seconds, to = transition.end.seconds;
+        if (from > seconds + 0.005 || to < seconds - 0.005) continue;
+        if (edge === "start" && to < seconds + 0.005) continue;
+        if (edge === "end" && from > seconds - 0.005) continue;
+        found.push(transition);
+    }
+    return found;
+}
+
+// side: "start", "end" o "both". En un corte va centrada entre los dos clips; con alone, y en un solo extremo, no
+// toca el clip de al lado. Reemplaza a la que hubiera. Si falta material, Premiere repite el fotograma del borde.
+function applyTransitionForDowP(kind, name, side, alone) {
+    try {
+        if (!app.project || !app.project.activeSequence) return JSON.stringify({ error: "sequence" });
+        var chosen = selectedClipsForDowP(kind);
+        if (!chosen.length) return JSON.stringify({ error: "selection" });
+        app.enableQE();
+        var video = kind === "video";
+        var transition = video ? qe.project.getVideoTransitionByName(name) : qe.project.getAudioTransitionByName(name);
+        if (!transition || !transition.name) return JSON.stringify({ error: "missing" });
+        var sequence = qe.project.getActiveSequence(), tracks = app.project.activeSequence[video ? "videoTracks" : "audioTracks"];
+        var frames = transitionFramesForDowP(video), done = 0, detail = "", cuts = {};
+        for (var i = 0; i < chosen.length; i++) {
+            try {
+                var number = chosen[i].track, clip = chosen[i].clip, good = true;
+                var edges = side === "both" ? ["start", "end"] : [side];
+                for (var e = 0; e < edges.length; e++) {
+                    var cut = number + ":" + clip[edges[e]].ticks;
+                    if (cuts[cut]) continue;  // ya se puso desde el clip de al lado
+                    // Se busca cada vez: al poner una, QE cambia los elementos de la pista.
+                    var item = qeClipForDowP(video ? sequence.getVideoTrackAt(number) : sequence.getAudioTrackAt(number), chosen[i]);
+                    var seconds = clip[edges[e]].seconds, start = edges[e] === "start", only = alone && side !== "both" ? side : "";
+                    if (item) {
+                        // Encima de otra, Premiere cambia el efecto pero conserva su sitio: antes se quita.
+                        var old = transitionsAtForDowP(tracks[number], seconds, only);
+                        for (var o = 0; o < old.length; o++) old[o].remove(false, true);
+                        // Alineacion: 0 empieza en el corte y 1 acaba en el. El penultimo es "un solo lado".
+                        if (only) item.addTransition(transition, start, frames, "0", start ? 0 : 1, true, true);
+                        else item.addTransition(transition, start, frames);
+                    }
+                    if (item && transitionsAtForDowP(tracks[number], seconds, only).length) cuts[cut] = true;
+                    else { good = false; detail = item ? "cut" : "clip"; }
+                }
+                if (good) done++;
+            } catch (eC) {
+                detail = eC.toString();
+            }
+        }
+        return JSON.stringify(done ? { done: done, of: chosen.length, detail: detail } : { error: "apply", detail: detail });
+    } catch (e2) {
+        return JSON.stringify({ error: "apply", detail: e2.toString() });
+    }
+}
+
 // FUNCIÓN DE DIAGNÓSTICO - Eliminar después de resolver el problema
 function debugProjectSelection() {
     var report = [];

@@ -57,6 +57,8 @@ ACTIONS = [
     ShortcutAction("launcher.audio", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Solo audio"), ("Ctrl+2",)),
     ShortcutAction("launcher.thumb", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Solo la miniatura"), ("Ctrl+3",)),
     ShortcutAction("launcher.analyze", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Analizar calidades"), ("Ctrl+4",)),
+    ShortcutAction("launcher.only", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Desde Premiere: todo, efectos o medios"), ("Ctrl+E",)),
+    ShortcutAction("launcher.alone", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Transición a un solo lado: cruzar o no"), ("Ctrl+L",)),
     ShortcutAction("launcher.actions", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Menú con todo lo que se puede hacer"), ("Ctrl+K",)),
     ShortcutAction("launcher.settings", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Configuración del lanzador"), ("Ctrl+,",)),
     ShortcutAction("launcher.download", SECTION_LAUNCHER, QT_TRANSLATE_NOOP("Shortcuts", "Descargar"), ("Return",), editable=False),

@@ -41,6 +41,7 @@ from PySide6.QtWidgets import (QApplication, QFileDialog, QFrame, QHBoxLayout, Q
 
 from core.logger.logger_manager import logger
 from core.quick_launcher import control, hotkeys, log, media_groups, selection, settings
+from core.quick_launcher.effects import Effects
 from core.quick_launcher.convert import AUDIO as TO_AUDIO, PRESETS, estimate_gb, is_audio
 from core.tabs.quick_mode.quick_mode_logic import reveal_in_file_manager
 from core.utils import shortcuts
@@ -52,7 +53,7 @@ from clip import ClipPanel, time_text
 from core.version import APP_VERSION
 from downloads import Download, DownloadList, Helper, start_dowp
 from editors import EditorBar, EditorClient
-from media import PATH, MediaFinder, MediaList, Peek, paint_title, place_beside
+from media import PATH, SIDES, MediaFinder, MediaList, Peek, paint_title, place_beside
 from settings_window import SettingsWindow
 from setup_row import SetupRow
 
@@ -416,6 +417,17 @@ class QuickWindow(QWidget):
         self._home = False      # con la caja vacía: favoritos y últimas descargas
         self._news = ("", 0)    # el último cambio de una colección, y hasta cuándo se cuenta
         self._collecting = {}   # número de pedido -> qué decir cuando se cumpla
+        self._premiere = False  # se abrió desde Premiere: se buscan también sus efectos
+        self._only = ""         # al buscar: "efectos", "medios" o todo
+        self._side = "both"     # dónde va la transición: "start", "end" o "both"
+        self._alone = False     # a un solo lado, no cruza con el clip de al lado
+        self._found_media = []  # los medios de la última búsqueda
+        self._effects, self._clips = None, None  # la lista de efectos, y {"video": n, "audio": n} seleccionados en Premiere
+        self._asked = {}        # número de pedido a Premiere -> qué se pidió
+        self._opened_at, self._effects_were = 0, 0
+        self._keep_open = False  # tras aplicar un efecto, no cerrar
+        self._waiting = QTimer(self, singleShot=True, interval=1500)  # Premiere puede estar preguntando algo: que se vea
+        self._waiting.timeout.connect(self.hide)
         self._player_on = None  # lo que tiene abierto el reproductor
         self._keep_modes()
         self._preview, self._preview_url, self._editor, self._player = None, "", None, None
@@ -483,7 +495,8 @@ class QuickWindow(QWidget):
         self.finder = MediaFinder(self)
         self.media = MediaList(self.finder)
         self.media.hide()
-        self.media.used.connect(self.use_media)
+        self.media.used.connect(lambda: self.use_media())
+        self.media.sided.connect(self.move_side)
         self.media.played.connect(self.listen_to)
         self.media.currentItemChanged.connect(lambda *_: self._on_pick())
         self.media.itemClicked.connect(lambda _: setattr(self, "_picked", True))
@@ -526,6 +539,7 @@ class QuickWindow(QWidget):
         self.link.sent.connect(self._on_sent)
         self.link.collected.connect(self._on_collected)
         self.link.changed.connect(self._on_editors)
+        self.link.answered.connect(self._on_answer)
         self._linked = ""  # el editor conectado
         self.editors = EditorBar(self, self.link)
         self._sending = {}  # número de envío -> fila
@@ -568,6 +582,7 @@ class QuickWindow(QWidget):
 
     def apply_theme(self):
         c, s = theme()
+        self.colors = c
         for button in (self.mode_button, *self.tools, self.home_button, self.more_button):
             icon, name = QIcon(), button.property("svg")
             icon.addPixmap(tinted(name, c["texto_medio"], 17), QIcon.Mode.Normal, QIcon.State.Off)
@@ -590,7 +605,8 @@ class QuickWindow(QWidget):
         self.grip.color = c["texto_medio"]
         self.media.delegate.muted, self.media.delegate.base = c["texto_medio"], c["fondo_elemento"]
         self.media.delegate.icons = {kind: tinted(icon, c["texto_medio"]) for kind, icon in
-                                     (("video", "play_arrow.svg"), ("audio", "music_note.svg"), ("imagen", "image.svg"))}
+                                     (("video", "play_arrow.svg"), ("audio", "music_note.svg"), ("imagen", "image.svg"), ("effect", "magic_button.svg"), ("transition", "transition.svg"))}
+        self.media.delegate.icons["side"] = tinted("arrow_right.svg", c["texto_principal"], 18)
         self.media.delegate.icons.update(play=tinted("play_arrow.svg", "white", 18), stop=tinted("pause.svg", "white", 18))
         self.media.delegate.accent = c["acento_primario"]
         self.finder.wave_color = "0x" + QColor(c["acento_primario"]).name()[1:]
@@ -652,6 +668,7 @@ class QuickWindow(QWidget):
             keys = shortcuts.display_keys(name)
             button.setToolTip(button.accessibleName() + (f" ({keys})" if keys else ""))
         self._keys.append((self.analyze_link, shortcuts.get_sequences("launcher.analyze")))
+        self._keys_only, self._keys_alone = (shortcuts.get_sequences("launcher." + name) for name in ("only", "alone"))
         self._always = [(slot, shortcuts.get_sequences(name)) for slot, name in
                         ((lambda: self.show_actions(True), "launcher.actions"), (self.open_settings, "launcher.settings"))]
         keys = shortcuts.display_keys("launcher.actions")
@@ -802,11 +819,28 @@ class QuickWindow(QWidget):
     def _on_media(self, text, groups):
         if text != self._searched() or not self._looking():
             return
+        self._found_media = groups
+        self._show_found()
+
+    def _show_found(self):
+        """Los medios encontrados y, si se abrió desde Premiere, sus efectos delante."""
+        text, groups = self._searched(), self._found_media
+        if text and self._premiere:
+            effects = self._find_effects(text) if self._only != "medios" else []
+            groups = effects + (groups if self._only != "efectos" else [])
+        elif not text and self._premiere and self._effects.rows:  # con la caja vacía, los que más usa
+            groups = self._effect_groups(self._effects.most_used) + groups
         self.media.fill(groups, text)
+        if groups and groups[0][0] in ("efectos", "transiciones") and not self._picked and not self.media.effect():
+            self.media.to_first()  # llegaron después que los medios
         self.refresh()
         if time.monotonic() < self._news[1]:
             self.say(self._news[0])  # la lista se rehace justo después de cambiar algo
-        if not groups and not self._own:
+        if not groups and not self._own and text and self._premiere:
+            self.say(translate("Launcher", "Nada con ese nombre en Premiere") if self._only == "efectos"
+                     else translate("Launcher", "Nada con ese nombre en tus medios") if self._only == "medios"
+                     else translate("Launcher", "Nada con ese nombre en Premiere ni en tus medios"))
+        elif not groups and not self._own:
             self.say(translate("Launcher", "Buscando en tus carpetas…") if self.finder.reading
                      else translate("Launcher", "Nada con ese nombre en el Gestor de Medios ni en tus descargas") if text
                      else translate("Launcher", "Aún no tienes favoritos ni descargas"))
@@ -815,21 +849,156 @@ class QuickWindow(QWidget):
         if self._looking() and (changed or not self.media.count()):
             self.finder.search(self._searched())
 
+    # --- los efectos de Premiere ---
+
+    def _find_effects(self, text):
+        """Los grupos de Premiere: lo encontrado, o por qué no hay."""
+        if self._effects.rows:
+            return self._effect_groups(lambda transitions: self._effects.search(text, transitions))
+        return [("efectos", self._effects_problem())]
+
+    def _effect_groups(self, find):
+        groups = [("efectos", find(False)), ("transiciones", find(True))]
+        return [group for group in groups if group[1]]
+
+    def set_side(self, side):
+        """Dónde se pone la transición."""
+        self._side = side
+        self.media.set_side(side, self._alone)
+
+    def set_alone(self, alone):
+        self._alone = alone
+        settings.save("transicion_sola", True if alone else None)
+        self.set_side(self._side)
+
+    def toggle_alone(self):
+        """A un solo lado: si cruza con el clip de al lado, o usa solo el suyo. Se recuerda."""
+        self.set_alone(not self._alone)
+        self.say(translate("Launcher", "A un solo lado: sin cruzar con el otro clip") if self._alone
+                 else translate("Launcher", "A un solo lado: cruza con el otro clip"))
+
+    def move_side(self, step):
+        order = list(SIDES)
+        self.set_side(order[min(len(order) - 1, max(0, order.index(self._side) + step))])
+
+    def _effects_problem(self) -> str:
+        if self.link.effects == 1:
+            return translate("Launcher", "Actualiza DowP Importer desde DowP para usar los efectos")
+        if self.link.effects == 0 and time.monotonic() - self._opened_at > 6:
+            return translate("Launcher", "Abre el panel DowP Importer en Premiere para usar los efectos")
+        return translate("Launcher", "Conectando con Premiere…")
+
+    def _start_effects(self):
+        """Al abrir la barra desde Premiere: cuántos clips hay seleccionados, y si su lista de efectos cambió."""
+        self._clips, self._opened_at, self._only = None, time.monotonic(), ""
+        self._alone = bool(settings.load().get("transicion_sola"))
+        self.set_side("both")
+        self._show_clips()
+        if not self._premiere:
+            return
+        if not self._effects:
+            self._effects = Effects()
+        self._ask_premiere()
+        QTimer.singleShot(6100, self._effects_late)
+
+    def _ask_premiere(self):
+        if self._premiere and self.link.effects == 2:
+            for what in ("count", "list"):
+                if what not in self._asked.values():
+                    self._asked[self.link.ask_effects(what)] = what
+
+    def _effects_late(self):
+        """Sigue sin contestar: la fila que decía "Conectando" lo explica."""
+        if self.isVisible() and self._premiere and self._searched() and not self._effects.rows:
+            self._show_found()
+
+    def _show_clips(self):
+        count = max(self._clips.values()) if self._clips else 0
+        self.media.effects_title = "" if self._clips is None else " · " + (
+            translate("Launcher", "sin clips seleccionados") if not count else translate("Launcher", "1 clip") if count == 1
+            else translate("Launcher", "{} clips").format(count))
+
+    def _on_answer(self, number, d):
+        what, problem = self._asked.pop(number, ""), d.get("error")
+        if what == "list" and not problem:
+            changed = self._effects.update(d, LANGUAGE[0])
+        elif what == "count":
+            self._clips = {kind: d.get(kind, 0) for kind in ("video", "audio")} if problem in (None, "sequence") else None
+            self._show_clips()
+            changed = True
+        elif what == "apply":
+            self._on_applied(d)
+            return
+        else:
+            return
+        if changed and self.isVisible() and self._searched() and self._premiere and not self._own:
+            self._show_found()
+
+    def apply_effect(self, keep=False):
+        """El efecto marcado, a los clips seleccionados en Premiere. keep: la barra sigue abierta."""
+        name, kind = self.media.effect()
+        if self.link.effects != 2:
+            self.say(self._effects_problem())
+            return
+        if "apply" in self._asked.values():
+            return
+        self._keep_open, self._applying = keep, (name, kind)
+        side = {"side": self._side, "alone": self._alone} if self.media.is_transition() else {}
+        self._asked[self.link.ask_effects("apply", kind=kind.split("-")[0], name=name, **side)] = "apply"
+        self.say(translate("Launcher", "Aplicando {}…").format(name))
+        self._waiting.start()
+
+    def _on_applied(self, d):
+        self._waiting.stop()
+        problem = d.get("error")
+        if d.get("done"):
+            self._effects.use(*self._applying)
+        if problem:
+            self.say({"selection": translate("Launcher", "Selecciona en Premiere un clip de ese tipo"),
+                      "sequence": translate("Launcher", "Abre una secuencia en Premiere"),
+                      "missing": translate("Launcher", "Este Premiere no tiene ese efecto"),
+                      "panel": translate("Launcher", "El panel DowP Importer se cerró")}.get(
+                          problem, translate("Launcher", "Premiere no pudo aplicarlo")))
+        elif d["done"] < d["of"]:
+            self.say(translate("Launcher", "Aplicado a {0} de {1} clips").format(d["done"], d["of"]))
+        elif self._keep_open:
+            self.say(translate("Launcher", "Aplicado"))
+        else:
+            self.hide()
+
+    def switch_only(self):
+        """Todo, solo los efectos o solo los medios."""
+        self._only = {"": "efectos", "efectos": "medios", "medios": ""}[self._only]
+        self._show_found()
+
     def _on_pick(self):
         """Se marcó otra fila."""
         if self.media.path() != self.media.playing:
             self.stop_listening()
         self._show_cut()
+        if self.media.isVisible() and not self._own:
+            self._explain_media()
 
     def _on_editors(self):
+        if self.link.effects != self._effects_were:
+            self._effects_were = self.link.effects
+            if not self.link.effects:
+                self._asked = {}  # nadie las va a contestar
+                self._waiting.stop()
+            self._ask_premiere()
+            if self._premiere and self.isVisible() and self._searched() and not self._effects.rows:
+                self._show_found()
         if self.link.linked() != self._linked:
             self._linked = self.link.linked()
             if self.media.count() or self.list.count() or self._own:
                 self.refresh()
 
-    def use_media(self):
-        """Al editor conectado; si no hay, se abre."""
+    def use_media(self, keep=False):
+        """Al editor conectado; si no hay, se abre. Un efecto se aplica."""
         if self.media.expand(self.media.currentItem()):
+            return
+        if self.media.effect():
+            self.apply_effect(keep)
             return
         self._send_own(self.media.path()) if self._linked else self._open_file(self.media.path())
 
@@ -936,6 +1105,17 @@ class QuickWindow(QWidget):
             if self.media.isVisible() and self.media.kind() in ("video", "audio"):
                 add(translate("Launcher", "Reproducir"), lambda: self.listen_to(file), shortcuts.native_text("Space"))
             self._fill_file_menu(menu, file)
+        if self.media.isVisible() and self.media.effect():
+            menu.addSeparator()
+            add(translate("Launcher", "Aplicar"), self.apply_effect, "Enter")
+            add(translate("Launcher", "Aplicar sin cerrar"), lambda: self.apply_effect(True), CTRL + "+Enter")
+            for side, name in SIDES.items() if self.media.is_transition() else ():
+                text = translate("Launcher", name)
+                add(text[0].upper() + text[1:], lambda side=side: self.set_side(side), on=self._side == side)
+            if self.media.is_transition():
+                add(translate("Launcher", "A un solo lado, cruzar con el otro clip"), self.toggle_alone, keys_of("alone"), on=not self._alone)
+        if self._premiere and self._searched() and not self._own:
+            add(translate("Launcher", "Ver todo, solo efectos o solo medios"), self.switch_only, keys_of("only"))
         if self.clip.isVisible():
             sound = menu.addMenu(translate("Launcher", "Vista previa"))
             add(translate("Launcher", "Reproducir o parar el tramo"), self.clip.listen, shortcuts.native_text("Space"), sound)
@@ -1691,6 +1871,21 @@ class QuickWindow(QWidget):
             self.say(translate("Launcher", "Enter: enviar el fragmento a {} · Esc: volver").format(self._linked) if self._linked
                      else translate("Launcher", "Enter: guardar el fragmento en Subclips · Esc: volver"))
         elif self.media.isVisibleTo(self):
+            self._explain_media()
+        else:
+            self.say("")
+
+    def _explain_media(self):
+        if self.media.effect():
+            keys = shortcuts.display_keys("launcher.only")
+            if self.media.is_transition():
+                keys = shortcuts.display_keys("launcher.alone")
+                self.say(translate("Launcher", "Enter: aplicar · Flechas: inicio o final")
+                         + (" · " + translate("Launcher", "{}: cruzar o no").format(keys) if keys else ""))
+                return
+            self.say(translate("Launcher", "Enter: aplicar · {}+Enter: sin cerrar").format(CTRL)
+                     + (" · " + translate("Launcher", "{}: filtrar").format(keys) if keys else ""))
+        elif self.media.path():
             self.say(translate("Launcher", "Enter o doble clic: enviar a {} · Clic derecho: más").format(self._linked) if self._linked
                      else translate("Launcher", "Enter o doble clic: abrir · Clic derecho: más"))
         else:
@@ -1702,6 +1897,7 @@ class QuickWindow(QWidget):
         self.options.hide()
         self.editors.hide()
         self._rest.start()
+        self._waiting.stop()
         self.clip.silence()
         self.stop_listening()
         self._drop_player()  # con la ventana cerrada, que no ocupe memoria
@@ -1712,6 +1908,7 @@ class QuickWindow(QWidget):
             return
         self._pressed_at = pressed_at
         files = selection.grab(self.selected.emit) if pick else []  # antes de ponerse delante
+        self._premiere = bool(pick and not files and settings.load().get("efectos", True) and selection.premiere_in_front())
         if self.setup.failed:
             self.setup.need()  # quizá ya hay conexión
         if speak():
@@ -1722,6 +1919,7 @@ class QuickWindow(QWidget):
             self.reappear()
             return
         self._thumb = self._home = self._picked = self._chain = False
+        self._start_effects()
         self._set_cut(False)
         text, problem = clipboard_candidate(), refusal(files) if files else ""
         self.input.setText(files[0] if files and not problem else "" if text == self._last_url else text)  # ese ya se pidió
@@ -1946,7 +2144,7 @@ class QuickWindow(QWidget):
                     self._convert_media(self.media.path())
                 return True
             if key == Qt.Key.Key_Space and not event.modifiers() & ~(Qt.KeyboardModifier.ShiftModifier | Qt.KeyboardModifier.KeypadModifier):
-                listing = self.media.isVisible() and (self._picked or self._empty())
+                listing = self.media.isVisible() and (self._picked or self._empty()) and not self.media.effect()  # ahí, el espacio se escribe
                 if self.clip.isVisible() or listing:
                     if event.isAutoRepeat():
                         pass
@@ -1955,6 +2153,12 @@ class QuickWindow(QWidget):
                     elif self.media.kind() in ("video", "audio"):
                         self.listen_to(self.media.path())
                     return True
+            if pressed in self._keys_only and self._premiere and self._searched() and not self._own:
+                self.switch_only()
+                return True
+            if pressed in self._keys_alone and self.media.isVisible() and self.media.is_transition():
+                self.toggle_alone()
+                return True
             if self._is_link() or self._cuttable():
                 keys = self._keys if self._is_link() else self._keys[:1]  # de un archivo, solo se recorta
                 slot = next((slot for slot, keys in keys if pressed in keys), None)
@@ -1987,7 +2191,12 @@ class QuickWindow(QWidget):
                 return True
             if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
                 row = self.options.key(self.options.list.currentItem()) if self.options.isVisible() else ""
-                self._on_chosen(row) if row else self.run_selected()
+                if row:
+                    self._on_chosen(row)
+                elif self.media.isVisible() and self.media.effect():
+                    self.apply_effect(bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier))
+                else:
+                    self.run_selected()
                 return True
             if (key in (Qt.Key.Key_Left, Qt.Key.Key_Right) and self.options.isVisible()
                     and not event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier):  # en Mac las flechas lo llevan
@@ -2006,6 +2215,10 @@ class QuickWindow(QWidget):
                         self._on_chosen("!idioma")
                     else:
                         self._fill_options(langs=True, only_mode=True)  # sin perder la calidad marcada
+                return True
+            if (key in (Qt.Key.Key_Left, Qt.Key.Key_Right) and self.media.isVisible() and self.media.is_transition()
+                    and not event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier):
+                self.move_side(1 if key == Qt.Key.Key_Right else -1)
                 return True
             if key in (Qt.Key.Key_Up, Qt.Key.Key_Down):
                 step = 1 if key == Qt.Key.Key_Down else -1

@@ -7,10 +7,14 @@ solo saben hablar con un puerto, y ese puerto es de uno.
 Una línea JSON por mensaje.
   Al lanzador: {"editors": [{"id", "name", "icon", "state"}], "auto": bool}, donde state es 1 cerrado,
   2 abierto sin conectar, 3 conectado; {"say": texto}; {"sent": id, "ok": bool}
+  "effects": 0 sin panel de Premiere, 1 con uno anterior a los efectos, 2 listo (aunque no esté conectado)
   Del lanzador: {"click": editor}, {"auto": bool}, {"send": ruta, "mode", "id"}, o con "own" un medio
   elegido a mano, que se envía aunque el envío automático esté apagado; con "span": [s, s], solo ese tramo, marcado
   sobre el archivo original; {"collect": colección, "path", "on": bool, "id"} lo pone o lo quita (ver media_groups.py),
   y se contesta {"collected": id, "ok": bool}
+  {"effects": "list" | "count" | "apply", "kind", "name", "id"}: los efectos de Premiere, por su panel. Con "side"
+  ("start", "end" o "both") es una transición, y con "alone" no cruza con el clip de al lado. Se contesta
+  {"answer": id} con lo que devuelve extendscript.js, o con "error"
   De DowP al proceso sin ventana: {"release": true}
   De una descarga del lanzador: {"downloaded": true}
 """
@@ -51,6 +55,12 @@ class EditorLink(QObject):
         self._server.newConnection.connect(self._on_connection)
         for signal in (manager.active_editor_changed, manager.process_status_changed, manager.auto_send_changed):
             signal.connect(lambda *_: self.push())
+        self._asked, self._asks = {}, 0  # número del pedido al panel -> (lanzador, el número que él le puso)
+        self._adobe = getattr(manager, "adobe_service", None)
+        if self._adobe:
+            self._adobe.effects_answered.connect(self._on_effects)
+            self._adobe.client_registered.connect(lambda *_: self.push())
+            self._adobe.client_disconnected.connect(lambda *_: self.push())
 
     def listen(self) -> bool:
         QLocalServer.removeServer(LINK_NAME)
@@ -65,7 +75,8 @@ class EditorLink(QObject):
                     "state": 3 if app == active else 2 if running.get(app) else 1}
                    for app in SYSTEMS.get(platform.system(), ("davinci",))
                    if is_editor_present(app, integrations, running, active)]
-        return {"editors": editors, "auto": self.manager.is_auto_send_enabled}
+        return {"editors": editors, "auto": self.manager.is_auto_send_enabled,
+                "effects": self._adobe.effects_state() if self._adobe else 0}
 
     def _find_vegas_icon(self):
         if not self._vegas_icon:  # recorre el disco: una vez basta
@@ -115,6 +126,7 @@ class EditorLink(QObject):
             return  # DowP se está cerrando y Qt ya lo destruyó
         finally:
             self._clients.pop(client, None)
+            self._asked = {n: asked for n, asked in self._asked.items() if asked[0] is not client}
         if not self._clients:
             self.emptied.emit()
 
@@ -139,6 +151,13 @@ class EditorLink(QObject):
             self.manager.set_auto_send(bool(order["auto"]))
         elif "click" in order:
             self._on_click(client, order["click"])
+        elif "effects" in order:
+            self._asks += 1
+            self._asked[self._asks] = (client, order.get("id"))
+            if not (self._adobe and self._adobe.ask_effects({"number": self._asks, "do": str(order["effects"]),
+                                                             "kind": order.get("kind"), "name": order.get("name"), "side": order.get("side"),
+                                                             "alone": bool(order.get("alone"))})):
+                self._on_effects({"number": self._asks, "error": "panel"})
         elif "collect" in order:
             from core.quick_launcher import media_groups
             try:
@@ -160,6 +179,13 @@ class EditorLink(QObject):
                           and self.manager.process_raw_download(path, {"mode": order.get("mode")}))
             self._write(client, {"sent": order.get("id"), "ok": ok, "editor": NAMES.get(editor, ""),
                                  "rejected": bool(editor) and not ok and not order.get("span") and os.path.isfile(path) and self.manager.was_rejected()})
+
+    def _on_effects(self, data):
+        client, number = self._asked.pop(data.pop("number", None), (None, None))
+        if data.get("detail"):
+            logger.info(f"[Lanzador] Efectos de Premiere: {data.get('error') or 'aplicado'} ({data['detail']})")
+        if client in self._clients:
+            self._write(client, {**data, "answer": number})
 
     def _on_click(self, client, app):
         found = next((e for e in self.state()["editors"] if e["id"] == app), None)

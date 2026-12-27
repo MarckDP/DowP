@@ -3,15 +3,44 @@ Ajustes > Atajos de teclado (launcher.json, con las reglas de core/utils/shortcu
 toca en un lado se ve en el otro."""
 import os
 
-from PySide6.QtCore import QCoreApplication, QEvent, Qt, QSize, Signal
-from PySide6.QtGui import QKeySequence
+from PySide6.QtCore import QCoreApplication, QEvent, QRectF, Qt, QSize, Signal
+from PySide6.QtGui import QColor, QKeySequence, QPainter, QPen
 from PySide6.QtWidgets import (QCheckBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton,
                                QVBoxLayout, QWidget)
 
-from core.quick_launcher import hotkeys, startup
+from core.quick_launcher import hotkeys, settings, startup
 from core.utils import shortcuts
 
 translate = QCoreApplication.translate  # con este nombre lo encuentra lupdate
+
+
+class Switch(QCheckBox):
+    """Un ajuste con el interruptor de DowP a la derecha. Vale un clic en toda la fila, o el espacio con el teclado."""
+    colors = {}  # del tema: los pone la ventana
+
+    def __init__(self, text):
+        super().__init__(text)
+        self.setFixedHeight(26)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def hitButton(self, position):
+        return self.rect().contains(position)
+
+    def paintEvent(self, _event):
+        color = lambda name, other: QColor(self.colors.get(name, other))
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setOpacity(1 if self.isEnabled() else .4)
+        painter.setPen(color("texto_principal", "#ddd"))
+        painter.drawText(self.rect().adjusted(0, 0, -46, 0), Qt.AlignmentFlag.AlignVCenter, self.text())
+        track, accent = QRectF(self.width() - 35, self.height() / 2 - 9, 34, 18), color("acento_primario", "#B9E640")
+        painter.setBrush(accent if self.isChecked() else color("switch_apagado", "#333333"))
+        painter.setPen(QPen(color("texto_principal", "#ddd") if self.hasFocus() else accent if self.isChecked()
+                            else color("switch_borde", "#444444"), 1))
+        painter.drawRoundedRect(track, 9, 9)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(color("switch_perilla", "#ffffff"))
+        painter.drawEllipse(QRectF(track.right() - 16 if self.isChecked() else track.left() + 3, track.top() + 2.5, 13, 13))
 
 
 class KeyButton(QPushButton):
@@ -86,6 +115,7 @@ class SettingsWindow(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setWindowTitle(translate("Launcher", "Configuración de DowP Quick"))
         self.setStyleSheet(bar.styleSheet())
+        Switch.colors = bar.colors
         self._bar, self._rows = bar, []
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -123,11 +153,24 @@ class SettingsWindow(QWidget):
         box.addWidget(self._folder)
         self._system = None
         if startup.available():
-            self._system = QCheckBox(translate("Launcher", "Iniciar con el sistema"))
+            self._system = Switch(translate("Launcher", "Iniciar con el sistema"))
             self._system.setChecked(startup.enabled() and startup.with_system())
             self._system.toggled.connect(self._on_system)
             box.addWidget(self._system)
 
+        effects = Switch(translate("Launcher", "Buscar efectos al abrirlo desde Premiere"))
+        effects.setChecked(settings.load().get("efectos", True))
+        effects.toggled.connect(lambda on: settings.save("efectos", None if on else False))
+        box.addWidget(effects)
+        self._crossing = Switch(translate("Launcher", "Transiciones a un solo lado: cruzar con el otro clip"))
+        self._crossing.setToolTip(translate("Launcher", "Apagado, la transición usa solo su lado del clip y no toca el de al lado."))
+        self._crossing.setChecked(not settings.load().get("transicion_sola"))
+        self._crossing.setEnabled(effects.isChecked())
+        self._crossing.toggled.connect(lambda on: self._bar.set_alone(not on))
+        effects.toggled.connect(self._crossing.setEnabled)
+        box.addWidget(self._crossing)
+
+        self._names = []
         grid = QGridLayout()
         grid.setColumnStretch(0, 1)
         grid.setHorizontalSpacing(6)
@@ -143,6 +186,9 @@ class SettingsWindow(QWidget):
             grid.addWidget(QLabel(action.display_name(), objectName="hint"), row, 0)
             grid.addWidget(QLabel(shortcuts.display_keys(action.id), objectName="hint"), row, 1, 1, 3)
         box.addLayout(grid)
+        for name in self._names:  # los de dos líneas salían cortados
+            name.ensurePolished()
+            name.setMinimumHeight(name.heightForWidth(240))
 
         self._note = QLabel(objectName="hint", wordWrap=True)
         bottom = QHBoxLayout()
@@ -171,6 +217,7 @@ class SettingsWindow(QWidget):
     def _add_row(self, grid, row, action, icon):
         name = QLabel(action.display_name())
         name.setWordWrap(True)
+        self._names.append(name)
         grid.addWidget(name, row, 0)
         keys = []
         for slot in range(action.max_keys):

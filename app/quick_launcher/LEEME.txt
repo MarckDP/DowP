@@ -39,6 +39,14 @@ Medios:     escribe un nombre y salen los del Gestor de Medios (carpetas y colec
             nada (el botón de descarga lo guarda aparte); sin editor, lo guarda en Subclips. Esc vuelve a la lista.
             Funciona con DowP cerrado: el índice es del lanzador
             (cache/quick_media.db) y se pone al día al buscar, como mucho cada 30 segundos. No busca en internet.
+Efectos:    abierto desde Premiere, al buscar salen primero sus efectos, en su idioma o en inglés. Enter aplica el marcado
+            a los clips seleccionados y cierra; Ctrl+Enter no cierra. Ctrl+E: todo, solo efectos o solo medios.
+            Los que más usas suben, y salen solos con la caja vacía y flecha abajo. Los obsoletos van al final.
+            Transiciones: Enter la pone al inicio y al final de cada clip; con las flechas, o un clic en su lado, solo en uno.
+            En un corte va centrada entre los dos clips y reemplaza a la que hubiera. Ctrl+L: a un solo lado, no cruza
+            con el otro clip. Se recuerda.
+            Con la duración predeterminada de Premiere.
+            Necesita el panel DowP Importer abierto en Premiere, sin conectarlo. Se apaga en la configuración.
 Audio:      "Mejor compatible" baja M4A (o MP3/WAV) sin convertir; si el sitio no tiene, convierte a M4A.
             "Máxima calidad" baja la mejor pista tal cual: puede no abrir en tu editor.
 Recorte:    arrastra las asas, o el tramo entero por dentro o por su agarre; o escribe 0:10 - 0:25

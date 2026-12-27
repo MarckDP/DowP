@@ -425,7 +425,10 @@ window.onload = function () {
             }
 
             if (!isSocketRegistered) {
-                socket.emit('register', { appIdentifier: thisAppIdentifier, extensionVersion: CURRENT_EXTENSION_VERSION });
+                socket.emit('register', {
+                    appIdentifier: thisAppIdentifier, extensionVersion: CURRENT_EXTENSION_VERSION,
+                    effects: thisAppIdentifier === 'premiere'
+                });
                 isSocketRegistered = true;
             }
 
@@ -502,6 +505,27 @@ window.onload = function () {
             const saved = await storage.setDowpPath(path);
             if (saved) {
                 console.log(`[DowP] Ruta recibida de DowP y guardada: ${path}`);
+            }
+        });
+
+        // DowP Quick busca y aplica efectos a traves del panel. Es aparte del envio de medios:
+        // funciona sin vincular Premiere.
+        socket.on('effects', (ask) => {
+            const from = socket;
+            const answer = (result) => {
+                let data;
+                try { data = JSON.parse(result); } catch (e) { data = { error: 'panel', detail: String(result) }; }
+                from.emit('effects_answer', { ...data, number: ask.number });
+            };
+            if (ask.do === 'apply') {
+                beginImportGuard();  // un aviso de Premiere puede tenerlo esperando
+                const args = [ask.kind, ask.name].concat(ask.side ? [ask.side, Boolean(ask.alone)] : []).map((value) => JSON.stringify(value)).join(', ');
+                csInterface.evalScript(`${ask.side ? 'applyTransitionForDowP' : 'applyEffectForDowP'}(${args})`, (result) => {
+                    endImportGuard();
+                    answer(result);
+                });
+            } else {
+                csInterface.evalScript(ask.do === 'list' ? 'listEffectsForDowP()' : 'countSelectedForDowP()', answer);
             }
         });
 

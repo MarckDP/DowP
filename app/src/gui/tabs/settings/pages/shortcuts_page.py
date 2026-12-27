@@ -277,7 +277,7 @@ class ShortcutsPage(QWidget):
             if other_id is not None and not self._resolve_conflict(act, key, previous, other_id):
                 return
         if act.is_global:
-            self.warn(shortcuts.set_hotkey(self.sender().hotkey))
+            self.warn(shortcuts.set_hotkey(next(row for row in self._rows if row.act.id == act.id).key_buttons[0].hotkey))
             return
         keys[slot] = key
         # Si se vacía la principal, la alternativa pasa a ser la principal.

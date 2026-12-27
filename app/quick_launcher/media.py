@@ -8,20 +8,25 @@ import threading
 import time
 from collections import OrderedDict
 
-from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QMimeData, QObject, QRect, QRectF, QSize, Qt, QUrl, Signal
-from PySide6.QtGui import QColor, QDrag, QFont, QFontMetricsF, QImage, QImageReader, QPainter, QPainterPath
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QMimeData, QObject, QPointF, QRect, QRectF, QSize, Qt, QUrl, Signal
+from PySide6.QtGui import QColor, QDrag, QFont, QFontMetricsF, QImage, QImageReader, QPainter, QPainterPath, QTransform
 from PySide6.QtWidgets import QFrame, QLabel, QListWidget, QListWidgetItem, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget
 
 from core.logger.logger_manager import logger
+from core.quick_launcher.effects import OLD
 from core.quick_launcher.media_index import MediaIndex
 from core.utils.paths import get_thumbnail_cache_dir
 
 translate = QCoreApplication.translate  # con este nombre lo encuentra lupdate
-PATH, KIND, TAGS, GROUP = (Qt.ItemDataRole.UserRole + i for i in range(4))
+PATH, KIND, TAGS, GROUP, EFFECT = (Qt.ItemDataRole.UserRole + i for i in range(5))
 # Los de media_index.GROUPS, con los nombres que tienen en DowP.
 TITLES = {"favoritos": QT_TRANSLATE_NOOP("Launcher", "Favoritos"), "subclips": QT_TRANSLATE_NOOP("Launcher", "Subclips"),
           "colecciones": QT_TRANSLATE_NOOP("Launcher", "Colecciones"), "carpetas": QT_TRANSLATE_NOOP("Launcher", "Carpetas"),
-          "descargas": QT_TRANSLATE_NOOP("Launcher", "Descargas")}
+          "descargas": QT_TRANSLATE_NOOP("Launcher", "Descargas"), "efectos": QT_TRANSLATE_NOOP("Launcher", "Efectos"),
+          "transiciones": QT_TRANSLATE_NOOP("Launcher", "Transiciones")}
+SIDES = {"start": QT_TRANSLATE_NOOP("Launcher", "solo al inicio"), "both": QT_TRANSLATE_NOOP("Launcher", "inicio y final"),
+         "end": QT_TRANSLATE_NOOP("Launcher", "solo al final")}  # de izquierda a derecha, como las flechas
+ALONE = {"start": QT_TRANSLATE_NOOP("Launcher", "inicio, sin cruzar"), "end": QT_TRANSLATE_NOOP("Launcher", "final, sin cruzar")}
 PICTURE = QSize(56, 32)
 FRESH = 30  # segundos sin volver a leer el disco
 
@@ -182,6 +187,23 @@ def paint_title(painter, rect, font, color, text):
 class MediaRows(QStyledItemDelegate):
     muted, base, accent = "#999", "#1e1e1e", "#B9E640"  # colores: los pone la ventana
     icons = {}  # por tipo, y "play" y "stop" en blanco
+    side, alone = "both", False  # el de la transición marcada, y si no cruza con el clip de al lado
+
+    SIDE = 150  # lo que ocupa el lado de la transición, con sus flechas
+
+    def _paint_side(self, painter, zone, font):
+        painter.save()
+        painter.setFont(font)
+        painter.setPen(QColor(self.muted))
+        painter.drawText(zone, Qt.AlignmentFlag.AlignCenter, translate("Launcher", (self.alone and ALONE.get(self.side)) or SIDES[self.side]))
+        arrow = self.icons.get("side")
+        for flip, over in ((True, "start"), (False, "end")) if arrow else ():
+            painter.setOpacity(.3 if self.side == over else 1)  # ya no hay más hacia ese lado
+            size = arrow.deviceIndependentSize()
+            x = zone.left() if flip else zone.right() - size.width()
+            painter.drawPixmap(QPointF(x, zone.center().y() - size.height() / 2),
+                               arrow.transformed(QTransform().scale(-1, 1)) if flip else arrow)
+        painter.restore()
 
     @staticmethod
     def picture_box(rect) -> QRect:
@@ -208,6 +230,31 @@ class MediaRows(QStyledItemDelegate):
             painter.setFont(small)
             painter.setPen(QColor(self.muted))
             painter.drawText(QRectF(left, area.top(), area.right() - left, area.height()), Qt.AlignmentFlag.AlignVCenter, name)
+            painter.restore()
+            return
+        if kind in ("effect", "note"):
+            left, right = area.left() + (34 if kind == "effect" else 11), area.right() - 10
+            if kind == "effect":
+                kind_of = index.data(EFFECT)[1]
+                icon = self.icons.get("audio" if kind_of.startswith("audio") else "transition" if kind_of.endswith("transition") else "effect")
+                if icon:
+                    painter.drawPixmap(area.left() + 10, area.center().y() - 8, icon)
+            other = index.data(TAGS) or ""
+            if kind == "effect" and kind_of.endswith("transition") and option.state & QStyle.StateFlag.State_Selected:
+                other, zone = "", QRectF(area.right() - self.SIDE, area.top(), self.SIDE - 6, area.height())
+                right = zone.left() - 6
+                self._paint_side(painter, zone, small)
+            painter.setFont(small)
+            painter.setPen(QColor(self.muted))
+            other = QFontMetricsF(small).elidedText(other, Qt.TextElideMode.ElideRight, 150)
+            room = QFontMetricsF(small).horizontalAdvance(other)
+            painter.drawText(QRectF(right - room - 1, area.top(), room + 2, area.height()), Qt.AlignmentFlag.AlignVCenter, other)
+            if kind == "effect":
+                painter.setFont(option.font)
+                painter.setPen(option.palette.text().color())
+            wide = right - left - (room + 10 if other else 0)
+            painter.drawText(QRectF(left, area.top(), wide, area.height()), Qt.AlignmentFlag.AlignVCenter,
+                             QFontMetricsF(painter.font()).elidedText(name, Qt.TextElideMode.ElideRight, wide))
             painter.restore()
             return
         shape = QPainterPath()
@@ -263,15 +310,18 @@ class MediaList(QListWidget):
     """Nunca toma el foco: se maneja desde la caja. Se puede arrastrar a la línea de tiempo del editor.
     Un clic marca, dos lo usan; un clic en la miniatura lo reproduce."""
     used = Signal()
+    sided = Signal(int)  # clic en una de las flechas del lado de la transición: -1 o 1
     played = Signal(str)
     ROW, MOST, SHOWN = 42, 336, 4  # alto de fila y de la lista, y cuántos por grupo antes de "Ver más"
-    HEIGHTS = {"title": 24, "more": 26}
+    HEIGHTS = {"title": 24, "more": 26, "effect": 29, "note": 29}
 
     def __init__(self, finder):
         super().__init__()
         self._finder, self._pictures, self._text = finder, OrderedDict(), None
         self._groups, self._open = [], set()  # los grupos, y cuáles se ven enteros
-        self._pressed, self._on_picture_of = "", ""
+        self._pressed, self._on_picture_of, self._pressed_effect = "", "", None
+        self._on_side = 0
+        self.effects_title = ""  # lo que acompaña al título de los efectos
         self.playing, self.at = "", 0.0  # lo que suena, y por dónde va (0-1)
         self.delegate = MediaRows(self)
         self.setItemDelegate(self.delegate)
@@ -286,9 +336,10 @@ class MediaList(QListWidget):
         finder.pictured.connect(self._on_picture)
 
     def fill(self, groups, text=None):
-        """groups: lo que da MediaIndex.search. Con el mismo texto (solo se releyó) no se pierde el sitio."""
+        """groups: lo que da MediaIndex.search, y "efectos": [(nombre, tipo, otro nombre)], o un aviso en su lugar.
+        Con el mismo texto (solo se releyó) no se pierde el sitio."""
         same = text == self._text
-        kept, scroll = (self.path(), self.verticalScrollBar().value()) if same else ("", 0)
+        kept, scroll = (self.path() or self.effect(), self.verticalScrollBar().value()) if same else (None, 0)
         if not same:
             self._open = set()
         self._groups, self._text = groups, text
@@ -297,18 +348,32 @@ class MediaList(QListWidget):
         self.clear()
         height, first = 0, None
         for group, rows in groups:
-            title = QListWidgetItem(translate("Launcher", TITLES[group]).upper(), self)
+            title = QListWidgetItem(translate("Launcher", TITLES[group]).upper() + (self.effects_title if group == "efectos" else ""), self)
             title.setData(KIND, "title")
             title.setFlags(Qt.ItemFlag.NoItemFlags)
+            if isinstance(rows, str):
+                note = QListWidgetItem(rows, self)
+                note.setData(KIND, "note")
+                note.setFlags(Qt.ItemFlag.NoItemFlags)
+                height += self.HEIGHTS["title"] + self.HEIGHTS["note"]
+                continue
             shown = rows if group in self._open or len(rows) <= self.SHOWN + 1 else rows[:self.SHOWN]  # un "Ver 1 más" ocupa lo mismo
             for path, kind, tags in shown:
+                if group in ("efectos", "transiciones"):
+                    item = QListWidgetItem(path, self)
+                    tags = translate("Launcher", "obsoleto") if tags == OLD else tags
+                    for role, value in ((EFFECT, (path, kind)), (KIND, "effect"), (TAGS, tags)):
+                        item.setData(role, value)
+                    if first is None or (path, kind) == kept:
+                        first = item
+                    continue
                 item = QListWidgetItem(os.path.basename(path), self)
                 for role, value in ((PATH, path), (KIND, kind), (TAGS, tags)):
                     item.setData(role, value)
                 item.setToolTip(path)
                 if first is None or path == kept:
                     first = item
-            height += self.HEIGHTS["title"] + len(shown) * self.ROW
+            height += self.HEIGHTS["title"] + len(shown) * (self.HEIGHTS["effect"] if group in ("efectos", "transiciones") else self.ROW)
             if len(shown) < len(rows):
                 more = QListWidgetItem(translate("Launcher", "Ver más ({})").format(len(rows) - len(shown)), self)
                 more.setData(KIND, "more")
@@ -329,6 +394,31 @@ class MediaList(QListWidget):
     def kind(self) -> str:
         return (self.currentItem() and self.currentItem().data(KIND)) or ""
 
+    def effect(self):
+        """(nombre, "video" | "audio") del efecto marcado, o None."""
+        effect = self.currentItem() and self.currentItem().data(EFFECT)
+        return tuple(effect) if effect else None
+
+    def on_side(self, position) -> int:
+        """Sobre el lado de la transición marcada: -1 en su mitad izquierda, 1 en la derecha. Si no, 0."""
+        item = self.itemAt(position)
+        if not item or item is not self.currentItem() or not self.is_transition():
+            return 0
+        from_right = self.visualItemRect(item).right() - position.x()
+        return 0 if from_right > self.delegate.SIDE else 1 if from_right < self.delegate.SIDE / 2 else -1
+
+    def is_transition(self) -> bool:
+        return bool(self.effect()) and self.effect()[1].endswith("transition")
+
+    def set_side(self, side, alone):
+        self.delegate.side, self.delegate.alone = side, alone
+        self.viewport().update()
+
+    def to_first(self):
+        """A la primera fila que se puede elegir."""
+        row = next((i for i in range(self.count()) if self.item(i).data(KIND) not in ("title", "note")), -1)
+        self.setCurrentRow(row)
+
     def paths(self) -> list:
         return [self.item(i).data(PATH) for i in range(self.count()) if self.item(i).data(PATH)]
 
@@ -343,7 +433,7 @@ class MediaList(QListWidget):
         return True
 
     def step(self, delta):
-        rows = [i for i in range(self.count()) if self.item(i).data(KIND) != "title"]
+        rows = [i for i in range(self.count()) if self.item(i).data(KIND) not in ("title", "note")]
         if rows:
             at = rows.index(self.currentRow()) if self.currentRow() in rows else -1
             self.setCurrentRow(rows[(at + delta) % len(rows)])
@@ -379,20 +469,32 @@ class MediaList(QListWidget):
         self.expand(item)
 
     def mousePressEvent(self, event):
+        self._on_side = self.on_side(event.position().toPoint()) if event.button() == Qt.MouseButton.LeftButton else 0
         super().mousePressEvent(event)
         self._pressed, picture = self._at(event.position().toPoint())
+        item = self.itemAt(event.position().toPoint())
+        self._pressed_effect = tuple(item.data(EFFECT)) if item and item.data(EFFECT) else None
         self._on_picture_of = self._pressed if picture and event.button() == Qt.MouseButton.LeftButton else ""
 
     def mouseReleaseEvent(self, event):
         super().mouseReleaseEvent(event)
         wanted, self._on_picture_of = self._on_picture_of, ""
+        if self._on_side and self.on_side(event.position().toPoint()) == self._on_side:
+            self.sided.emit(self._on_side)
+        self._on_side = 0
         if wanted and self._at(event.position().toPoint()) == (wanted, True):
             self.played.emit(wanted)
 
     def mouseDoubleClickEvent(self, event):
+        if self.on_side(event.position().toPoint()):
+            self.sided.emit(self.on_side(event.position().toPoint()))  # dos clics seguidos ahí son dos cambios, no aplicarla
+            return
         path, picture = self._at(event.position().toPoint())
         # El primer clic pudo abrir un "Ver más" y dejar otra cosa debajo.
-        if path and path == self._pressed and not picture and event.button() == Qt.MouseButton.LeftButton:
+        item = self.itemAt(event.position().toPoint())
+        if item and item.data(EFFECT) and tuple(item.data(EFFECT)) == self._pressed_effect and event.button() == Qt.MouseButton.LeftButton:
+            self.used.emit()
+        elif path and path == self._pressed and not picture and event.button() == Qt.MouseButton.LeftButton:
             self.used.emit()
 
     def startDrag(self, _actions):

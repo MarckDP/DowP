@@ -24,10 +24,12 @@ class EditorClient(QObject):
     said = Signal(str)
     sent = Signal(int, bool, str, bool)
     collected = Signal(int, bool)
+    answered = Signal(int, dict)  # a ask_effects()
 
     def __init__(self, log_path, parent=None):
         super().__init__(parent)
         self.editors, self.auto = [], True
+        self.effects = 0  # los de Premiere: 0 sin panel, 1 panel anterior, 2 listo
         self._log_path, self._wanted, self._launched, self._data, self._last_id = log_path, False, 0, b"", 0
         self._waiting = []  # cambios de colecciones pedidos antes de estar conectado
         self._retry = QTimer(self, singleShot=True)
@@ -83,7 +85,7 @@ class EditorClient(QObject):
         self._retry.start(300 if self._launched < 60 else 5000)
 
     def _on_lost(self):
-        self.editors = []
+        self.editors, self.effects = [], 0
         self.changed.emit()
         if self._wanted:
             self._retry.start(700)
@@ -93,7 +95,7 @@ class EditorClient(QObject):
         for line in lines:
             d = json.loads(line)
             if "editors" in d:
-                self.editors, self.auto = d["editors"], d["auto"]
+                self.editors, self.auto, self.effects = d["editors"], d["auto"], d.get("effects", 0)
                 self.changed.emit()
             elif "say" in d:
                 self.said.emit(d["say"])
@@ -101,6 +103,8 @@ class EditorClient(QObject):
                 self.sent.emit(d["sent"], d["ok"], d["editor"], d.get("rejected", False))
             elif "collected" in d:
                 self.collected.emit(d["collected"], d["ok"])
+            elif "answer" in d:
+                self.answered.emit(d["answer"], d)
 
     def linked(self) -> str:
         """El nombre del editor conectado, o nada."""
@@ -120,6 +124,12 @@ class EditorClient(QObject):
             return 0
         self._last_id += 1
         self._tell(send=path, own=True, span=list(span), name=name, id=self._last_id)
+        return self._last_id
+
+    def ask_effects(self, what, **more) -> int:
+        """"list", "count" o "apply" (con kind y name, y side y alone si es una transición), al panel de Premiere. No necesita que esté conectado."""
+        self._last_id += 1
+        self._tell(effects=what, id=self._last_id, **more)
         return self._last_id
 
     def collect(self, name, path, on) -> int:

@@ -35,6 +35,8 @@ class AdobeSocketServer(QThread):
     # Medios enviados DESDE el editor con el boton "Enviar a DowP": lista de dicts
     # {path, in, out, has_trim, name} + el identificador de la app que los mando.
     files_pushed = Signal(list, str)
+    # Respuesta del panel de Premiere a ask_effects(): lo que devolvió, con el "number" del pedido.
+    effects_answered = Signal(dict)
 
     _instance = None
 
@@ -52,6 +54,7 @@ class AdobeSocketServer(QThread):
         
         self.active_target_sid = None
         self.clients = {}  # sid -> appIdentifier
+        self._effects_sids = []  # paneles de Premiere que saben de efectos, el último al final
         
         self._setup_handlers()
         
@@ -79,6 +82,8 @@ class AdobeSocketServer(QThread):
             
             if sid in self.clients:
                 del self.clients[sid]
+            if sid in self._effects_sids:
+                self._effects_sids.remove(sid)
             self.client_disconnected.emit(sid)
 
         @self.sio.event
@@ -87,6 +92,8 @@ class AdobeSocketServer(QThread):
             panel_version = data.get('extensionVersion') or 'desconocida'
             logger.info(f"[Socket.IO] Client {sid} registered as {app_id} (panel v{panel_version})")
             self.clients[sid] = app_id
+            if data.get('effects') and sid not in self._effects_sids:
+                self._effects_sids.append(sid)
             self.client_registered.emit(sid, app_id)
 
             # Respond with current active target
@@ -187,6 +194,11 @@ class AdobeSocketServer(QThread):
                 self.files_pushed.emit(items, app_id)
 
         @self.sio.event
+        async def effects_answer(sid, data):
+            if isinstance(data, dict):
+                self.effects_answered.emit(data)
+
+        @self.sio.event
         async def log_message(sid, data):
             level = data.get('level', 'info').upper()
             msg = data.get('message', '')
@@ -240,6 +252,17 @@ class AdobeSocketServer(QThread):
         else:
             logger.warning(f"[Socket.IO] Cannot force target to {app_identifier}, not connected.")
             return False
+
+    def effects_state(self) -> int:
+        """0: no hay panel de Premiere; 1: hay uno que aún no sabe de efectos; 2: listo. No depende del vínculo."""
+        return 2 if self._effects_sids else int("premiere" in list(self.clients.values()))
+
+    def ask_effects(self, request) -> bool:
+        """Al panel de Premiere: {"number", "do": "list" | "count" | "apply", "kind", "name", "side", "alone"}. Contesta por effects_answered."""
+        if not (self._effects_sids and self.loop and self.loop.is_running()):
+            return False
+        asyncio.run_coroutine_threadsafe(self.sio.emit('effects', request, to=self._effects_sids[-1]), self.loop)
+        return True
 
     def send_file_to_adobe(self, file_package):
         """

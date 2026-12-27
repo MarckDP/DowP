@@ -35,6 +35,36 @@ def grab(late, wait=0.15) -> list:
         return answer.get("paths", [])
 
 
+def front_app() -> str:
+    """El programa que está delante: su ejecutable, o su identificador en Mac. En minúsculas."""
+    if MAC:
+        def ask(*args):
+            return subprocess.run(["lsappinfo", *args], capture_output=True, text=True, timeout=2).stdout.strip()
+        try:
+            return ask("info", "-only", "bundleid", ask("front")).lower()
+        except (OSError, subprocess.SubprocessError):
+            return ""
+    if os.name != "nt":
+        return ""
+    user, kernel = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
+    user.GetForegroundWindow.restype = kernel.OpenProcess.restype = ctypes.c_void_p
+    pid, name, size = ctypes.c_ulong(), ctypes.create_unicode_buffer(1024), ctypes.c_ulong(1024)
+    user.GetWindowThreadProcessId(ctypes.c_void_p(user.GetForegroundWindow()), ctypes.byref(pid))
+    process = kernel.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not process:
+        return ""
+    try:
+        kernel.QueryFullProcessImageNameW(ctypes.c_void_p(process), 0, name, ctypes.byref(size))
+    finally:
+        kernel.CloseHandle(ctypes.c_void_p(process))
+    return os.path.basename(name.value).lower()
+
+
+def premiere_in_front() -> bool:
+    name = front_app()
+    return "com.adobe.premierepro" in name if MAC else name.startswith("adobe premiere") and "elements" not in name
+
+
 def button_down() -> bool:
     """El botón principal, esté el cursor donde esté."""
     if os.name == "nt":
