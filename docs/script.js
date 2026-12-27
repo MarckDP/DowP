@@ -58,6 +58,7 @@ function setLanguage(lang) {
     if (window.dowpLatestVersion) {
         document.querySelectorAll('.js-version').forEach((el) => { el.textContent = window.dowpLatestVersion; });
     }
+    showOtherVersions();
 }
 
 // ── Últimos datos de GitHub (una sola consulta para toda la página) ───────
@@ -215,6 +216,108 @@ document.addEventListener('DOMContentLoaded', async () => {
         mainBtn.href = urlWindows || RELEASES_PAGE;
     }
 });
+
+// ── Versión de prueba y versiones anteriores ──────────────────────────────
+// Salen de las mismas releases. La de prueba solo se enseña si es más nueva que la
+// estable: al publicar la definitiva desaparece sola. Las pruebas viejas no se listan.
+const SYSTEMS = [
+    ['dl_win', /\.exe$/i],
+    ['dl_mac_silicon', /arm64\.dmg$/i],
+    ['dl_mac_intel', /x64\.dmg$/i],
+    ['dl_linux', /linux-x64\.tar\.gz$/i],
+];
+const SYSTEM_NAMES = {
+    dl_win: 'Windows <span>.exe</span>',
+    dl_mac_silicon: 'macOS Apple Silicon <span>.dmg</span>',
+    dl_mac_intel: 'macOS Intel <span>.dmg</span>',
+    dl_linux: 'Linux <span>.tar.gz</span>',
+};
+
+const versionOf = (release) => String(release.tag_name || '').replace(/^v/i, '');
+
+// "1.9.6-beta.2" -> [1, 9, 6, 0, 2]; la definitiva lleva un 1 donde la prueba lleva un 0.
+function versionKey(version) {
+    const [base, suffix] = version.split('-');
+    const nums = base.split('.').map(Number);
+    return [nums[0] || 0, nums[1] || 0, nums[2] || 0, suffix ? 0 : 1, Number((suffix || '').replace(/\D/g, '')) || 0];
+}
+
+function compareVersions(a, b) {
+    const x = versionKey(a), y = versionKey(b);
+    const i = x.findIndex((n, k) => n !== y[k]);
+    return i < 0 ? 0 : x[i] - y[i];
+}
+
+function releaseDate(release) {
+    return new Date(release.published_at).toLocaleDateString(document.documentElement.lang || 'es',
+        { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function fillCards(box, release) {
+    box.textContent = '';
+    for (const [key, pattern] of SYSTEMS) {
+        const url = findAsset(release, pattern);
+        if (!url) continue;
+        const link = document.createElement('a');
+        link.className = 'card';
+        link.href = url;
+        link.innerHTML = SYSTEM_NAMES[key];
+        box.appendChild(link);
+    }
+    return box.childElementCount > 0;
+}
+
+async function showOtherVersions() {
+    if (!document.getElementById('dl-beta')) return;  // Créditos y Temas usan este mismo archivo
+    const releases = await releasesPromise;
+    if (!Array.isArray(releases)) return;
+    const lang = document.documentElement.lang || 'es';
+    const text = (key) => (translations[lang] || translations.es)[key];
+    const newestFirst = (a, b) => compareVersions(versionOf(b), versionOf(a));
+    const published = releases.filter((r) => !r.draft);
+    const latest = published.find((r) => !r.prerelease);  // la misma que el botón grande
+
+    const beta = published.filter((r) => r.prerelease).sort(newestFirst)[0];
+    const betaIsNewer = Boolean(beta) && (!latest || compareVersions(versionOf(beta), versionOf(latest)) > 0);
+    if (betaIsNewer && fillCards(document.getElementById('dl-beta-cards'), beta)) {
+        document.getElementById('dl-beta-version').textContent = versionOf(beta);
+        document.getElementById('dl-beta-fecha').textContent = releaseDate(beta);
+        document.getElementById('dl-beta-notas').href = beta.html_url;
+        document.getElementById('dl-beta').hidden = false;
+    }
+
+    const list = document.getElementById('dl-anteriores-lista');
+    list.textContent = '';
+    for (const release of published.filter((r) => !r.prerelease && r !== latest).sort(newestFirst)) {
+        const cards = document.createElement('div');
+        cards.className = 'cards';
+        if (!fillCards(cards, release)) continue;
+        const version = versionOf(release);
+        const title = document.createElement('p');
+        title.className = 'dl-version';
+        const name = document.createElement('strong');
+        name.textContent = version;
+        title.append(name, ` · ${releaseDate(release)}`);
+        if ((release.body || '').trim()) {
+            const notes = document.createElement('a');
+            notes.href = release.html_url;
+            notes.target = '_blank';
+            notes.rel = 'noopener';
+            notes.textContent = text('ver_notes');
+            title.append(' · ', notes);
+        }
+        list.append(title, cards);
+        // Hasta la 1.9.3 no entienden "-beta": con una prueba como lo más nuevo, no ven ninguna actualización.
+        if (betaIsNewer && compareVersions(version, '1.9.4') < 0) {
+            const notice = document.createElement('p');
+            notice.className = 'dl-aviso';
+            notice.textContent = text('old_no_updates');
+            list.append(notice);
+        }
+    }
+    document.getElementById('dl-anteriores').hidden = !list.childElementCount;
+}
+document.addEventListener('DOMContentLoaded', showOtherVersions);
 
 // ── Un tema de la comunidad en la columna lateral ─────────────────────────
 // Sin galería o sin temas, la ventana se queda solo con su texto y su enlace.

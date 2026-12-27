@@ -29,8 +29,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=2026110102">
-    <script src="lang.js?v=2026110102"></script>
+    <link rel="stylesheet" href="style.css?v=2026122701">
+    <script src="lang.js?v=2026122701"></script>
 </head>
 <body>
     <div class="crt" aria-hidden="true"></div>
@@ -117,7 +117,7 @@
                     </a>
                     <p id="dl-aviso-principal" class="dl-aviso" hidden data-i18n="dl_untested">Sin probar: puede tener fallas o directamente no abrir.</p>
 
-                    <p class="small" data-i18n="dl_other">Otras versiones:</p>
+                    <p class="small" data-i18n="dl_other">Otros sistemas:</p>
                     <div class="cards">
                         <a href="#" id="link-win" class="card" data-i18n="dl_win">Windows <span>.exe</span></a>
                         <a href="#" id="link-mac-silicon" class="card" data-i18n="dl_mac_silicon">macOS Apple Silicon <span>.dmg</span></a>
@@ -129,6 +129,20 @@
                         Instálalo una vez: después DowP se actualiza solo.
                         Todas las versiones en <a href="https://github.com/MarckDP/DowP/releases" target="_blank" rel="noopener">GitHub Releases</a>.
                     </p>
+
+                    <!-- Los rellena script.js con las releases de GitHub; sin respuesta, no salen. -->
+                    <div id="dl-beta" class="dl-beta" hidden>
+                        <p class="dl-beta-titulo"><span data-i18n="beta_title">Versión de prueba</span> <strong id="dl-beta-version"></strong></p>
+                        <p class="tiny" data-i18n="beta_text">Trae lo nuevo antes que nadie, pero puede tener errores. Si solo quieres usar DowP, descarga la de arriba.</p>
+                        <div id="dl-beta-cards" class="cards"></div>
+                        <p class="tiny"><span id="dl-beta-fecha"></span> · <a id="dl-beta-notas" href="#" target="_blank" rel="noopener" data-i18n="ver_notes">Novedades</a></p>
+                    </div>
+
+                    <details id="dl-anteriores" class="dl-anteriores" hidden>
+                        <summary data-i18n="old_title">Versiones anteriores</summary>
+                        <p class="tiny" data-i18n="old_text">Por si la última te da problemas. DowP te seguirá ofreciendo actualizar.</p>
+                        <div id="dl-anteriores-lista"></div>
+                    </details>
                 </div>
             </section>
 
@@ -337,6 +351,6 @@
         </div>
     </dialog>
 
-    <script src="script.js?v=2026110102"></script>
+    <script src="script.js?v=2026122701"></script>
 </body>
 </html>

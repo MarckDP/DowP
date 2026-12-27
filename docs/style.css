@@ -296,6 +296,11 @@ img.pixel, .masthead-logo { image-rendering: pixelated; }
 .card span { color: var(--muted); }
 .dl-aviso { margin: 6px 0 0; font-size: 17px; line-height: 1.15; color: var(--warn); }
 .dl-aviso[hidden] { display: none; }
+.dl-beta { margin: 18px 0 0; padding: 10px 12px 12px; border: 2px dashed var(--warn); }
+.dl-beta .cards { margin-top: 10px; }
+.dl-beta-titulo { margin: 0; color: var(--warn); }
+.dl-anteriores { margin-top: 14px; }
+.dl-version { margin: 14px 0 6px; font-size: 20px; }
 .card:hover { color: var(--ink); background: var(--lime); }
 .card:hover span { color: var(--deep); }
 
