@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
@@ -38,12 +39,21 @@ def engine():
     subprocess.run([FFMPEG, "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=640x360:r=25:d=2",
                     "-f", "lavfi", "-i", "sine=d=2", "-c:v", "mpeg4", "-c:a", "aac", source], check=True)
     for preset in ("h264", "prores_lt"):
-        done = subprocess.run([dowp, "--quick-worker"], input=json.dumps({"url": source, "file": source, "convert": preset, "mode": "video+audio"}) + "\n",
-                              capture_output=True, encoding="utf-8", timeout=120)
-        events = [json.loads(line) for line in done.stdout.splitlines() if line.startswith("{")]
+        # La entrada sigue abierta hasta el final, como en el lanzador: si se corta, DowP cancela.
+        with open(os.path.join(shots, f"motor_{preset}.log"), "w+", encoding="utf-8") as log:
+            worker = subprocess.Popen([dowp, "--quick-worker"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log, encoding="utf-8")
+            limit = threading.Timer(120, worker.kill)
+            limit.start()
+            worker.stdin.write(json.dumps({"url": source, "file": source, "convert": preset, "mode": "video+audio"}) + "\n")
+            worker.stdin.flush()
+            events = [json.loads(line) for line in worker.stdout if line.startswith("{")]
+            worker.wait()
+            limit.cancel()
+            log.seek(0)
+            errors = log.read()
         last = events[-1] if events else {}
         check(f"motor: convertir a {preset}", last.get("event") == "done" and os.path.isfile(last.get("path") or ""),
-              json.dumps(last, ensure_ascii=False) if events else done.stderr[-1500:])
+              json.dumps(last, ensure_ascii=False) if events else errors[-1500:])
 
 
 def window():
