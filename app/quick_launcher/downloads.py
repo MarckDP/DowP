@@ -27,7 +27,7 @@ def worker_command() -> list:
     app = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     venv = os.path.join(os.path.dirname(app), ".venv")
     python = os.path.join(venv, *(("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")))
-    return [python, "-u", os.path.join(app, "main.py"), "--quick-worker"]
+    return [python if os.path.isfile(python) else sys.executable, "-u", os.path.join(app, "main.py"), "--quick-worker"]
 
 
 def _start(command, log_path, **options) -> subprocess.Popen:

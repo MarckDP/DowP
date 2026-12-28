@@ -427,7 +427,7 @@ window.onload = function () {
             if (!isSocketRegistered) {
                 socket.emit('register', {
                     appIdentifier: thisAppIdentifier, extensionVersion: CURRENT_EXTENSION_VERSION,
-                    effects: thisAppIdentifier === 'premiere'
+                    effects: thisAppIdentifier === 'premiere', history: thisAppIdentifier === 'premiere'
                 });
                 isSocketRegistered = true;
             }
@@ -524,9 +524,22 @@ window.onload = function () {
                     endImportGuard();
                     answer(result);
                 });
+            } else if (ask.do === 'export') {
+                csInterface.evalScript(`exportSequenceForDowP(${JSON.stringify(ask.path)}, ${JSON.stringify(ask.seen || null)})`, answer);
             } else {
                 csInterface.evalScript(ask.do === 'list' ? 'listEffectsForDowP()' : 'countSelectedForDowP()', answer);
             }
+        });
+
+        // Lo pide el otro panel, DowP Presets, a traves de DowP.
+        socket.on('history', (ask) => {
+            const from = socket;
+            const range = ask.do === 'back' ? `${Number(ask.to)}, ${Number(ask.top)}` : '';
+            csInterface.evalScript(`historyForDowP(${range})`, (result) => {
+                let data;
+                try { data = JSON.parse(result); } catch (e) { data = { error: String(result) }; }
+                from.emit('history_answer', { ...data, id: ask.id, back: ask.back });
+            });
         });
 
         socket.on('new_file', (data) => {

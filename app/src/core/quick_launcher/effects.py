@@ -7,8 +7,9 @@ import re
 import time
 
 from core.logger.logger_manager import logger
+from core.quick_launcher.actions import KIND as ACTION, Actions
 from core.quick_launcher.media_index import plain
-from core.quick_launcher.presets import FACTORY, OWN, Presets
+from core.quick_launcher.presets import FACTORY, OWN, Presets, is_camera_look
 from core.utils.paths import get_app_data_dir, get_cache_dir
 
 VERSION = 3  # del archivo guardado
@@ -73,8 +74,8 @@ HALF_LIFE = 30 * 86400  # un uso de hace un mes cuenta la mitad que uno de hoy
 
 
 def group_of(kind) -> str:
-    """En qué grupo de la lista va: "efectos", "transiciones", "presets" o "fabrica"."""
-    return ("fabrica" if kind.startswith(FACTORY) else "presets" if kind.startswith(OWN)
+    """En qué grupo de la lista va: "acciones", "efectos", "transiciones", "presets" o "fabrica"."""
+    return ("acciones" if kind.startswith(ACTION) else "fabrica" if kind.startswith(FACTORY) else "presets" if kind.startswith(OWN)
             else "transiciones" if kind.endswith("-transition") else "efectos")
 
 
@@ -131,8 +132,9 @@ def _folder(kind) -> str:
 
 
 class Effects:
-    def __init__(self):
+    def __init__(self, actions=None):
         self.rows, self._key, self._used = [], None, {}
+        self.actions = actions or Actions()
         self.presets = Presets()
         try:
             with open(_used_path(), encoding="utf-8") as f:
@@ -162,6 +164,22 @@ class Effects:
             logger.warning(f"No se pudo guardar la lista de efectos: {e}")
         return True
 
+    def premiere(self) -> tuple:
+        """(versión, carpeta) del último Premiere que dio su lista."""
+        _, version, _, folder, *_ = self._key or [None] * 4
+        return version, folder
+
+    def others(self, name, kind) -> list:
+        """Sus nombres en otros idiomas."""
+        return next((others for row, of, others in self.rows if (row, of) == (name, kind)), [])
+
+    def named(self, name, kind, others=()) -> str:
+        """Cómo se llama en este Premiere un efecto que se guardó quizá con otro idioma."""
+        if any((row, of) == (name, kind) for row, of, _ in self.rows):
+            return name
+        wanted = {plain(option) for option in (name, *others)}
+        return next((row for row, of, more in self.rows if of == kind and wanted & {plain(option) for option in (row, *more)}), name)
+
     def update_presets(self) -> bool:
         """-> si cambiaron. Necesita saber qué Premiere es: después de update(), o con lo guardado."""
         _, version, locale, folder, *_ = self._key or [None] * 4
@@ -177,8 +195,7 @@ class Effects:
 
     def use(self, name, kind):
         """Se acaba de aplicar."""
-        others = next((others for row, of, others in self.rows if (row, of) == (name, kind)), [])
-        self._used[f"{kind}:{plain(name)}"] = (self._score(name, kind, others) + 1, time.time())
+        self._used[f"{kind}:{plain(name)}"] = (self._score(name, kind, self.others(name, kind)) + 1, time.time())
         try:
             with open(_used_path() + ".tmp", "w", encoding="utf-8") as f:
                 json.dump(self._used, f, ensure_ascii=False)
@@ -186,8 +203,11 @@ class Effects:
         except OSError as e:
             logger.warning(f"No se pudo guardar el uso de los efectos: {e}")
 
+    def of(self, *groups) -> list:
+        return self._of(groups)
+
     def _of(self, groups) -> list:
-        return [row for row in (*self.rows, *self.presets.rows) if group_of(row[1]) in groups]
+        return [row for row in (*self.actions.rows(), *self.rows, *self.presets.rows) if group_of(row[1]) in groups]
 
     def most_used(self, *groups, most=8) -> list:
         """Como search(), sin escribir nada."""
@@ -208,7 +228,7 @@ class Effects:
                     names = [other.casefold() for other in (name, *others)]
                     old = any("(legacy)" in other or other in OBSOLETE for other in names)
                     inside = not re.search(rf"(?<!\w){re.escape(words[0])}", words_of)  # "lumetri" en "volumétricos"
-                    found.append(((inside, -self._score(name, kind, others), old, not words_of.startswith(whole), at > 0, plain(name)),
+                    found.append(((inside, -self._score(name, kind, others), old, is_camera_look(kind), not words_of.startswith(whole), at > 0, plain(name)),
                                   (name, kind, OLD if any(other in OBSOLETE for other in names) else option if at else _folder(kind))))
                     break
         return [row for _, row in sorted(found)]

@@ -8680,7 +8680,7 @@ Continuar?</translation>
 <context>
     <name>Launcher</name>
     <message>
-        <location filename="../../core/quick_launcher/editor_link.py" line="205"/>
+        <location filename="../../core/quick_launcher/editor_link.py" line="207"/>
         <source>DaVinci no deja conectar: activa su External scripting (desde la 21.1, solo en Studio)</source>
         <translation>O DaVinci não deixa conectar: ative o External scripting dele (a partir da 21.1, só no Studio)</translation>
     </message>
@@ -8691,13 +8691,13 @@ Continuar?</translation>
     </message>
     <message>
         <location filename="../../../quick_launcher/clip.py" line="299"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1194"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1407"/>
         <source>Abrir el editor, para varios fragmentos</source>
         <translation>Abrir o editor, para vários fragmentos</translation>
     </message>
     <message>
         <location filename="../../../quick_launcher/clip.py" line="300"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1156"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1365"/>
         <source>Guardar el fragmento en Subclips</source>
         <translation>Salvar o trecho em Subclips</translation>
     </message>
@@ -8769,13 +8769,13 @@ Continuar?</translation>
         <location filename="../../../quick_launcher/downloads.py" line="198"/>
         <location filename="../../../quick_launcher/downloads.py" line="199"/>
         <location filename="../../../quick_launcher/downloads.py" line="301"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1097"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1295"/>
         <source>Mostrar en su carpeta</source>
         <translation>Mostrar na pasta</translation>
     </message>
     <message>
         <location filename="../../../quick_launcher/downloads.py" line="233"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1601"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1816"/>
         <source>Analizando…</source>
         <translation>Analisando…</translation>
     </message>
@@ -8812,6 +8812,7 @@ Continuar?</translation>
     <message>
         <location filename="../../../quick_launcher/downloads.py" line="275"/>
         <location filename="../../../quick_launcher/downloads.py" line="304"/>
+        <location filename="../../../quick_launcher/curves_window.py" line="528"/>
         <source>Quitar</source>
         <translation>Remover</translation>
     </message>
@@ -8841,616 +8842,687 @@ Continuar?</translation>
         <translation>Espere algum download terminar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="69"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="74"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="75"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="80"/>
         <source>Mejor compatible</source>
         <translation>Melhor compatível</translation>
     </message>
     <message>
         <location filename="../../core/quick_launcher/qualities.py" line="107"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="69"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="78"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1588"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="75"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="84"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1803"/>
         <source>Video</source>
         <translation>Vídeo</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="70"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="75"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="76"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="81"/>
         <source>Máxima calidad</source>
         <translation>Qualidade máxima</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="70"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="76"/>
         <source>Video máx.</source>
         <translation>Vídeo máx.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="71"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="77"/>
         <source>Hasta 1080p</source>
         <translation>Até 1080p</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="71"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="77"/>
         <source>Video 1080p</source>
         <translation>Vídeo 1080p</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="72"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="78"/>
         <source>Hasta 720p</source>
         <translation>Até 720p</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="72"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="78"/>
         <source>Video 720p</source>
         <translation>Vídeo 720p</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="73"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="79"/>
         <source>Video sin audio</source>
         <translation>Vídeo sem áudio</translation>
     </message>
     <message>
         <location filename="../../core/quick_launcher/convert.py" line="19"/>
         <location filename="../../core/quick_launcher/qualities.py" line="120"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="74"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="78"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1588"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1877"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="80"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="84"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1803"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2092"/>
         <source>Audio</source>
         <translation>Áudio</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="75"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="81"/>
         <source>Audio máx.</source>
         <translation>Áudio máx.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="76"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="82"/>
         <source>Audio MP3</source>
         <translation>Áudio MP3</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1095"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1899"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1293"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2114"/>
         <source>Convertir</source>
         <translation>Converter</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="561"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="574"/>
         <source>DowP Quick</source>
         <translation>DowP Quick</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="563"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="576"/>
         <source>Recortar un fragmento</source>
         <translation>Recortar um fragmento</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="564"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="577"/>
         <source>Solo audio</source>
         <translation>Somente áudio</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="565"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="578"/>
         <source>Solo la miniatura</source>
         <translation>Somente a miniatura</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="568"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1216"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="581"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1431"/>
         <source>Abrir DowP</source>
         <translation>Abrir o DowP</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="571"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="584"/>
         <source>Arrastra para mover la barra. Doble clic: vuelve a su sitio</source>
         <translation>Arraste para mover a barra. Clique duplo: volta ao lugar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1434"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1649"/>
         <source>No se pudo analizar el enlace</source>
         <translation>Não foi possível analisar o link</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1436"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1651"/>
         <source>Sin vista previa: escribe los tiempos</source>
         <translation>Sem pré-visualização: escreva os tempos</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1467"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1682"/>
         <source>No se encontraron calidades</source>
         <translation>Nenhuma qualidade encontrada</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1556"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1771"/>
         <source>tarda más</source>
         <translation>mais lento</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1562"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1777"/>
         <source>Convertir a</source>
         <translation>Converter para</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1562"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1777"/>
         <source>Sin convertir</source>
         <translation>Sem converter</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1582"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1595"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1797"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1810"/>
         <source>Idioma</source>
         <translation>Idioma</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1603"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1818"/>
         <source>Este video</source>
         <translation>Este vídeo</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1161"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1604"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1370"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1819"/>
         <source>Analizar calidades</source>
         <translation>Analisar qualidades</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1753"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1760"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1968"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1975"/>
         <source>Enviado a {}</source>
         <translation>Enviado para {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1762"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1977"/>
         <source>{} no pudo abrirlo; está en tu carpeta</source>
         <translation>{} não conseguiu abrir; está na sua pasta</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1755"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1763"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1970"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1978"/>
         <source>No se pudo enviar al editor</source>
         <translation>Não foi possível enviar ao editor</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="143"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="149"/>
         <source>Solo un archivo a la vez</source>
         <translation>Só um arquivo por vez</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="144"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="150"/>
         <source>Eso no es un video, audio o imagen</source>
         <translation>Isso não é um vídeo, áudio ou imagem</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="562"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="575"/>
         <source>Pega un enlace o busca en tus medios</source>
         <translation>Cole um link ou busque nas suas mídias</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="845"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="880"/>
         <source>Nada con ese nombre en Premiere</source>
         <translation>Nada com esse nome no Premiere</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="846"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="881"/>
         <source>Nada con ese nombre en tus medios</source>
         <translation>Nada com esse nome nas suas mídias</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="847"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="882"/>
         <source>Nada con ese nombre en Premiere ni en tus medios</source>
         <translation>Nada com esse nome no Premiere nem nas suas mídias</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="849"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="884"/>
         <source>Buscando en tus carpetas…</source>
         <translation>Buscando nas suas pastas…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="850"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="885"/>
         <source>Nada con ese nombre en el Gestor de Medios ni en tus descargas</source>
         <translation>Nada com esse nome no Gerenciador de Mídias nem nos seus downloads</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="851"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="886"/>
         <source>Aún no tienes favoritos ni descargas</source>
         <translation>Você ainda não tem favoritos nem downloads</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="905"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="896"/>
+        <location filename="../../../quick_launcher/curves_window.py" line="350"/>
+        <location filename="../../../quick_launcher/curves_window.py" line="397"/>
+        <source>Curvas</source>
+        <translation>Curvas</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="897"/>
+        <location filename="../../../quick_launcher/curves_window.py" line="423"/>
+        <source>Velocidad</source>
+        <translation>Velocidade</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="924"/>
+        <source>1 paso</source>
+        <translation>1 etapa</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="924"/>
+        <source>{} pasos</source>
+        <translation>{} etapas</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="959"/>
         <source>Preset: {}</source>
         <translation>Predefinição: {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="920"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="974"/>
         <source>A un solo lado: sin cruzar con el otro clip</source>
         <translation>Só de um lado: sem cruzar com o outro clipe</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="921"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="975"/>
         <source>A un solo lado: cruza con el otro clip</source>
         <translation>Só de um lado: cruza com o outro clipe</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="929"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="983"/>
         <source>Actualiza DowP Importer desde DowP para usar los efectos</source>
         <translation>Atualize o DowP Importer no DowP para usar os efeitos</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="931"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="985"/>
         <source>Abre el panel DowP Importer en Premiere para usar los efectos</source>
         <translation>Abra o painel DowP Importer no Premiere para usar os efeitos</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="932"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="986"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1198"/>
+        <location filename="../../../quick_launcher/curves_window.py" line="596"/>
         <source>Conectando con Premiere…</source>
         <translation>Conectando ao Premiere…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="962"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1014"/>
         <source>sin clips seleccionados</source>
         <translation>nenhum clipe selecionado</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="962"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1014"/>
         <source>1 clip</source>
         <translation>1 clipe</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="963"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1015"/>
         <source>{} clips</source>
         <translation>{} clipes</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="993"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1058"/>
+        <source>Esa acción tiene pasos de un DowP más nuevo</source>
+        <translation>Essa ação tem etapas de um DowP mais novo</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1062"/>
         <source>Para aplicar presets, abre DowP y luego reinicia Premiere</source>
         <translation>Para aplicar predefinições, abra o DowP e depois reinicie o Premiere</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1006"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1075"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1094"/>
         <source>Aplicando {}…</source>
         <translation>Aplicando {}…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1018"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1116"/>
         <source>Selecciona en Premiere un clip de ese tipo</source>
         <translation>Selecione um clipe desse tipo no Premiere</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1019"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1117"/>
+        <location filename="../../../quick_launcher/curves_window.py" line="602"/>
+        <location filename="../../../quick_launcher/curves_window.py" line="766"/>
         <source>Abre una secuencia en Premiere</source>
         <translation>Abra uma sequência no Premiere</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1020"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1118"/>
         <source>Este Premiere no tiene ese efecto</source>
         <translation>Este Premiere não tem esse efeito</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1021"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1119"/>
         <source>La selección cambió: vuelve a intentarlo</source>
         <translation>A seleção mudou: tente de novo</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1022"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1120"/>
         <source>Ese preset ya no está en Premiere</source>
         <translation>Essa predefinição não está mais no Premiere</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1023"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1121"/>
         <source>El panel DowP Importer se cerró</source>
         <translation>O painel DowP Importer foi fechado</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1024"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1122"/>
         <source>Premiere no pudo aplicarlo</source>
         <translation>O Premiere não conseguiu aplicar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1026"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1126"/>
         <source>Aplicado a {0} de {1} clips</source>
         <translation>Aplicado a {0} de {1} clipes</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1028"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1128"/>
+        <source>Paso {0}, {1}: {2}</source>
+        <translation>Etapa {0}, {1}: {2}</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1144"/>
+        <location filename="../../../quick_launcher/curves_window.py" line="732"/>
         <source>Aplicado</source>
         <translation>Aplicado</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1073"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1081"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1245"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1289"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1153"/>
+        <location filename="../../../quick_launcher/curves_window.py" line="588"/>
+        <source>Se cortó la conexión con Premiere</source>
+        <translation>A conexão com o Premiere caiu</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1216"/>
+        <source>Editar acción…</source>
+        <translation>Editar ação…</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1220"/>
+        <source>Asignar atajo…</source>
+        <translation>Atribuir atalho…</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1223"/>
+        <source>Agregar a una acción</source>
+        <translation>Adicionar a uma ação</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1228"/>
+        <location filename="../../../quick_launcher/actions_page.py" line="207"/>
+        <source>Nueva acción</source>
+        <translation>Nova ação</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1271"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1279"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1460"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1504"/>
         <source>Ese archivo ya no está</source>
         <translation>Esse arquivo não está mais lá</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1082"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1280"/>
         <source>No se pudo abrir</source>
         <translation>Não foi possível abrir</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1095"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1897"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1293"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2112"/>
         <source>Enviar a {}</source>
         <translation>Enviar para {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1096"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1294"/>
         <source>Recortar</source>
         <translation>Recortar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1124"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1333"/>
         <source>Quitar de Favoritos</source>
         <translation>Remover dos Favoritos</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1124"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1333"/>
         <source>Añadir a Favoritos</source>
         <translation>Adicionar aos Favoritos</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1127"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1336"/>
         <source>Añadir a colección</source>
         <translation>Adicionar à coleção</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1176"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1312"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1388"/>
+        <location filename="../../../quick_launcher/curves_window.py" line="459"/>
         <source>Aplicar</source>
         <translation>Aplicar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1177"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1313"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1389"/>
         <source>Aplicar sin cerrar</source>
         <translation>Aplicar sem fechar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1184"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1397"/>
         <source>Ver todo, solo efectos o solo medios</source>
         <translation>Ver tudo, só efeitos ou só mídias</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1224"/>
-        <location filename="../../../quick_launcher/media.py" line="23"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1439"/>
+        <location filename="../../../quick_launcher/media.py" line="24"/>
         <source>Favoritos</source>
         <translation>Favoritos</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1225"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1440"/>
         <source>Añadido a {}</source>
         <translation>Adicionado a {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1225"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1440"/>
         <source>Quitado de {}</source>
         <translation>Removido de {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1230"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1445"/>
         <source>No se pudo cambiar la colección</source>
         <translation>Não foi possível alterar a coleção</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1743"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1958"/>
         <source>Guardado en Subclips</source>
         <translation>Salvo em Subclips</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1754"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1969"/>
         <source>{} no pudo abrirlo</source>
         <translation>{} não conseguiu abrir</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1902"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2117"/>
         <source>Se guarda en {}</source>
         <translation>Salvo em {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1215"/>
-        <location filename="../../../quick_launcher/settings_window.py" line="148"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1430"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="171"/>
         <source>Carpeta de descarga</source>
         <translation>Pasta de download</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1780"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1995"/>
         <source>Cambiar carpeta…</source>
         <translation>Mudar pasta…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1781"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1996"/>
         <source>Abrir carpeta</source>
         <translation>Abrir pasta</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1783"/>
-        <location filename="../../../quick_launcher/settings_window.py" line="146"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1998"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="169"/>
         <source>Usar la de DowP</source>
         <translation>Usar a do DowP</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1788"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2003"/>
         <source>No se encuentra esa carpeta</source>
         <translation>Essa pasta não foi encontrada</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1793"/>
-        <location filename="../../../quick_launcher/settings_window.py" line="306"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2008"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="348"/>
         <source>Dónde guardar las descargas</source>
         <translation>Onde salvar os downloads</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1804"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2019"/>
         <source>No se pudo guardar el cambio de carpeta</source>
         <translation>Não foi possível salvar a mudança de pasta</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1830"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2045"/>
         <source>Abriendo el editor…</source>
         <translation>Abrindo o editor…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1846"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2061"/>
         <source>{0} de {1} en cola.</source>
         <translation>{0} de {1} na fila.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1873"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2141"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2088"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2365"/>
         <source>Miniatura</source>
         <translation>Miniatura</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1933"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2148"/>
         <source>Enter: {}
 Tab: opciones</source>
         <translation>Enter: {}
 Tab: opções</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2131"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2152"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2355"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2376"/>
         <source>Audio {}</source>
         <translation>Áudio {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2131"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2355"/>
         <source>Video {}</source>
         <translation>Vídeo {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1312"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2137"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1527"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2361"/>
         <source>Fragmento</source>
         <translation>Fragmento</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2146"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2370"/>
         <source>No se encuentra tu carpeta de descarga</source>
         <translation>Sua pasta de download não foi encontrada</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2473"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2488"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2490"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2697"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2712"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2714"/>
         <source>DowP rápido</source>
         <translation>DowP rápido</translation>
     </message>
     <message>
         <location filename="../../../quick_launcher/downloads.py" line="301"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1096"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2474"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1294"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1310"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1386"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2698"/>
         <source>Abrir</source>
         <translation>Abrir</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1935"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2150"/>
         <source>Flecha abajo: favoritos y últimas descargas</source>
         <translation>Seta para baixo: favoritos e últimos downloads</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1937"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2152"/>
         <source>Enter: enviar el fragmento a {} · Esc: volver</source>
         <translation>Enter: enviar o trecho para {} · Esc: voltar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1938"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2153"/>
         <source>Enter: guardar el fragmento en Subclips · Esc: volver</source>
         <translation>Enter: salvar o trecho em Subclips · Esc: voltar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1952"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2167"/>
         <source>Enter: aplicar · {}+Enter: sin cerrar</source>
         <translation>Enter: aplicar · {}+Enter: sem fechar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1953"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2168"/>
         <source>{}: filtrar</source>
         <translation>{}: filtrar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1949"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2164"/>
         <source>Enter: aplicar · Flechas: inicio o final</source>
         <translation>Enter: aplicar · Setas: início ou fim</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1950"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2165"/>
         <source>{}: cruzar o no</source>
         <translation>{}: cruzar ou não</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1955"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2170"/>
         <source>Enter o doble clic: enviar a {} · Clic derecho: más</source>
         <translation>Enter ou clique duplo: enviar para {} · Botão direito: mais</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1956"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2171"/>
         <source>Enter o doble clic: abrir · Clic derecho: más</source>
         <translation>Enter ou clique duplo: abrir · Botão direito: mais</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2474"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2698"/>
         <source>Salir</source>
         <translation>Sair</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2488"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2712"/>
         <source>Pulsa {} para abrirlo.</source>
         <translation>Pressione {} para abrir.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2490"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2714"/>
         <source>{} ya lo usa otro programa. Ábrelo desde este icono.</source>
         <translation>{} já é usado por outro programa. Abra por este ícone.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2499"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2723"/>
         <source>Descarga lista</source>
         <translation>Download pronto</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2501"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2725"/>
         <source>No se pudo descargar</source>
         <translation>Não foi possível baixar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2501"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2725"/>
         <source>Abre el lanzador para ver el motivo.</source>
         <translation>Abra o lançador para ver o motivo.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2519"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2743"/>
         <source>Actualizar a DowP {}…</source>
         <translation>Atualizar para o DowP {}…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2522"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2746"/>
         <source>DowP {} está disponible</source>
         <translation>O DowP {} está disponível</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2522"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2746"/>
         <source>Haz clic para abrir DowP y actualizar.</source>
         <translation>Clique para abrir o DowP e atualizar.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2529"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2753"/>
         <source>DowP está listo</source>
         <translation>O DowP está pronto</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2529"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2753"/>
         <source>Ya puedes descargar.</source>
         <translation>Você já pode baixar.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2530"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2754"/>
         <location filename="../../../quick_launcher/setup_row.py" line="108"/>
         <source>No se pudo preparar DowP</source>
         <translation>Não foi possível preparar o DowP</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2530"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2754"/>
         <source>Abre el lanzador para reintentarlo.</source>
         <translation>Abra o lançador para tentar de novo.</translation>
     </message>
@@ -9490,7 +9562,7 @@ Tab: opções</translation>
         <translation>{} · conectado, clique para desconectar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1200"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1413"/>
         <location filename="../../../quick_launcher/setup_row.py" line="46"/>
         <source>Reintentar</source>
         <translation>Tentar de novo</translation>
@@ -9572,12 +9644,12 @@ Tab: opções</translation>
         <translation>Não foi possível recortar.</translation>
     </message>
     <message>
-        <location filename="../../core/quick_launcher/editor_link.py" line="206"/>
+        <location filename="../../core/quick_launcher/editor_link.py" line="208"/>
         <source>Abre el panel de DowP en {} para conectarlo</source>
         <translation>Abra o painel do DowP no {} para conectar</translation>
     </message>
     <message>
-        <location filename="../../core/quick_launcher/editor_link.py" line="210"/>
+        <location filename="../../core/quick_launcher/editor_link.py" line="212"/>
         <source>No se pudo abrir {}</source>
         <translation>Não foi possível abrir {}</translation>
     </message>
@@ -9643,77 +9715,84 @@ Tab: opções</translation>
         <translation>O DowP terminou, mas o arquivo não foi encontrado.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="23"/>
+        <location filename="../../../quick_launcher/media.py" line="24"/>
         <source>Subclips</source>
         <translation>Subclips</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="24"/>
+        <location filename="../../../quick_launcher/media.py" line="25"/>
         <source>Colecciones</source>
         <translation>Coleções</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="24"/>
+        <location filename="../../../quick_launcher/media.py" line="25"/>
         <source>Carpetas</source>
         <translation>Pastas</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="25"/>
+        <location filename="../../../quick_launcher/media.py" line="26"/>
         <source>Descargas</source>
         <translation>Downloads</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="25"/>
+        <location filename="../../../quick_launcher/media.py" line="26"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="150"/>
+        <source>Acciones</source>
+        <translation>Ações</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/media.py" line="27"/>
         <source>Efectos</source>
         <translation>Efeitos</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="26"/>
+        <location filename="../../../quick_launcher/media.py" line="28"/>
         <source>Transiciones</source>
         <translation>Transições</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="27"/>
+        <location filename="../../../quick_launcher/media.py" line="29"/>
         <source>Presets</source>
         <translation>Predefinições</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="29"/>
+        <location filename="../../../quick_launcher/media.py" line="31"/>
         <source>solo al inicio</source>
         <translation>só no início</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="29"/>
+        <location filename="../../../quick_launcher/media.py" line="31"/>
         <source>inicio y final</source>
         <translation>início e fim</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="30"/>
+        <location filename="../../../quick_launcher/media.py" line="32"/>
         <source>solo al final</source>
         <translation>só no fim</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="31"/>
+        <location filename="../../../quick_launcher/media.py" line="33"/>
         <source>inicio, sin cruzar</source>
         <translation>início, sem cruzar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="31"/>
+        <location filename="../../../quick_launcher/media.py" line="33"/>
         <source>final, sin cruzar</source>
         <translation>fim, sem cruzar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="372"/>
+        <location filename="../../../quick_launcher/media.py" line="374"/>
+        <location filename="../../../quick_launcher/actions_page.py" line="459"/>
         <source>obsoleto</source>
         <translation>obsoleto</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="386"/>
+        <location filename="../../../quick_launcher/media.py" line="388"/>
         <source>Ver más ({})</source>
         <translation>Ver mais ({})</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/media.py" line="386"/>
+        <location filename="../../../quick_launcher/media.py" line="388"/>
         <source>Mostrar presets de fábrica ({})</source>
         <translation>Mostrar predefinições de fábrica ({})</translation>
     </message>
@@ -9723,228 +9802,542 @@ Tab: opções</translation>
         <translation>Remover da lista</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="566"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1167"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="579"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1376"/>
         <source>Favoritos y últimas descargas</source>
         <translation>Favoritos e últimos downloads</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="567"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="580"/>
         <source>Todo lo que puedes hacer</source>
         <translation>Tudo o que você pode fazer</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1016"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1124"/>
         <source>Aplicado. Falta {}</source>
         <translation>Aplicado. Falta {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1157"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1563"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1582"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1366"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1778"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1797"/>
+        <location filename="../../../quick_launcher/actions_page.py" line="272"/>
+        <location filename="../../../quick_launcher/actions_page.py" line="273"/>
         <source>Volver</source>
         <translation>Voltar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1159"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1893"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1368"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2108"/>
         <source>Opciones y calidades</source>
         <translation>Opções e qualidades</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1162"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1371"/>
         <source>Convertir a otro formato…</source>
         <translation>Converter para outro formato…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1168"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1377"/>
         <source>Pegar</source>
         <translation>Colar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1172"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1381"/>
         <source>Reproducir</source>
         <translation>Reproduzir</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1182"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1394"/>
         <source>A un solo lado, cruzar con el otro clip</source>
         <translation>Só de um lado: cruzar com o outro clipe</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1186"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1399"/>
         <source>Vista previa</source>
         <translation>Prévia</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1187"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1400"/>
         <source>Reproducir o parar el tramo</source>
         <translation>Reproduzir ou parar o trecho</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1188"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1401"/>
         <source>Reproducir los últimos 2 segundos</source>
         <translation>Reproduzir os últimos 2 segundos</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1190"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1403"/>
         <source>Silenciar</source>
         <translation>Silenciar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1192"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1405"/>
         <source>Volumen {} %</source>
         <translation>Volume {}%</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1209"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1422"/>
+        <source>Curvas…</source>
+        <translation>Curvas…</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1424"/>
         <source>Editores</source>
         <translation>Editores</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1211"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1426"/>
         <source>Abrir {}</source>
         <translation>Abrir {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1211"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1426"/>
         <source>Conectar {}</source>
         <translation>Conectar {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1211"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1426"/>
         <source>Desconectar {}</source>
         <translation>Desconectar {}</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1214"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1429"/>
         <source>Enviar las descargas al editor</source>
         <translation>Enviar os downloads para o editor</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1217"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="2474"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1432"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2698"/>
         <source>Configuración…</source>
         <translation>Configurações…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1585"/>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1605"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1800"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1820"/>
         <source>Convertir a otro…</source>
         <translation>Converter para outro…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1596"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="1811"/>
         <source>Formato</source>
         <translation>Formato</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1897"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2112"/>
         <source>Guardar fragmento</source>
         <translation>Salvar trecho</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/dowp_quick.py" line="1899"/>
+        <location filename="../../../quick_launcher/dowp_quick.py" line="2114"/>
         <source>Descargar</source>
         <translation>Baixar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="69"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="71"/>
         <source>Pulsa la tecla…</source>
         <translation>Pressione a tecla…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="116"/>
-        <location filename="../../../quick_launcher/settings_window.py" line="130"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="119"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="133"/>
         <source>Configuración de DowP Quick</source>
         <translation>Configurações do DowP Quick</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="137"/>
-        <location filename="../../../quick_launcher/settings_window.py" line="138"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="140"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="141"/>
+        <location filename="../../../quick_launcher/curves_window.py" line="400"/>
         <source>Cerrar</source>
         <translation>Fechar</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="145"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="150"/>
+        <source>General</source>
+        <translation>Geral</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/settings_window.py" line="168"/>
         <source>Cambiar…</source>
         <translation>Alterar…</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="156"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="179"/>
         <source>Iniciar con el sistema</source>
         <translation>Iniciar com o sistema</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="161"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="183"/>
+        <source>Abrir donde está el mouse</source>
+        <translation>Abrir onde o mouse está</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/settings_window.py" line="188"/>
         <source>Buscar efectos al abrirlo desde Premiere</source>
         <translation>Buscar efeitos ao abri-lo no Premiere</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="165"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="192"/>
         <source>Transiciones a un solo lado: cruzar con el otro clip</source>
         <translation>Transições de um lado só: cruzar com o outro clipe</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="166"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="193"/>
         <source>Apagado, la transición usa solo su lado del clip y no toca el de al lado.</source>
         <translation>Desligado, a transição usa só o seu lado e não mexe no outro clipe.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="172"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="199"/>
         <source>Mostrar siempre los presets de fábrica</source>
         <translation>Mostrar sempre as predefinições de fábrica</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="173"/>
-        <source>Apagado, quedan plegados debajo de los tuyos. Los presets necesitan Premiere 2027 o posterior.</source>
-        <translation>Desligado, ficam recolhidas abaixo das suas. As predefinições precisam do Premiere 2027 ou posterior.</translation>
+        <location filename="../../../quick_launcher/settings_window.py" line="200"/>
+        <source>Apagado, quedan plegados debajo de los tuyos. Los presets necesitan Premiere 25.6 o posterior.</source>
+        <translation>Desligado, ficam recolhidas abaixo das suas. As predefinições precisam do Premiere 25.6 ou posterior.</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="187"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="214"/>
         <source>Atajos</source>
         <translation>Atalhos</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="191"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="218"/>
         <source>Teclas fijas</source>
         <translation>Teclas fixas</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="203"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="230"/>
         <source>Restaurar atajos</source>
         <translation>Restaurar atalhos</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="232"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="274"/>
         <source>Principal</source>
         <translation>Principal</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="232"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="274"/>
         <source>Alternativa (opcional)</source>
         <translation>Alternativa (opcional)</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="242"/>
-        <location filename="../../../quick_launcher/settings_window.py" line="243"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="284"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="285"/>
         <source>Volver al de fábrica</source>
         <translation>Restaurar o padrão</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="252"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="294"/>
         <source>Clic en una tecla para cambiarla · Retroceso la quita · Esc cancela</source>
         <translation>Clique em uma tecla para alterá-la · Backspace a remove · Esc cancela</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="277"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="319"/>
+        <location filename="../../../quick_launcher/actions_page.py" line="409"/>
         <source>{0} ya es «{1}»</source>
         <translation>{0} já é “{1}”</translation>
     </message>
     <message>
-        <location filename="../../../quick_launcher/settings_window.py" line="314"/>
+        <location filename="../../../quick_launcher/settings_window.py" line="356"/>
         <source>No se pudo cambiar el inicio con el sistema</source>
         <translation>Não foi possível alterar o início com o sistema</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="31"/>
+        <source>De un DowP más nuevo</source>
+        <translation>De um DowP mais novo</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="33"/>
+        <source>Ventana</source>
+        <translation>Janela</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="34"/>
+        <source>Efecto</source>
+        <translation>Efeito</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="34"/>
+        <source>Transición</source>
+        <translation>Transição</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="35"/>
+        <source>Preset</source>
+        <translation>Predefinição</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="206"/>
+        <source>Varios efectos o presets de Premiere en uno.</source>
+        <translation>Vários efeitos ou predefinições do Premiere em um.</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="224"/>
+        <source>Deshacer</source>
+        <translation>Desfazer</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="238"/>
+        <source>Sin pasos</source>
+        <translation>Sem etapas</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="249"/>
+        <source>«{}» eliminada</source>
+        <translation>“{}” excluída</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="276"/>
+        <source>Nombre</source>
+        <translation>Nome</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="279"/>
+        <source>Atajo, solo con Premiere delante. Retroceso lo quita</source>
+        <translation>Atalho, só com o Premiere na frente. Backspace o remove</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="291"/>
+        <source>Busca abajo lo primero que hará</source>
+        <translation>Busque abaixo a primeira coisa que ela fará</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="294"/>
+        <source>Agregar paso: efecto, transición o preset</source>
+        <translation>Adicionar etapa: efeito, transição ou predefinição</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="304"/>
+        <source>Guardado</source>
+        <translation>Salvo</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="311"/>
+        <location filename="../../../quick_launcher/actions_page.py" line="312"/>
+        <source>Descartar cambios</source>
+        <translation>Descartar alterações</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="317"/>
+        <source>Probar en Premiere</source>
+        <translation>Testar no Premiere</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="318"/>
+        <source>La aplica a los clips seleccionados</source>
+        <translation>Aplica aos clipes selecionados</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="320"/>
+        <source>Listo</source>
+        <translation>Pronto</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="352"/>
+        <location filename="../../../quick_launcher/actions_page.py" line="354"/>
+        <source>Acción {}</source>
+        <translation>Ação {}</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="403"/>
+        <source>Premiere ya usaba esa combinación: ahora hará esto</source>
+        <translation>O Premiere já usava esse atalho: agora ele fará isto</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="412"/>
+        <source>{} ya la usa otro programa</source>
+        <translation>{} já é usado por outro programa</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="456"/>
+        <source>Presets de fábrica</source>
+        <translation>Predefinições de fábrica</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/actions_page.py" line="461"/>
+        <source>Abre la barra una vez desde Premiere para ver sus efectos</source>
+        <translation>Abra a barra uma vez no Premiere para ver os efeitos</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="28"/>
+        <source>Suave</source>
+        <translation>Suave</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="28"/>
+        <source>Llegada suave</source>
+        <translation>Chegada suave</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="28"/>
+        <source>Salida suave</source>
+        <translation>Saída suave</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="29"/>
+        <source>Marcada</source>
+        <translation>Marcada</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="29"/>
+        <source>Pasarse</source>
+        <translation>Ultrapassar</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="29"/>
+        <source>Tomar impulso</source>
+        <translation>Tomar impulso</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="30"/>
+        <source>Elástica</source>
+        <translation>Elástica</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="30"/>
+        <source>Rebote</source>
+        <translation>Quique</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="50"/>
+        <source>Curva</source>
+        <translation>Curva</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="359"/>
+        <source>Premiere no contestó</source>
+        <translation>O Premiere não respondeu</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="413"/>
+        <source>Simular con fotogramas</source>
+        <translation>Simular com quadros-chave</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="414"/>
+        <source>Para lo que Premiere no puede curvar</source>
+        <translation>Para o que o Premiere não consegue curvar</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="415"/>
+        <source>Recorrido recto</source>
+        <translation>Trajeto reto</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="416"/>
+        <source>Interpolación espacial lineal en este tramo</source>
+        <translation>Interpolação espacial linear neste trecho</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="423"/>
+        <source>Valor</source>
+        <translation>Valor</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="440"/>
+        <source>Guardar esta curva</source>
+        <translation>Salvar esta curva</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="450"/>
+        <source>Fuerza</source>
+        <translation>Força</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="450"/>
+        <source>Rebotes</source>
+        <translation>Quiques</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="472"/>
+        <location filename="../../../quick_launcher/curves_window.py" line="535"/>
+        <source>Mi curva</source>
+        <translation>Minha curva</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="597"/>
+        <source>Abre DowP y luego reinicia Premiere</source>
+        <translation>Abra o DowP e depois reinicie o Premiere</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="600"/>
+        <source>Reinicia Premiere para actualizar DowP Presets</source>
+        <translation>Reinicie o Premiere para atualizar o DowP Presets</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="603"/>
+        <source>Pon el cabezal entre dos fotogramas clave</source>
+        <translation>Coloque o indicador entre dois quadros-chave</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="615"/>
+        <location filename="../../../quick_launcher/curves_window.py" line="617"/>
+        <source>{0} a {1}</source>
+        <translation>{0} a {1}</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="650"/>
+        <source>{} fotogramas</source>
+        <translation>{} quadros-chave</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="652"/>
+        <source>{0} a {1} fotogramas</source>
+        <translation>{0} a {1} quadros-chave</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="704"/>
+        <source>Actualiza DowP Importer desde DowP</source>
+        <translation>Atualize o DowP Importer pelo DowP</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="705"/>
+        <location filename="../../../quick_launcher/curves_window.py" line="769"/>
+        <source>Abre el panel DowP Importer</source>
+        <translation>Abra o painel DowP Importer</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="710"/>
+        <source>Aplicando…</source>
+        <translation>Aplicando…</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="759"/>
+        <source>DowP: curva</source>
+        <translation>DowP: curva</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="763"/>
+        <source>Algo cambió: vuelve a intentarlo</source>
+        <translation>Algo mudou: tente novamente</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="764"/>
+        <source>Esa propiedad no admite curvas</source>
+        <translation>Essa propriedade não aceita curvas</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="765"/>
+        <source>Muy pocos fotogramas para esa curva</source>
+        <translation>Poucos quadros para essa curva</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="767"/>
+        <source>Premiere está ocupado</source>
+        <translation>O Premiere está ocupado</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="768"/>
+        <source>Cierra y abre el panel DowP Importer</source>
+        <translation>Feche e abra o painel DowP Importer</translation>
+    </message>
+    <message>
+        <location filename="../../../quick_launcher/curves_window.py" line="769"/>
+        <source>Premiere no pudo aplicarla</source>
+        <translation>O Premiere não conseguiu aplicá-la</translation>
     </message>
 </context>
 <context>

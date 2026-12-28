@@ -16,7 +16,9 @@ Una línea JSON por mensaje.
   ("start", "end" o "both") es una transición, y con "alone" no cruza con el clip de al lado. Se contesta
   {"answer": id} con lo que devuelve extendscript.js, o con "error"
   "presets": si está el panel DowP Presets. {"effects": "targets" | "preset", "id", ...}: a ese panel (ver importer_premiere);
-  "preset" lleva el proyecto temporal de presets.py: "path", "targets", "names" y "title"
+  "preset" lleva el proyecto temporal de presets.py: "path", "targets", "names", "title" y "sound" si es de audio
+  {"effects": "curves"}: las propiedades con fotogramas clave bajo el cabezal; {"effects": "export", "path"}: la secuencia en un
+  archivo, con "mark"; si se le da en "seen" y no ha cambiado nada, contesta "same". Y {"effects": "curve", "path", "carrier", "rows", "sequence", "title"} la pone ya cambiada (ver curves.py)
   De DowP al proceso sin ventana: {"release": true}
   De una descarga del lanzador: {"downloaded": true}
 """
@@ -157,13 +159,13 @@ class EditorLink(QObject):
         elif "effects" in order:
             self._asks += 1
             self._asked[self._asks] = (client, order.get("id"))
-            if order["effects"] in ("targets", "preset"):
-                request = {key: order.get(key) for key in ("path", "targets", "names", "title")}
+            if order["effects"] in ("targets", "preset", "curves", "curve"):
+                request = {key: order[key] for key in ("path", "targets", "sound", "names", "title", "rows", "carrier", "sequence") if key in order}
                 if not (self._adobe and self._adobe.ask_presets({**request, "number": self._asks, "do": order["effects"]})):
                     self._on_effects({"number": self._asks, "error": "panel"})
             elif not (self._adobe and self._adobe.ask_effects({"number": self._asks, "do": str(order["effects"]),
                                                              "kind": order.get("kind"), "name": order.get("name"), "side": order.get("side"),
-                                                             "alone": bool(order.get("alone"))})):
+                                                             "alone": bool(order.get("alone")), "path": order.get("path"), "seen": order.get("seen")})):
                 self._on_effects({"number": self._asks, "error": "panel"})
         elif "collect" in order:
             from core.quick_launcher import media_groups

@@ -47,6 +47,17 @@ Efectos:    abierto desde Premiere, al buscar salen primero sus efectos, en su i
             con el otro clip. Se recuerda.
             Con la duración predeterminada de Premiere.
             Necesita el panel DowP Importer abierto en Premiere, sin conectarlo. Se apaga en la configuración.
+Acciones:   varios efectos, transiciones o presets en uno (Configuración > Acciones). Salen en la búsqueda, y pueden tener un
+            atajo que solo existe con Premiere delante (Windows). Un efecto suelto, o Curvas, también: clic derecho > Asignar atajo.
+            Los presets de audio van a los clips de audio elegidos, y los de video a los de video.
+            Cada paso se deshace en Premiere con su propio Ctrl+Z: una acción de 5 pasos, con 5.
+Curvas:     busca "curvas" desde Premiere, o en el menú (Ctrl+K). La ventana queda encima y enseña lo que está entre dos fotogramas
+            clave bajo el cabezal; elige la curva y Aplicar. Un solo Ctrl+Z la quita. En la gráfica, doble clic en un asa la deja
+            recta. Elástica, rebote y, en Posición, las que se pasan añaden fotogramas clave (los colores, siempre: Premiere no los curva;
+            se apaga en "Simular con fotogramas"); otra curva encima los sustituye
+            mientras la ventana siga abierta. Las máscaras también salen, con su Ruta si tiene los mismos
+            puntos a los dos lados, y el audio: el volumen y sus efectos. "Recorrido recto" quita el arco del
+            movimiento en ese tramo. Clic derecho en una guardada la quita. Necesita los paneles DowP Importer y DowP Presets.
 Audio:      "Mejor compatible" baja M4A (o MP3/WAV) sin convertir; si el sitio no tiene, convierte a M4A.
             "Máxima calidad" baja la mejor pista tal cual: puede no abrir en tu editor.
 Recorte:    arrastra las asas, o el tramo entero por dentro o por su agarre; o escribe 0:10 - 0:25
@@ -84,4 +95,3 @@ Pruebas:    en app/tests/launcher
             QT_QPA_PLATFORM=offscreen python test_proto.py captura.png
             python test_size.py
             QT_QPA_PLATFORM=offscreen python test_download.py {cola|cancelar|cierre|error|modos} CARPETA   (descargas reales)
-

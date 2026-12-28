@@ -1,4 +1,4 @@
-"""Instala DowP Presets, el panel UXP con el que DowP Quick aplica presets en Premiere (desde la 27). Va con DowP
+"""Instala DowP Presets, el panel UXP con el que DowP Quick aplica presets en Premiere (desde la 25.6). Va con DowP
 Importer: se pone, se pone al día y se quita con él. Los de Adobe se instalan con Creative Cloud, pero basta con copiar
 la carpeta y apuntarla en la lista de Premiere, que la lee al arrancar. No pide administrador."""
 import json
@@ -8,12 +8,13 @@ import re
 import shutil
 
 from core.logger.logger_manager import logger
+from core.quick_launcher.presets_log import note
 from core.setup.editor_detection import detect_adobe_path
 from core.utils.config_manager import get_config
 from core.utils.paths import get_bundled_importer_dir, get_bundled_presets_dir
 
 PLUGIN_ID, NAME = "com.dowp.presets", "DowP Presets"
-FIRST_YEAR = 2027  # la carpeta de Premiere 27 lleva el año
+FIRST_YEAR = 2025  # la carpeta de Premiere lleva el año
 
 
 def _root():
@@ -53,7 +54,7 @@ def _files() -> dict:
 
 
 def _entry() -> dict:
-    return {"hostMinVersion": "27.0.0", "name": NAME, "path": "$localPlugins" + os.sep + "External" + os.sep + _folder(),
+    return {"hostMinVersion": "25.6.0", "name": NAME, "path": "$localPlugins" + os.sep + "External" + os.sep + _folder(),
             "pluginId": PLUGIN_ID, "status": "enabled", "type": "uxp", "versionString": _version()}
 
 
@@ -117,9 +118,9 @@ def sync() -> str:
         _write_list(data)
         _remove_folders(keep=_folder())
     except (OSError, ValueError) as e:
-        logger.warning(f"No se pudo instalar DowP Presets: {e}")
+        note(f"No se pudo instalar DowP Presets: {e!r}")
         return "failed"
-    logger.info(f"DowP Presets {_version()} instalado en {target}")
+    note(f"DowP Presets {_version()} instalado en {target}. Hay que reiniciar Premiere")
     return "updated"
 
 

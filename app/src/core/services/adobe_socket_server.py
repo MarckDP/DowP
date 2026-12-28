@@ -5,6 +5,7 @@ import asyncio
 from aiohttp import web
 from PySide6.QtCore import QThread, Signal
 from core.logger.logger_manager import logger
+from core.quick_launcher.presets_log import note
 from core.version import APP_VERSION
 
 
@@ -55,6 +56,7 @@ class AdobeSocketServer(QThread):
         self.active_target_sid = None
         self.clients = {}  # sid -> appIdentifier
         self._effects_sids = []  # paneles de Premiere que saben de efectos, el último al final
+        self._history_sids = []  # los que además saben deshacer
         self._presets_sids = []  # DowP Presets, el panel aparte que aplica presets
         
         self._setup_handlers()
@@ -85,8 +87,11 @@ class AdobeSocketServer(QThread):
                 del self.clients[sid]
             if sid in self._effects_sids:
                 self._effects_sids.remove(sid)
+            if sid in self._history_sids:
+                self._history_sids.remove(sid)
             if sid in self._presets_sids:
                 self._presets_sids.remove(sid)
+                note("DowP Presets se desconectó")
             self.client_disconnected.emit(sid)
 
         @self.sio.event
@@ -97,6 +102,8 @@ class AdobeSocketServer(QThread):
             self.clients[sid] = app_id
             if data.get('effects') and sid not in self._effects_sids:
                 self._effects_sids.append(sid)
+            if data.get('history') and sid not in self._history_sids:
+                self._history_sids.append(sid)
             self.client_registered.emit(sid, app_id)
 
             # Respond with current active target
@@ -200,13 +207,26 @@ class AdobeSocketServer(QThread):
         async def register_presets(sid, data):
             self._presets_sids.append(sid)
             self.clients[sid] = "premiere-presets"
-            logger.info(f"[Socket.IO] DowP Presets conectado (Premiere {(data or {}).get('host')})")
+            note(f"DowP Presets {(data or {}).get('panel')} conectado (Premiere {(data or {}).get('host')})")
             self.client_registered.emit(sid, "premiere-presets")
 
         @self.sio.event
         async def effects_answer(sid, data):
             if isinstance(data, dict):
                 self.effects_answered.emit(data)
+
+        @self.sio.event
+        async def history(sid, data):
+            """DowP Presets no sabe deshacer: se lo hace DowP Importer. Sin él, contesta que no."""
+            if self._history_sids and isinstance(data, dict):
+                await self.sio.emit('history', {**data, 'back': sid}, to=self._history_sids[-1])
+            else:
+                await self.sio.emit('history', {'id': (data or {}).get('id')}, to=sid)
+
+        @self.sio.event
+        async def history_answer(sid, data):
+            if isinstance(data, dict) and data.get('back') in self._presets_sids:
+                await self.sio.emit('history', data, to=data['back'])
 
         @self.sio.event
         async def log_message(sid, data):

@@ -130,7 +130,7 @@ input[type="text"]:focus { border-color: var(--accent); }
     #status-indicator { margin: 0 12px 6px 10px; }
 }
 @media (orientation: portrait) and (min-height: 232px) {
-    .bar { flex-direction: column; flex-wrap: nowrap; }
-    #status-indicator { margin: 2px 4px 8px 0; }
-    #log-text { text-align: center; }
+    /* A la izquierda: Premiere puede dar mas ancho del que se ve, y centrados quedarian cortados. */
+    .bar { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+    #status-indicator { margin: 2px 0 8px 10px; }
 }

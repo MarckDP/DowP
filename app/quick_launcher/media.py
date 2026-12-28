@@ -13,6 +13,7 @@ from PySide6.QtGui import QColor, QDrag, QFont, QFontMetricsF, QImage, QImageRea
 from PySide6.QtWidgets import QFrame, QLabel, QListWidget, QListWidgetItem, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget
 
 from core.logger.logger_manager import logger
+from core.quick_launcher.actions import CURVES
 from core.quick_launcher.effects import OLD, group_of
 from core.quick_launcher.media_index import MediaIndex
 from core.utils.paths import get_thumbnail_cache_dir
@@ -22,10 +23,11 @@ PATH, KIND, TAGS, GROUP, EFFECT = (Qt.ItemDataRole.UserRole + i for i in range(5
 # Los de media_index.GROUPS, con los nombres que tienen en DowP.
 TITLES = {"favoritos": QT_TRANSLATE_NOOP("Launcher", "Favoritos"), "subclips": QT_TRANSLATE_NOOP("Launcher", "Subclips"),
           "colecciones": QT_TRANSLATE_NOOP("Launcher", "Colecciones"), "carpetas": QT_TRANSLATE_NOOP("Launcher", "Carpetas"),
-          "descargas": QT_TRANSLATE_NOOP("Launcher", "Descargas"), "efectos": QT_TRANSLATE_NOOP("Launcher", "Efectos"),
+          "descargas": QT_TRANSLATE_NOOP("Launcher", "Descargas"), "acciones": QT_TRANSLATE_NOOP("Launcher", "Acciones"),
+          "efectos": QT_TRANSLATE_NOOP("Launcher", "Efectos"),
           "transiciones": QT_TRANSLATE_NOOP("Launcher", "Transiciones"),
           "presets": QT_TRANSLATE_NOOP("Launcher", "Presets")}
-PREMIERE = ("efectos", "transiciones", "presets", "fabrica")  # los grupos que vienen de ahí. "fabrica" va plegado bajo "presets"
+PREMIERE = ("acciones", "efectos", "transiciones", "presets", "fabrica")  # los grupos que vienen de ahí. "fabrica" va plegado bajo "presets"
 SIDES = {"start": QT_TRANSLATE_NOOP("Launcher", "solo al inicio"), "both": QT_TRANSLATE_NOOP("Launcher", "inicio y final"),
          "end": QT_TRANSLATE_NOOP("Launcher", "solo al final")}  # de izquierda a derecha, como las flechas
 ALONE = {"start": QT_TRANSLATE_NOOP("Launcher", "inicio, sin cruzar"), "end": QT_TRANSLATE_NOOP("Launcher", "final, sin cruzar")}
@@ -240,7 +242,7 @@ class MediaRows(QStyledItemDelegate):
             if kind == "effect":
                 kind_of = index.data(EFFECT)[1]
                 family = group_of(kind_of)
-                icon = self.icons.get("audio" if kind_of.startswith("audio") else {"efectos": "effect", "transiciones": "transition"}.get(family, "preset"))
+                icon = self.icons.get("audio" if kind_of.startswith("audio") else CURVES if kind_of == CURVES else {"acciones": "action", "efectos": "effect", "transiciones": "transition"}.get(family, "preset"))
                 if icon:
                     painter.drawPixmap(area.left() + 10, area.center().y() - 8, icon)
             other = index.data(TAGS) or ""
@@ -419,6 +421,9 @@ class MediaList(QListWidget):
 
     def is_transition(self) -> bool:
         return bool(self.effect()) and group_of(self.effect()[1]) == "transiciones"
+
+    def is_action(self) -> bool:
+        return bool(self.effect()) and group_of(self.effect()[1]) == "acciones"
 
     def is_preset(self) -> bool:
         return bool(self.effect()) and group_of(self.effect()[1]) in ("presets", "fabrica")

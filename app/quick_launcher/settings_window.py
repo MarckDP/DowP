@@ -1,15 +1,17 @@
-"""La configuración del lanzador sin abrir DowP. No guarda nada propio: cambia lo mismo que DowP en
+"""La configuración del lanzador sin abrir DowP: General y Acciones (actions_page.py). General no guarda nada propio: cambia lo mismo que DowP en
 Ajustes > Atajos de teclado (launcher.json, con las reglas de core/utils/shortcuts.py), así que lo que se
 toca en un lado se ve en el otro."""
 import os
 
 from PySide6.QtCore import QCoreApplication, QEvent, QRectF, Qt, QSize, Signal
 from PySide6.QtGui import QColor, QKeySequence, QPainter, QPen
-from PySide6.QtWidgets import (QCheckBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton,
-                               QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton,
+                               QStackedWidget, QVBoxLayout, QWidget)
 
 from core.quick_launcher import hotkeys, settings, startup
 from core.utils import shortcuts
+
+from actions_page import ActionsPage
 
 translate = QCoreApplication.translate  # con este nombre lo encuentra lupdate
 
@@ -108,8 +110,9 @@ class KeyButton(QPushButton):
 
 
 class SettingsWindow(QWidget):
-    def __init__(self, bar, icon):
-        """bar: la barra, que tiene la carpeta y el atajo global. icon(nombre): un SVG con el color del tema."""
+    def __init__(self, bar, icon, tinted):
+        """bar: la barra, que tiene la carpeta y el atajo global. icon(nombre): un SVG con el color del tema.
+        tinted(nombre, color, tamaño): uno para pintarlo."""
         super().__init__(None, Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
@@ -141,6 +144,26 @@ class SettingsWindow(QWidget):
         top.addWidget(close)
         box.addLayout(top)
 
+        self._pages, tabs, group = QStackedWidget(), QHBoxLayout(), QButtonGroup(self)
+        tabs.setSpacing(20)
+        self.tabs = []
+        for number, text in enumerate((translate("Launcher", "General"), translate("Launcher", "Acciones"))):
+            tab = QPushButton(text, objectName="tab")
+            tab.setCheckable(True)
+            tab.setCursor(Qt.CursorShape.PointingHandCursor)
+            tab.clicked.connect(lambda _=False, n=number: self._show_page(n))
+            group.addButton(tab)
+            tabs.addWidget(tab)
+            self.tabs.append(tab)
+        tabs.addStretch(1)
+        box.addLayout(tabs)
+        box.addWidget(self._pages)
+        general = QWidget()
+        self._pages.addWidget(general)
+        box = QVBoxLayout(general)
+        box.setContentsMargins(0, 4, 0, 0)
+        box.setSpacing(8)
+
         self._folder = QLabel(objectName="hint")
         change = self._button(translate("Launcher", "Cambiar…"), self._choose_folder)
         self._default = self._button(translate("Launcher", "Usar la de DowP"), lambda: self._set_folder(""))
@@ -157,6 +180,10 @@ class SettingsWindow(QWidget):
             self._system.setChecked(startup.enabled() and startup.with_system())
             self._system.toggled.connect(self._on_system)
             box.addWidget(self._system)
+        at_mouse = Switch(translate("Launcher", "Abrir donde está el mouse"))
+        at_mouse.setChecked(bool(settings.load().get("en_el_mouse")))
+        at_mouse.toggled.connect(lambda on: settings.save("en_el_mouse", True if on else None))
+        box.addWidget(at_mouse)
 
         effects = Switch(translate("Launcher", "Buscar efectos al abrirlo desde Premiere"))
         effects.setChecked(settings.load().get("efectos", True))
@@ -170,7 +197,7 @@ class SettingsWindow(QWidget):
         effects.toggled.connect(self._crossing.setEnabled)
         box.addWidget(self._crossing)
         self._factory = Switch(translate("Launcher", "Mostrar siempre los presets de fábrica"))
-        self._factory.setToolTip(translate("Launcher", "Apagado, quedan plegados debajo de los tuyos. Los presets necesitan Premiere 2027 o posterior."))
+        self._factory.setToolTip(translate("Launcher", "Apagado, quedan plegados debajo de los tuyos. Los presets necesitan Premiere 25.6 o posterior."))
         self._factory.setChecked(bool(settings.load().get("presets_fabrica")))
         self._factory.setEnabled(effects.isChecked())
         self._factory.toggled.connect(self._bar.set_factory)
@@ -202,10 +229,25 @@ class SettingsWindow(QWidget):
         bottom.addWidget(self._note, 1)
         bottom.addWidget(self._button(translate("Launcher", "Restaurar atajos"), self._reset_all), 0, Qt.AlignmentFlag.AlignBottom)
         box.addLayout(bottom)
+        box.addStretch(1)
         self._help()
         self._show_folder()
+        key = KeyButton()
+        key.waiting.connect(self._on_waiting)
+        self.actions = ActionsPage(bar, key, self._button, icon, tinted)
+        self._pages.addWidget(self.actions)
+        self.tabs[0].click()
         shortcuts.registry.changed.connect(self.refresh)
         self.refresh()
+
+    def _show_page(self, number):
+        self.tabs[number].setChecked(True)
+        self._pages.setCurrentIndex(number)
+        if number:
+            self.actions.show_list()
+
+    def show_actions(self):
+        self._show_page(1)
 
     @staticmethod
     def _heading(text):
@@ -322,7 +364,9 @@ class SettingsWindow(QWidget):
             self._show_folder()
 
     def keyPressEvent(self, event):
-        if event.key() == Qt.Key.Key_Escape:
+        if event.key() == Qt.Key.Key_Escape and self._pages.currentIndex() and self.actions.currentIndex():
+            self.actions.show_list()
+        elif event.key() == Qt.Key.Key_Escape:
             self.close()
         else:
             super().keyPressEvent(event)
@@ -332,6 +376,7 @@ class SettingsWindow(QWidget):
             self.windowHandle().startSystemMove()
 
     def closeEvent(self, event):
+        self.actions.key.stop()
         for _, buttons, _ in self._rows:
             for button in buttons:
                 button.stop()

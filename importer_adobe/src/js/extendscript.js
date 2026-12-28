@@ -2011,6 +2011,37 @@ function countSelectedForDowP() {
     }
 }
 
+// La secuencia abierta en un proyecto aparte, para leer las curvas de sus fotogramas clave: DowP Quick las cambia ahi.
+// El historial de Premiere, para DowP Presets. to: deshacer hasta ahi lo que trajo; solo si sigue en top, o sea, si nadie hizo nada mas.
+function historyForDowP(to, top) {
+    try {
+        app.enableQE();
+        if (typeof to === "number" && qe.project.undoStackIndex() === top) {
+            for (var i = 0; i < 6 && qe.project.undoStackIndex() > to; i++) qe.project.undo();
+        }
+        return JSON.stringify({ index: Number(qe.project.undoStackIndex()) });
+    } catch (e) {
+        return JSON.stringify({ error: e.toString() });
+    }
+}
+
+// seen: lo que se contesto en "mark" la vez anterior. Si desde entonces no se ha hecho ni deshecho nada, no se exporta otra vez.
+function exportSequenceForDowP(path, seen) {
+    try {
+        if (!app.project || !app.project.activeSequence) return JSON.stringify({ error: "sequence" });
+        var mark = "";
+        try {
+            app.enableQE();
+            mark = qe.project.undoStackIndex() + "|" + app.project.activeSequence.sequenceID;
+        } catch (e) { mark = ""; }
+        if (seen && mark === seen) return JSON.stringify({ same: true });
+        app.project.activeSequence.exportAsProject(path);
+        return JSON.stringify(new File(path).exists ? { exported: true, mark: mark } : { error: "export" });
+    } catch (e) {
+        return JSON.stringify({ error: "export", detail: e.toString() });
+    }
+}
+
 // El mismo clip visto por QE. Ahi los huecos tambien cuentan como elementos: se busca por su tiempo.
 function qeClipForDowP(qeTrack, target) {
     var clips = [];
