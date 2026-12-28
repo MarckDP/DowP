@@ -3,7 +3,7 @@ window.onload = function () {
     // extendscript.js publica sus funciones en DowPHost y no sueltas (ver alli el porque).
     const evalHost = csInterface.evalScript.bind(csInterface);
     csInterface.evalScript = (script, callback) => evalHost('$.global.DowPHost.' + script, callback);
-    const CURRENT_EXTENSION_VERSION = "1.9.6-beta.2";
+    const CURRENT_EXTENSION_VERSION = "1.9.6-beta.3";
     const serverUrl = "http://127.0.0.1:7788";
     let thisAppName = "Desconocido";
     let thisAppIdentifier = "unknown";
