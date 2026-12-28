@@ -268,6 +268,15 @@ def build_updater_helper(dist_root, work_root):
     print(f"Helper de swap listo en: {helper_path}")
 
 
+def dll_version(path):
+    import pefile
+    pe = pefile.PE(path, fast_load=True)
+    pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_RESOURCE"]])
+    info = pe.VS_FIXEDFILEINFO[0]
+    pe.close()
+    return info.FileVersionMS, info.FileVersionLS
+
+
 def build_quick_launcher(dist_root, work_root):
     """Compila el lanzador y lo deja junto a DowP.exe, compartiendo su _internal/.
 
@@ -282,8 +291,8 @@ def build_quick_launcher(dist_root, work_root):
     work = os.path.join(work_root, "quick_launcher")
     if IS_WINDOWS:
         os.environ["DOWP_QUICK_VERSION_FILE"] = write_windows_version_file(
-        os.path.join(work, "version_info.txt"), APP_VERSION,
-        "DowP Quick", LAUNCHER_NAME, exe_name)
+            os.path.join(work, "version_info.txt"), APP_VERSION,
+            "DowP Quick", LAUNCHER_NAME, exe_name)
     PyInstaller.__main__.run([
         LAUNCHER_SPEC, "--clean", "--noconfirm",
         "--distpath", os.path.join(work, "dist"), "--workpath", os.path.join(work, "work"),
@@ -297,6 +306,11 @@ def build_quick_launcher(dist_root, work_root):
             target = os.path.join(dist_root, relative)
             if os.path.exists(target):
                 if not filecmp.cmp(source, target, shallow=False):
+                    # PyInstaller la toma de Python o de Windows, segun el build. La mas nueva sirve a los dos programas.
+                    if name.lower() in ("vcruntime140.dll", "vcruntime140_1.dll"):
+                        if dll_version(source) > dll_version(target):
+                            shutil.copy2(source, target)
+                        continue
                     different.append(relative)
                 continue
             os.makedirs(os.path.dirname(target), exist_ok=True)
