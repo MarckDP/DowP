@@ -217,21 +217,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
-// ── Versión de prueba y versiones anteriores ──────────────────────────────
-// Salen de las mismas releases. La de prueba solo se enseña si es más nueva que la
-// estable: al publicar la definitiva desaparece sola. Las pruebas viejas no se listan.
+// ── Beta y todas las versiones ────────────────────────────────────────────
+// Salen de las mismas releases. En la portada, la beta solo se ofrece si es más nueva
+// que la estable: al publicar la definitiva desaparece sola. Todas están en versiones.html.
 const SYSTEMS = [
-    ['dl_win', /\.exe$/i],
-    ['dl_mac_silicon', /arm64\.dmg$/i],
-    ['dl_mac_intel', /x64\.dmg$/i],
-    ['dl_linux', /linux-x64\.tar\.gz$/i],
+    ['Windows', '.exe', /\.exe$/i],
+    ['Mac Apple Silicon', '.dmg', /arm64\.dmg$/i],
+    ['Mac Intel', '.dmg', /x64\.dmg$/i],
+    ['Linux', '.tar.gz', /linux-x64\.tar\.gz$/i],
 ];
-const SYSTEM_NAMES = {
-    dl_win: 'Windows <span>.exe</span>',
-    dl_mac_silicon: 'macOS Apple Silicon <span>.dmg</span>',
-    dl_mac_intel: 'macOS Intel <span>.dmg</span>',
-    dl_linux: 'Linux <span>.tar.gz</span>',
-};
 
 const versionOf = (release) => String(release.tag_name || '').replace(/^v/i, '');
 
@@ -248,76 +242,118 @@ function compareVersions(a, b) {
     return i < 0 ? 0 : x[i] - y[i];
 }
 
-function releaseDate(release) {
-    return new Date(release.published_at).toLocaleDateString(document.documentElement.lang || 'es',
-        { day: 'numeric', month: 'long', year: 'numeric' });
+function element(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    return el;
 }
 
-function fillCards(box, release) {
-    box.textContent = '';
-    for (const [key, pattern] of SYSTEMS) {
-        const url = findAsset(release, pattern);
-        if (!url) continue;
-        const link = document.createElement('a');
-        link.className = 'card';
-        link.href = url;
-        link.innerHTML = SYSTEM_NAMES[key];
-        box.appendChild(link);
-    }
-    return box.childElementCount > 0;
+function link(text, href, outside) {
+    const a = element('a', '', text);
+    a.href = href;
+    if (outside) { a.target = '_blank'; a.rel = 'noopener'; }
+    return a;
 }
 
+// Se llama al cargar y cada vez que cambia el idioma.
 async function showOtherVersions() {
-    if (!document.getElementById('dl-beta')) return;  // Créditos y Temas usan este mismo archivo
+    const button = document.getElementById('ver-beta');
+    const table = document.getElementById('filas');
+    if (!button && !table) return;  // Créditos y Temas usan este mismo archivo
     const releases = await releasesPromise;
-    if (!Array.isArray(releases)) return;
     const lang = document.documentElement.lang || 'es';
     const text = (key) => (translations[lang] || translations.es)[key];
-    const newestFirst = (a, b) => compareVersions(versionOf(b), versionOf(a));
-    const published = releases.filter((r) => !r.draft);
-    const latest = published.find((r) => !r.prerelease);  // la misma que el botón grande
-
-    const beta = published.filter((r) => r.prerelease).sort(newestFirst)[0];
-    const betaIsNewer = Boolean(beta) && (!latest || compareVersions(versionOf(beta), versionOf(latest)) > 0);
-    if (betaIsNewer && fillCards(document.getElementById('dl-beta-cards'), beta)) {
-        document.getElementById('dl-beta-version').textContent = versionOf(beta);
-        document.getElementById('dl-beta-fecha').textContent = releaseDate(beta);
-        document.getElementById('dl-beta-notas').href = beta.html_url;
-        document.getElementById('dl-beta').hidden = false;
+    if (!Array.isArray(releases)) {
+        if (table) table.innerHTML = `<tr><td colspan="5">${text('vers_error')}</td></tr>`;
+        return;
     }
+    const published = releases.filter((r) => !r.draft).sort((a, b) => compareVersions(versionOf(b), versionOf(a)));
+    const newest = published[0];
+    if (button && newest && newest.prerelease) {
+        const box = document.querySelector('#beta-links .enlaces');
+        box.textContent = '';
+        for (const [name, , pattern] of SYSTEMS) {
+            const url = findAsset(newest, pattern);
+            if (url) box.append(link(name, url));
+        }
+        document.getElementById('beta-version').textContent = versionOf(newest);
+        document.getElementById('beta-notas').href = newest.html_url;
+        button.hidden = !box.childElementCount;
+    }
+    if (!table) return;
 
-    const list = document.getElementById('dl-anteriores-lista');
-    list.textContent = '';
-    for (const release of published.filter((r) => !r.prerelease && r !== latest).sort(newestFirst)) {
-        const cards = document.createElement('div');
-        cards.className = 'cards';
-        if (!fillCards(cards, release)) continue;
+    // La misma "última" que usa el botón grande de la portada.
+    const latest = releases.find((r) => !r.draft && !r.prerelease);
+    table.textContent = '';
+    const group = (title, note, list, className) => {
+        if (!list.length) return;
+        const head = element('th', '', text(title));
+        head.colSpan = 5;
+        head.append(element('small', '', text(note)));
+        const row = element('tr', `grupo ${className}`);
+        row.append(head);
+        table.append(row);
+        for (const release of list) table.append(versionRow(release));
+    };
+    const versionRow = (release) => {
         const version = versionOf(release);
-        const title = document.createElement('p');
-        title.className = 'dl-version';
-        const name = document.createElement('strong');
-        name.textContent = version;
-        title.append(name, ` · ${releaseDate(release)}`);
-        if ((release.body || '').trim()) {
-            const notes = document.createElement('a');
-            notes.href = release.html_url;
-            notes.target = '_blank';
-            notes.rel = 'noopener';
-            notes.textContent = text('ver_notes');
-            title.append(' · ', notes);
-        }
-        list.append(title, cards);
         // Hasta la 1.9.3 no entienden "-beta": con una prueba como lo más nuevo, no ven ninguna actualización.
-        if (betaIsNewer && compareVersions(version, '1.9.4') < 0) {
-            const notice = document.createElement('p');
-            notice.className = 'dl-aviso';
-            notice.textContent = text('old_no_updates');
-            list.append(notice);
+        const deaf = newest.prerelease && compareVersions(version, '1.9.4') < 0;
+        if (deaf) document.getElementById('nota').hidden = false;
+        const row = element('tr', release === latest ? 'actual' : '');
+        const first = element('td');
+        first.append(element('strong', '', version + (deaf ? ' *' : '')));
+        if (release === latest) first.append(' ', element('em', 'tag', text('vers_current')));
+        const date = element('small', '', new Date(release.published_at).toLocaleDateString(lang,
+            { day: 'numeric', month: 'short', year: 'numeric' }));
+        if ((release.body || '').trim()) date.append(' · ', link(text('ver_notes').toLowerCase(), release.html_url, true));
+        first.append(date);
+        row.append(first);
+        for (const [name, extension, pattern] of SYSTEMS) {
+            const cell = element('td');
+            const url = findAsset(release, pattern);
+            const download = url ? link(extension, url) : element('span', 'nada', '—');
+            if (url) download.setAttribute('aria-label', `${version} ${name} ${extension}`);
+            cell.append(download);
+            row.append(cell);
         }
-    }
-    document.getElementById('dl-anteriores').hidden = !list.childElementCount;
+        return row;
+    };
+    group('vers_stable', 'vers_stable_d', published.filter((r) => !r.prerelease), '');
+    group('vers_test', 'vers_test_d', published.filter((r) => r.prerelease), 'prueba');
 }
-document.addEventListener('DOMContentLoaded', showOtherVersions);
+document.addEventListener('DOMContentLoaded', () => {
+    showOtherVersions();
+    const button = document.getElementById('ver-beta');
+    if (button) button.addEventListener('click', () => {
+        const box = document.getElementById('beta-links');
+        box.hidden = !box.hidden;
+        button.setAttribute('aria-expanded', String(!box.hidden));
+    });
+});
+
+// ── Pestañas de "DowP por dentro" ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const show = (chosen) => tabs.forEach((tab) => {
+        const on = tab === chosen;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !on;
+    });
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => show(tab));
+        tab.addEventListener('keydown', (e) => {
+            const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+            if (!step) return;
+            const next = tabs[(index + step + tabs.length) % tabs.length];
+            show(next);
+            next.focus();
+        });
+    });
+    if (tabs.length) show(tabs[0]);
+});
 
 // ── Un tema de la comunidad en la columna lateral ─────────────────────────
 // Sin galería o sin temas, la ventana se queda solo con su texto y su enlace.

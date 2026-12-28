@@ -29,8 +29,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=2026122701">
-    <script src="lang.js?v=2026122701"></script>
+    <link rel="stylesheet" href="style.css?v=2026122801">
+    <script src="lang.js?v=2026122801"></script>
 </head>
 <body>
     <div class="crt" aria-hidden="true"></div>
@@ -58,12 +58,11 @@
         <!-- ═══════════ BARRA LATERAL IZQUIERDA ═══════════ -->
         <aside class="sidebar sidebar-left">
             <nav class="win">
-                <div class="win-bar"><span>Menú</span></div>
-                <ul class="win-body nav-list">
-                    <li><a href="#descargar" data-i18n="nav_download">» Descargar</a></li>
-                    <li><a href="#capturas" data-i18n="nav_screenshots">» Capturas</a></li>
+                <div class="win-bar"><span data-i18n="menu_title">Menú</span></div>
+                <ul class="win-body nav-list"><li><a href="#descargar" data-i18n="nav_download">» Descargar</a></li>
+                    <li><a href="#funciones" data-i18n="nav_inside">» DowP por dentro</a></li>
+                    <li><a href="#ademas" data-i18n="nav_also">» Además</a></li>
                     <li><a href="#que-es" data-i18n="nav_whatis">» ¿Qué es DowP?</a></li>
-                    <li><a href="#funciones" data-i18n="nav_features">» Funciones</a></li>
                     <li><a href="#preguntas" data-i18n="nav_faq">» Preguntas</a></li>
                     <li><a href="temas.html" data-i18n="nav_themes">» Temas</a></li>
                     <li><a href="creditos.html" data-i18n="nav_credits">» Créditos</a></li>
@@ -105,92 +104,106 @@
 
         <!-- ═══════════ CONTENIDO CENTRAL ═══════════ -->
         <main class="content">
-
             <section id="descargar" class="win win-hero">
                 <div class="win-bar"><span data-i18n="dl_title">Descargar</span></div>
-                <div class="win-body center">
-                    <p class="hero-line" data-i18n="dl_hero">Versión <strong class="js-version">...</strong> <span class="new">¡NUEVO!</span></p>
-
-                    <a href="#" id="main-download-btn" class="big-btn">
-                        <span class="big-btn-arrow" aria-hidden="true">▼</span>
-                        <span id="btn-text" data-i18n="dl_detecting">Detectando tu sistema...</span>
-                    </a>
-                    <p id="dl-aviso-principal" class="dl-aviso" hidden data-i18n="dl_untested">Sin probar: puede tener fallas o directamente no abrir.</p>
-
-                    <p class="small" data-i18n="dl_other">Otros sistemas:</p>
-                    <div class="cards">
-                        <a href="#" id="link-win" class="card" data-i18n="dl_win">Windows <span>.exe</span></a>
-                        <a href="#" id="link-mac-silicon" class="card" data-i18n="dl_mac_silicon">macOS Apple Silicon <span>.dmg</span></a>
-                        <a href="#" id="link-mac-intel" class="card" hidden data-i18n="dl_mac_intel">macOS Intel <span>.dmg</span></a>
-                        <a href="#" id="link-linux" class="card" hidden data-i18n="dl_linux">Linux <span>.tar.gz</span></a>
+                <div class="win-body">
+                    <div class="center">
+                        <p data-i18n="lema" class="lema">Descarga, edita y organiza tus medios, y mándalos directo a tu editor.</p>
+                        <p data-i18n="dl_version" class="hero-line">Versión <strong class="js-version">...</strong></p>
+                        <a href="#" id="main-download-btn" class="big-btn"><span class="big-btn-arrow" aria-hidden="true">▼</span><span id="btn-text" data-i18n="dl_detecting">Detectando tu sistema...</span></a>
+                        <p id="dl-aviso-principal" class="dl-aviso" data-i18n="dl_untested" hidden>Sin probar: puede tener fallas o directamente no abrir.</p>
+                        <div class="cards sistemas"><a href="#" id="link-win" class="card">Windows</a><a href="#" id="link-mac-silicon" class="card">Mac Apple Silicon</a><a href="#" id="link-mac-intel" class="card" hidden>Mac Intel</a><a href="#" id="link-linux" class="card" hidden>Linux</a></div>
+                        <p class="mas"><button type="button" id="ver-beta" aria-expanded="false" aria-controls="beta-links" hidden><span data-i18n="beta_try">Probar la beta</span> <span id="beta-version"></span></button><a href="versiones.html" data-i18n="ver_all">Todas las versiones »</a></p>
+                        <div id="beta-links" hidden>
+                            <p class="enlaces"></p>
+                            <p class="tiny"><span data-i18n="beta_warn">Trae lo nuevo antes, pero puede tener errores.</span> <a id="beta-notas" target="_blank" rel="noopener" data-i18n="ver_notes">Novedades</a></p>
+                        </div>
                     </div>
-
-                    <p class="tiny" data-i18n="dl_note">
-                        Instálalo una vez: después DowP se actualiza solo.
-                        Todas las versiones en <a href="https://github.com/MarckDP/DowP/releases" target="_blank" rel="noopener">GitHub Releases</a>.
-                    </p>
-
-                    <!-- Los rellena script.js con las releases de GitHub; sin respuesta, no salen. -->
-                    <div id="dl-beta" class="dl-beta" hidden>
-                        <p class="dl-beta-titulo"><span data-i18n="beta_title">Versión de prueba</span> <strong id="dl-beta-version"></strong></p>
-                        <p class="tiny" data-i18n="beta_text">Trae lo nuevo antes que nadie, pero puede tener errores. Si solo quieres usar DowP, descarga la de arriba.</p>
-                        <div id="dl-beta-cards" class="cards"></div>
-                        <p class="tiny"><span id="dl-beta-fecha"></span> · <a id="dl-beta-notas" href="#" target="_blank" rel="noopener" data-i18n="ver_notes">Novedades</a></p>
-                    </div>
-
-                    <details id="dl-anteriores" class="dl-anteriores" hidden>
-                        <summary data-i18n="old_title">Versiones anteriores</summary>
-                        <p class="tiny" data-i18n="old_text">Por si la última te da problemas. DowP te seguirá ofreciendo actualizar.</p>
-                        <div id="dl-anteriores-lista"></div>
-                    </details>
                 </div>
             </section>
 
-            <section id="capturas" class="win">
-                <div class="win-bar"><span data-i18n="shot_title">Capturas</span></div>
+            <section id="funciones" class="win">
+                <div class="win-bar"><span data-i18n="in_title">DowP por dentro</span></div>
                 <div class="win-body">
-                    <div class="gallery">
-                        <button class="shot" data-src="img/rapido.png" data-caption="Modo Rápido: pega el enlace y listo." data-i18n-caption="shot_1_cap">
-                            <img src="img/rapido.png" alt="Modo Rápido de DowP" loading="lazy">
-                            <span data-i18n="shot_1_text">Modo Rápido</span>
-                        </button>
-                        <button class="shot" data-src="img/avanzado.png" data-caption="Proceso Avanzado: calidad, subtítulos, miniaturas y lotes." data-i18n-caption="shot_2_cap">
-                            <img src="img/avanzado.png" alt="Proceso Avanzado de DowP" loading="lazy">
-                            <span data-i18n="shot_2_text">Proceso Avanzado</span>
-                        </button>
-                        <button class="shot" data-src="img/imagen.png" data-caption="Editor de Imagen: convierte, recorta, dibuja y quita fondos con IA." data-i18n-caption="shot_3_cap">
-                            <img src="img/imagen.png" alt="Editor de Imagen de DowP" loading="lazy">
-                            <span data-i18n="shot_3_text">Editor de Imagen</span>
-                        </button>
-                        <button class="shot" data-src="img/multimedia.png" data-caption="Herramientas Multimedia: recodifica y recorta con precisión sobre la forma de onda." data-i18n-caption="shot_4_cap">
-                            <img src="img/multimedia.png" alt="Herramientas Multimedia de DowP" loading="lazy">
-                            <span data-i18n="shot_4_text">Herramientas Multimedia</span>
-                        </button>
-                        <button class="shot" data-src="img/gestor.png" data-caption="Gestor de Medios: tu biblioteca, más Freesound, Wikimedia, Openverse, Pixabay y Pexels." data-i18n-caption="shot_5_cap">
-                            <img src="img/gestor.png" alt="Gestor de Medios de DowP" loading="lazy">
-                            <span data-i18n="shot_5_text">Gestor de Medios</span>
-                        </button>
+                    <div class="tabs" role="tablist">
+                        <button type="button" role="tab" id="tab-rapido" aria-controls="pan-rapido" aria-selected="true"><span data-i18n="in_rapido">Modo Rápido</span></button>
+                        <button type="button" role="tab" id="tab-avanzado" aria-controls="pan-avanzado" aria-selected="false"><span data-i18n="in_avanzado">Proceso Avanzado</span></button>
+                        <button type="button" role="tab" id="tab-imagen" aria-controls="pan-imagen" aria-selected="false"><span data-i18n="in_imagen">Herramientas de Imagen</span></button>
+                        <button type="button" role="tab" id="tab-multimedia" aria-controls="pan-multimedia" aria-selected="false"><span data-i18n="in_multimedia">Herramientas Multimedia</span></button>
+                        <button type="button" role="tab" id="tab-ia" aria-controls="pan-ia" aria-selected="false"><span data-i18n="in_ia">Herramientas IA</span></button>
+                        <button type="button" role="tab" id="tab-gestor" aria-controls="pan-gestor" aria-selected="false"><span data-i18n="in_gestor">Gestor de Medios</span></button>
+                        <button type="button" role="tab" id="tab-quick" aria-controls="pan-quick" aria-selected="false">DowP Quick <em class="tag">beta</em></button>
                     </div>
-                    <p class="tiny center" data-i18n="shot_note">(haz clic para verlas en grande)</p>
+                    <div role="tabpanel" id="pan-rapido" aria-labelledby="tab-rapido">
+                        <button type="button" class="shot" data-src="img/rapido.png?v=2026122801" data-caption="Modo Rápido: Pega el enlace, elige video o audio y descarga." data-i18n-caption="in_rapido_cap"><img src="img/rapido.png?v=2026122801" alt="Modo Rápido" width="1674" height="1184"><span class="solo-visor" data-i18n="in_rapido">Modo Rápido</span></button>
+                        <div class="pie">
+                            <p data-i18n="in_rapido_lema" class="lema">Pega el enlace, elige video o audio y descarga.</p>
+                            <ul class="puntos"><li data-i18n="in_rapido_1">Buscador de YouTube y SoundCloud incluido</li><li data-i18n="in_rapido_2">Recorta solo el trozo que quieres</li><li data-i18n="in_rapido_3">Historial de todo lo que bajaste</li></ul>
+                        </div>
+                    </div>
+                    <div role="tabpanel" id="pan-avanzado" aria-labelledby="tab-avanzado" hidden>
+                        <button type="button" class="shot" data-src="img/avanzado.png?v=2026122801" data-caption="Proceso Avanzado: Para cuando quieres decidirlo todo." data-i18n-caption="in_avanzado_cap"><img src="img/avanzado.png?v=2026122801" alt="Proceso Avanzado" width="1674" height="1184" loading="lazy"><span class="solo-visor" data-i18n="in_avanzado">Proceso Avanzado</span></button>
+                        <div class="pie">
+                            <p data-i18n="in_avanzado_lema" class="lema">Para cuando quieres decidirlo todo.</p>
+                            <ul class="puntos"><li data-i18n="in_avanzado_1">Calidad de video y de audio</li><li data-i18n="in_avanzado_2">Subtítulos y miniaturas</li><li data-i18n="in_avanzado_3">Playlists enteras por lotes</li></ul>
+                        </div>
+                    </div>
+                    <div role="tabpanel" id="pan-imagen" aria-labelledby="tab-imagen" hidden>
+                        <button type="button" class="shot" data-src="img/imagen.png?v=2026122801" data-caption="Herramientas de Imagen: Convierte, recorta, dibuja y quita fondos." data-i18n-caption="in_imagen_cap"><img src="img/imagen.png?v=2026122801" alt="Herramientas de Imagen" width="1674" height="1184" loading="lazy"><span class="solo-visor" data-i18n="in_imagen">Herramientas de Imagen</span></button>
+                        <div class="pie">
+                            <p data-i18n="in_imagen_lema" class="lema">Convierte, recorta, dibuja y quita fondos.</p>
+                            <ul class="puntos"><li data-i18n="in_imagen_1">HEIC, AVIF, PSD y RAW</li><li data-i18n="in_imagen_2">PDF a imagen y vectorizado a SVG</li><li data-i18n="in_imagen_3">Compara el antes y el después</li></ul>
+                        </div>
+                    </div>
+                    <div role="tabpanel" id="pan-multimedia" aria-labelledby="tab-multimedia" hidden>
+                        <button type="button" class="shot" data-src="img/multimedia.png?v=2026122801" data-caption="Herramientas Multimedia: Recodifica y recorta sobre la forma de onda." data-i18n-caption="in_multimedia_cap"><img src="img/multimedia.png?v=2026122801" alt="Herramientas Multimedia" width="1674" height="1184" loading="lazy"><span class="solo-visor" data-i18n="in_multimedia">Herramientas Multimedia</span></button>
+                        <div class="pie">
+                            <p data-i18n="in_multimedia_lema" class="lema">Recodifica y recorta sobre la forma de onda.</p>
+                            <ul class="puntos"><li data-i18n="in_multimedia_1">Preajustes para editar o para compartir</li><li data-i18n="in_multimedia_2">Cortes precisos</li><li data-i18n="in_multimedia_3">Varios archivos a la vez</li></ul>
+                        </div>
+                    </div>
+                    <div role="tabpanel" id="pan-ia" aria-labelledby="tab-ia" hidden>
+                        <button type="button" class="shot" data-src="img/ia.png?v=2026122801" data-caption="Herramientas IA: IA que corre en tu equipo, sin subir nada." data-i18n-caption="in_ia_cap"><img src="img/ia.png?v=2026122801" alt="Herramientas IA" width="1674" height="1184" loading="lazy"><span class="solo-visor" data-i18n="in_ia">Herramientas IA</span></button>
+                        <div class="pie">
+                            <p data-i18n="in_ia_lema" class="lema">IA que corre en tu equipo, sin subir nada.</p>
+                            <ul class="puntos"><li data-i18n="in_ia_1">Transcribe audio y video</li><li data-i18n="in_ia_2">Reescala videos</li><li data-i18n="in_ia_3">Mapas de profundidad y de normales</li></ul>
+                        </div>
+                    </div>
+                    <div role="tabpanel" id="pan-gestor" aria-labelledby="tab-gestor" hidden>
+                        <button type="button" class="shot" data-src="img/gestor.png?v=2026122801" data-caption="Gestor de Medios: Todas tus carpetas de recursos, a mano." data-i18n-caption="in_gestor_cap"><img src="img/gestor.png?v=2026122801" alt="Gestor de Medios" width="1674" height="1184" loading="lazy"><span class="solo-visor" data-i18n="in_gestor">Gestor de Medios</span></button>
+                        <div class="pie">
+                            <p data-i18n="in_gestor_lema" class="lema">Todas tus carpetas de recursos, a mano.</p>
+                            <ul class="puntos"><li data-i18n="in_gestor_1">Colecciones y subclips</li><li data-i18n="in_gestor_2">Freesound, Wikimedia, Openverse, Pixabay y Pexels</li><li data-i18n="in_gestor_3">Arrastra cualquier archivo a tu editor</li></ul>
+                        </div>
+                    </div>
+                    <div role="tabpanel" id="pan-quick" aria-labelledby="tab-quick" hidden>
+                        <div class="escena">
+                            <p class="teclas"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd></p>
+                            <div class="barras">
+                                <img src="img/quick-medios.png?v=2026122801" alt="DowP Quick buscando en tus medios" width="912" height="752" loading="lazy">
+                                <img src="img/quick-efectos.png?v=2026122801" alt="DowP Quick buscando un efecto de Premiere" width="912" height="432" loading="lazy">
+                            </div>
+                        </div>
+                        <div class="pie">
+                            <p data-i18n="in_quick_lema" class="lema">DowP en una barra, encima de cualquier programa.</p>
+                            <ul class="puntos"><li data-i18n="in_quick_1">Descarga, recorta y convierte sin abrir DowP</li><li data-i18n="in_quick_2">Busca en tus medios</li><li data-i18n="in_quick_3">Efectos, presets y curvas en Premiere</li></ul>
+                        </div>
+                        <p data-i18n="in_quick_nota" class="tiny center">Todavía en pruebas: viene en la beta.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="ademas" class="win">
+                <div class="win-bar"><span data-i18n="ex_title">Además</span></div>
+                <div class="win-body">
+                    <dl class="extras"><div><dt data-i18n="ex_1">Directo a tu editor</dt><dd data-i18n="ex_1_d">Premiere, After Effects, Photoshop, DaVinci y VEGAS Pro.</dd></div><div><dt data-i18n="ex_2">Todo en tu PC</dt><dd data-i18n="ex_2_d">La IA corre en local. Sin cuentas ni telemetría.</dd></div><div><dt data-i18n="ex_3">Se actualiza solo</dt><dd data-i18n="ex_3_d">Baja solo lo que cambió.</dd></div><div><dt data-i18n="ex_4">Tres idiomas</dt><dd data-i18n="ex_4_d">Español, inglés y portugués.</dd></div></dl>
                 </div>
             </section>
 
             <section id="que-es" class="win">
-                <div class="win-bar"><span data-i18n="what_title">¿Qué es DowP?</span></div>
-                <div class="win-body prose">
-                    <p data-i18n="what_p1">
-                        <strong>DowP</strong> es una interfaz gráfica pensada para exprimir al máximo herramientas de código abierto como <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a> y <a href="https://ffmpeg.org/" target="_blank" rel="noopener">FFmpeg</a>, combinadas con modelos <strong>ONNX</strong> para eliminación de fondos, generación de mapas de profundidad y mapas de normales (para foto y video), junto con modelos <strong>NCNN Vulkan</strong> para reescalado con IA. Todo procesado <strong>100% en local</strong>: sin telemetría, sin registros, sin cuentas ni suscripciones.
-                    </p>
-                    <p data-i18n="what_p2">
-                        Diseñado para el día a día de edición, te permite <strong>indexar tus carpetas de recursos favoritos</strong> para tenerlos a mano al instante, o bien buscar material libre directamente desde la app en las bibliotecas más conocidas: <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://freesound.org/" target="_blank" rel="noopener">Freesound</a>, <a href="https://openverse.org/" target="_blank" rel="noopener">Openverse</a>, <a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a> y <a href="https://pexels.com/" target="_blank" rel="noopener">Pexels</a>.
-                    </p>
-                    <p data-i18n="what_p3">
-                        Y lo más importante: <strong>se conecta directamente con tu flujo de trabajo</strong>. Envía medios a <strong>Premiere Pro</strong>, <strong>After Effects</strong>, <strong>Photoshop</strong> y <strong>DaVinci Resolve</strong>, mandando lo que necesites al proyecto o directo a la línea de tiempo gracias al <a href="#preguntas-importer"><strong>DowP Importer</strong></a>.
-                    </p>
-                    <p data-i18n="what_p4">
-                        ¿No usas esos programas o prefieres tu propio método? Todo dentro de DowP es <strong>arrastrable</strong>: tomas el archivo desde la app y lo sueltas directo en tu editor favorito, sin tener que abrir el Explorador de archivos ni Finder.
-                    </p>
-
+                <div class="win-bar"><span data-i18n="que_title">¿Qué es DowP?</span></div>
+                <div class="win-body">
+                    <p data-i18n="que_p"><strong>DowP</strong> junta <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a>, <a href="https://ffmpeg.org/" target="_blank" rel="noopener">FFmpeg</a> y modelos de IA en una sola ventana, pensada para quien edita video. Gratis, de código abierto y sin cuentas.</p>
                     <details class="story-details">
                         <summary class="story-summary" data-i18n="story_sum">Un poco de historia (o cómo terminé aquí)</summary>
                         <div class="story-body">
@@ -206,25 +219,6 @@
                             <p class="sign">— MarckDP</p>
                         </div>
                     </details>
-                </div>
-            </section>
-
-            <section id="funciones" class="win">
-                <div class="win-bar"><span data-i18n="feat_title">Funciones</span></div>
-                <div class="win-body">
-                    <dl class="features">
-                        <div><dt data-i18n="f_1">[01] Modo Rápido</dt><dd data-i18n="f_1_d">Pega un enlace, elige video o audio y descarga. Sin vueltas.</dd></div>
-                        <div><dt data-i18n="f_2">[02] Proceso Avanzado</dt><dd data-i18n="f_2_d">Elige calidad de video y audio, subtítulos y miniaturas; recorta fragmentos y descarga playlists enteras por lotes.</dd></div>
-                        <div><dt><span data-i18n="f_3">[03] Buscador integrado</span> <span class="new">¡NUEVO!</span></dt><dd data-i18n="f_3_d">Busca videos, canales y listas de YouTube y SoundCloud sin salir de DowP.</dd></div>
-                        <div><dt data-i18n="f_4">[04] Editor de Imagen</dt><dd data-i18n="f_4_d">Convierte entre formatos (incluidos HEIC, AVIF, PSD y RAW), pasa PDF a imágenes, vectoriza a SVG y quita fondos con IA.</dd></div>
-                        <div><dt><span data-i18n="f_5">[05] IA para imagen y video</span> <span class="new">¡NUEVO!</span></dt><dd data-i18n="f_5_d">Mapas de profundidad y de normales para imágenes y videos, con varios modelos a elegir, y reescalado de video con IA.</dd></div>
-                        <div><dt data-i18n="f_6">[06] Herramientas Multimedia</dt><dd data-i18n="f_6_d">Recodifica video y audio con preajustes y recorta con precisión sobre la forma de onda.</dd></div>
-                        <div><dt data-i18n="f_7">[07] Gestor de Medios</dt><dd data-i18n="f_7_d">Indexa tus carpetas, crea colecciones y subclips, y busca material libre en Freesound, Wikimedia, Openverse, Pixabay y Pexels.</dd></div>
-                        <div><dt data-i18n="f_8">[08] Directo a tu editor</dt><dd data-i18n="f_8_d">Envía medios a Premiere Pro, After Effects, Photoshop o DaVinci Resolve, o arrástralos a cualquier editor como si vinieran de una carpeta.</dd></div>
-                        <div><dt><span data-i18n="f_9">[09] Historial</span> <span class="new">¡NUEVO!</span></dt><dd data-i18n="f_9_d">Todo lo que descargaste, en un solo lugar.</dd></div>
-                        <div><dt data-i18n="f_10">[10] Se actualiza solo</dt><dd data-i18n="f_10_d">Solo baja lo que cambió, y si algo sale mal, vuelve a la versión anterior.</dd></div>
-                        <div><dt data-i18n="f_11">[11] Tres idiomas</dt><dd data-i18n="f_11_d">Español, inglés y portugués (Brasil).</dd></div>
-                    </dl>
                 </div>
             </section>
 
@@ -254,7 +248,6 @@
                     </details>
                 </div>
             </section>
-
         </main>
 
         <!-- ═══════════ BARRA LATERAL DERECHA (Apoya DowP, Chat, Enlázame; la radio está oculta) ═══════════ -->
@@ -351,6 +344,6 @@
         </div>
     </dialog>
 
-    <script src="script.js?v=2026122701"></script>
+    <script src="script.js?v=2026122801"></script>
 </body>
 </html>
