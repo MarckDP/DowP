@@ -114,15 +114,11 @@ jobs:
             exit 1
           fi
 
-      # El lanzador todavia no va dentro del .dmg: aqui solo se comprueba que funciona en Mac.
-      - name: Compilar y probar el lanzador
+      # Vuelve a abrir DowP con un perfil vacio, y prueba el lanzador que lleva dentro y los presets.
+      - name: Probar el lanzador y los presets
         id: lanzador
         continue-on-error: true
-        run: |
-          python -m PyInstaller --noconfirm --distpath lanzador/dist --workpath lanzador/build \
-            app/quick_launcher/DowP_Quick.spec > lanzador.log 2>&1 || { tail -40 lanzador.log; exit 1; }
-          python tools/ci/probar_lanzador_mac.py app/dist/DowP.app/Contents/MacOS/DowP \
-            lanzador/dist/DowP_Quick/DowP_Quick capturas
+        run: python tools/ci/probar_compilado.py app/dist/DowP.app/Contents/MacOS/DowP capturas
 
       - name: Subir capturas y registro
         if: always()

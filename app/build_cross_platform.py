@@ -310,6 +310,26 @@ def build_quick_launcher(dist_root, work_root):
     print(f"Lanzador listo en: {os.path.join(dist_root, exe_name)} (+{added / 1048576:.1f} MB)")
 
 
+def build_quick_launcher_mac(app_bundle, work_root):
+    """Compila el lanzador como otra app dentro de DowP.app (ver control._exe). Lleva sus propias librerias: una firma no
+    puede cubrir enlaces hacia fuera de su paquete."""
+    import shutil
+
+    print("\nCompilando DowP Quick.app (lanzador)...")
+    work = os.path.join(work_root, "quick_launcher")
+    os.environ["DOWP_QUICK_VERSION"] = APP_VERSION
+    PyInstaller.__main__.run([
+        LAUNCHER_SPEC, "--clean", "--noconfirm",
+        "--distpath", os.path.join(work, "dist"), "--workpath", os.path.join(work, "work"),
+    ])
+    built = os.path.join(work, "dist", "DowP Quick.app")
+    target = os.path.join(app_bundle, "Contents", "Helpers", "DowP Quick.app")
+    shutil.rmtree(target, ignore_errors=True)
+    shutil.copytree(built, target, symlinks=True)
+    adhoc_sign_macos_bundle(target)
+    print(f"Lanzador listo en: {target}")
+
+
 APP_VERSION = read_app_version()
 
 CURRENT_SYSTEM = platform.system()
@@ -525,9 +545,11 @@ if os.path.exists(final_target):
     # macOS se actualiza con el .dmg: su bundle no lleva helper.
     if not IS_MACOS:
         build_updater_helper(helper_dist_root, BUILD_DIR)
-    # El lanzador solo se publica en Windows por ahora (en macOS esta sin probar).
+    # En Linux no hay lanzador: ni atajo global ni Premiere.
     if IS_WINDOWS:
         build_quick_launcher(helper_dist_root, BUILD_DIR)
+    elif IS_MACOS:
+        build_quick_launcher_mac(final_target, BUILD_DIR)
 
     # Firmar SIEMPRE despues de que el helper ya este dentro del bundle: la
     # firma del .app cubre todo su contenido, incluido el helper.

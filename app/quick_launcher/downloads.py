@@ -20,7 +20,10 @@ def worker_command() -> list:
     """El DowP que viaja con el lanzador, en su misma carpeta. Nunca busca otro instalado: usa
     ese o ninguno. Desde el código, el main.py del proyecto."""
     if FROZEN:
-        dowp = os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "DowP.exe" if os.name == "nt" else "DowP")
+        folder = os.path.dirname(os.path.abspath(sys.executable))
+        if sys.platform == "darwin":  # DowP.app/Contents/Helpers/DowP Quick.app/Contents/MacOS (ver control._exe)
+            folder = os.path.abspath(os.path.join(folder, "..", "..", "..", "..", "MacOS"))
+        dowp = os.path.join(folder, "DowP.exe" if os.name == "nt" else "DowP")
         if not os.path.isfile(dowp):
             raise FileNotFoundError(translate("Launcher", "Falta DowP junto al lanzador."))
         return [dowp, "--quick-worker"]

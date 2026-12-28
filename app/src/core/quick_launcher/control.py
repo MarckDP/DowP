@@ -18,12 +18,19 @@ _REOPEN = "reopen_launcher"
 
 
 def _exe() -> str:
-    return os.path.join(os.path.dirname(os.path.abspath(sys.executable)), EXE)
+    """El lanzador que viaja con este DowP. En Mac es otra app dentro de la suya: si compartieran paquete, macOS los tomaría
+    por el mismo programa, y abrir DowP solo traería delante el lanzador."""
+    own = os.path.abspath(sys.executable)
+    if os.path.basename(own) == EXE:
+        return own
+    if sys.platform == "darwin":
+        return os.path.join(os.path.dirname(os.path.dirname(own)), "Helpers", "DowP Quick.app", "Contents", "MacOS", EXE)
+    return os.path.join(os.path.dirname(own), EXE)
 
 
 def is_shipped() -> bool:
-    """Si este DowP trae el lanzador. Desde el código, siempre."""
-    return not getattr(sys, "frozen", False) or os.path.isfile(_exe())
+    """Si este DowP trae el lanzador. Desde el código, siempre; en Linux no hay."""
+    return not sys.platform.startswith("linux") and (not getattr(sys, "frozen", False) or os.path.isfile(_exe()))
 
 
 def connect(order: dict) -> QLocalSocket | None:

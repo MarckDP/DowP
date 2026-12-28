@@ -1,5 +1,8 @@
 # -*- mode: python ; coding: utf-8 -*-
 import os
+import sys
+
+MAC = sys.platform == 'darwin'
 
 SRC = os.path.abspath(os.path.join(SPECPATH, '..', 'src'))
 
@@ -13,7 +16,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=['numpy', 'PIL', 'tkinter'],
+    excludes=['numpy', 'PIL', 'tkinter', 'onnxruntime'],
     noarchive=False,
     optimize=0,
 )
@@ -36,7 +39,7 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     version=os.environ.get('DOWP_QUICK_VERSION_FILE'),
-    icon=[f'{SRC}/assets/icons/app/DowP_Quick.ico'],
+    icon=[f'{SRC}/assets/icons/app/DowP_Quick.' + ('icns' if MAC else 'ico')],
 )
 coll = COLLECT(
     exe,
@@ -47,3 +50,14 @@ coll = COLLECT(
     upx_exclude=[],
     name='DowP_Quick',
 )
+if MAC:
+    # LSUIElement: sin icono en el Dock, solo en la barra de menús.
+    app = BUNDLE(
+        coll,
+        name='DowP Quick.app',
+        icon=f'{SRC}/assets/icons/app/DowP_Quick.icns',
+        bundle_identifier='com.dowp.quick',
+        version=os.environ.get('DOWP_QUICK_VERSION'),
+        info_plist={'LSUIElement': True, 'NSHighResolutionCapable': True,
+                    'NSAppleEventsUsageDescription': 'DowP Quick usa el archivo que tengas seleccionado en el Finder.'},
+    )

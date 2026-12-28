@@ -9,7 +9,7 @@ import time
 from core.logger.logger_manager import logger
 from core.quick_launcher.actions import KIND as ACTION, Actions
 from core.quick_launcher.media_index import plain
-from core.quick_launcher.presets import FACTORY, OWN, Presets, is_camera_look
+from core.quick_launcher.presets import FACTORY, OWN, Presets, is_camera_look, resource
 from core.utils.paths import get_app_data_dir, get_cache_dir
 
 VERSION = 3  # del archivo guardado
@@ -92,7 +92,7 @@ def _texts(folder, locale) -> dict:
     texts = {}
     for part in ("PPRO", "FI"):  # los de Film Impact, desde la 2025
         try:
-            with open(os.path.join(folder, "Dictionaries", locale, f"zdictionary_{part}_{locale}.dat"), encoding="utf-8", errors="replace", newline="") as f:
+            with open(os.path.join(resource(folder, "Dictionaries"), locale, f"zdictionary_{part}_{locale}.dat"), encoding="utf-8", errors="replace", newline="") as f:
                 texts.update((key, text.strip()) for key, text in LINE.findall(f.read()) if NAMES.match(key))
         except OSError:
             pass

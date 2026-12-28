@@ -2623,7 +2623,24 @@ def test_download(url, folder) -> int:
     return app.exec()
 
 
+def test_presets(documents, folder) -> int:
+    """Comprueba el compilado: lee los presets de esa carpeta de documentos y escribe el proyecto temporal de cada uno."""
+    from core.quick_launcher import presets
+    presets._documents = lambda: documents
+    library, found, second = presets.Presets(), {}, presets.SECOND
+    library.update("27.0.0", "", "es_ES")
+    for name, kind, _ in library.rows:
+        path, _sequence, names, sound = library.carrier(name, kind, [(0, 4 * second)], [(0, 4 * second, "Stereo"), (0, second, "Mono")])
+        copy = shutil.copy(path, os.path.join(folder, f"preset_{len(found)}.prproj"))
+        found[name] = {"archivo": copy, "efectos": names, "audio": sound}
+    with open(os.path.join(folder, "presets.json"), "w", encoding="utf-8") as f:
+        json.dump(found, f, ensure_ascii=False, indent=2)
+    return 0
+
+
 def main() -> int:
+    if "--test-presets" in sys.argv:
+        return test_presets(*sys.argv[2:4])
     if "--test-download" in sys.argv:
         return test_download(*sys.argv[2:4])
     bench, background = "--bench" in sys.argv, "--background" in sys.argv

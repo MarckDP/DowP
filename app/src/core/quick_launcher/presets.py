@@ -47,6 +47,12 @@ def _documents() -> str:
     return os.path.expanduser("~/Documents")
 
 
+def resource(folder, name) -> str:
+    """Una carpeta de las que trae Premiere. En Mac van dentro de su .app, y él puede dar la ruta de la app o la de dentro."""
+    places = [os.path.join(folder or "", *inside, name) for inside in ((), ("Contents",), ("Contents", "Resources"), ("Resources",))]
+    return next((place for place in places if folder and os.path.isdir(place)), places[0])
+
+
 def user_file(version) -> str:
     """La biblioteca del usuario en esa versión: la del último perfil que se usó."""
     major = str(version).split(".")[0]
@@ -56,7 +62,7 @@ def user_file(version) -> str:
 
 def factory_file(folder, locale) -> str:
     """Premiere no trae todas las variantes de un idioma: con es_419 usa los de es_ES."""
-    base = os.path.join(folder or "", "LocalizedPresets")
+    base = resource(folder, "LocalizedPresets")
     near = sorted(glob.glob(os.path.join(glob.escape(base), (locale or "").split("_")[0] + "_*"))) if locale else []
     for option in (os.path.join(base, locale or ""), *near, os.path.join(base, "en_US")):
         path = os.path.join(option, "Effect Presets", "Factory Presets.prfpset")
