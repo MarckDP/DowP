@@ -1,3 +1,7 @@
+// Premiere ejecuta los scripts de todos los paneles en un mismo motor: con funciones globales,
+// otro panel con una funcion del mismo nombre pisaria la nuestra. Aqui todo es privado y solo
+// se publica $.global.DowPHost (al final), que es lo que llama main.js.
+(function () {
 (function () {
     if (typeof JSON === "undefined" || typeof JSON.stringify === "undefined" || typeof JSON.parse === "undefined") {
 
@@ -355,13 +359,15 @@ function getActiveTimelineInfo() {
     try {
         var host = getHostAppName();
         if (host === "Adobe Premiere Pro") {
-            if (app.project && app.project.activeSequence) {
-                var sequence = app.project.activeSequence;
-                info.hasActiveTimeline = true;
-                info.playheadTime = sequence.getPlayerPosition().seconds;
-                info.playheadTicks = sequence.getPlayerPosition().ticks;
+            insist(function () {
+                var sequence = app.project && app.project.activeSequence;
+                if (!sequence) return;
+                var position = sequence.getPlayerPosition();
+                info.playheadTime = position.seconds;
+                info.playheadTicks = position.ticks;
                 try { info.timelineName = sequence.name; } catch (eName) {}
-            }
+                info.hasActiveTimeline = true;
+            });
         } else if (host === "Adobe Photoshop") {
             // En Photoshop no hay linea de tiempo: el equivalente util es "hay un
             // documento abierto donde colocar la imagen". Asi, la misma casilla del panel
@@ -676,213 +682,67 @@ function importSubclipsForAfterEffects(filePath, subclipsJSON, addToTimeline, pl
 }
 
 function importSubclipsForPremiere(filePath, subclipsJSON, addToTimeline, playheadTime, playheadTicks) {
+    var job = currentJob;
+    if (!job.done) job.done = { next: 0, ticks: 0, target: { video: -1, audio: -1 } };
     try {
-        if (!app.project) return "Error: No hay un proyecto abierto en Premiere Pro.";
-        
-        logToDowP("Iniciando importSubclipsForPremiere", "info");
+        return insist(function () {
+            return runSubclipsJob(job, filePath, subclipsJSON, addToTimeline, playheadTime, playheadTicks);
+        });
+    } catch (err) {
+        return "Error creando subclips en Premiere: " + err.toString();
+    }
+}
 
-        var subclips = JSON.parse(subclipsJSON);
-        if (!subclips || !subclips.length) return "Error: Lista de subclips vacía.";
+// Cada fragmento es el medio entero, colocado con sus puntos de entrada y salida
+function runSubclipsJob(job, filePath, subclipsJSON, addToTimeline, playheadTime, playheadTicks) {
+    var project = app.project;
+    if (!project) return "Error: No hay un proyecto abierto en Premiere Pro.";
 
-        var project = app.project;
-        var mainBinName = importBinName();
-        var mainBin = null;
+    var subclips = JSON.parse(subclipsJSON);
+    if (!subclips || !subclips.length) return "Error: Lista de subclips vacía.";
 
-        for (var i = 0; i < project.rootItem.children.numItems; i++) {
-            var item = project.rootItem.children[i];
-            if (item.name === mainBinName && item.type === ProjectItemType.BIN) {
-                mainBin = item;
-                break;
-            }
-        }
-        if (!mainBin) {
-            mainBin = project.rootItem.createBin(mainBinName);
-        }
+    var newItems = importIntoBin(job, project, [filePath]);
+    if (!newItems.length) return job.error || "Error: No se pudo importar el archivo base.";
+    var item = newItems[0];
 
-        var uidsBefore = getItemUIDs(mainBin);
-        project.importFiles([filePath], true, mainBin, false);
+    var TICKS_PER_SECOND = 254016000000;
+    var basePlayheadTicks = playheadTicks ? parseInt(playheadTicks, 10) : Math.round(playheadTime * TICKS_PER_SECOND);
+    var sequence = addToTimeline ? project.activeSequence : null;
 
-        var importedMainItem = null;
-        for (var j = 0; j < mainBin.children.numItems; j++) {
-            var it = mainBin.children[j];
-            if (!uidsBefore.hasOwnProperty(it.nodeId)) {
-                importedMainItem = it;
-                break;
-            }
-        }
-        if (!importedMainItem) {
-            var fname = filePath.substring(Math.max(filePath.lastIndexOf('/'), filePath.lastIndexOf('\\')) + 1);
-            for (var k = 0; k < mainBin.children.numItems; k++) {
-                if (mainBin.children[k].name === fname) {
-                    importedMainItem = mainBin.children[k];
-                    break;
-                }
+    // La pista se elige con el primer fragmento y los demas van a la misma
+    while (job.done.next < subclips.length) {
+        var inPt = subclips[job.done.next].in || 0;
+        var outPt = subclips[job.done.next].out || 0;
+        item.setInPoint(inPt, 4);
+        item.setOutPoint(outPt, 4);
+
+        if (sequence) {
+            var time = new Time();
+            time.ticks = String(basePlayheadTicks + job.done.ticks);
+            if (job.trying !== job.done.next || !isPlaced(item, time)) {
+                job.trying = job.done.next;
+                placeSubclip(job, sequence, time, item, outPt - inPt);
             }
         }
 
-        if (!importedMainItem) return "Error: No se pudo importar el archivo base.";
+        var target = sequence && job.done.next === 0 ? placeOf(item, time) || job.done.target : job.done.target;
+        var from = item.getInPoint(), to = item.getOutPoint();
+        var ticks = job.done.ticks + (from && to ? parseInt(to.ticks, 10) - parseInt(from.ticks, 10)
+                                            : Math.round((outPt - inPt) * TICKS_PER_SECOND));
+        // De una sola vez: el error de otro panel podria caer entre dos asignaciones
+        job.done = { next: job.done.next + 1, ticks: ticks, target: target };
+    }
 
-        var createdCount = 0;
-        var accumulatedTicks = 0;
-        var TICKS_PER_SECOND = 254016000000;
-        
-        var basePlayheadTicks = playheadTicks ? parseInt(playheadTicks, 10) : Math.round(playheadTime * TICKS_PER_SECOND);
-        logToDowP("Base Playhead Ticks: " + basePlayheadTicks, "info");
-
-        // Determinar la pista destino UNA SOLA VEZ para todos los subclips
-        var targetVideoTrackIndex = -1;
-        var targetAudioTrackIndex = -1;
-        var firstClipForDetection = importedMainItem;
-        
-        for (var s = 0; s < subclips.length; s++) {
-            var sc = subclips[s];
-            var scName = sc.name || ("Subclip_" + (s + 1));
-            var inPt = sc.in || 0;
-            var outPt = sc.out || 0;
-
-            // Calcular la duración real de ESTE subclip en ticks
-            var subclipDurationTicks = Math.round((outPt - inPt) * TICKS_PER_SECOND);
-
-            try {
-                var subclipItem = importedMainItem.createSubclip(scName, inPt, outPt, 1, 1, 1);
-                if (subclipItem) {
-                    createdCount++;
-                    if (addToTimeline && project.activeSequence) {
-                        var pTime = new Time();
-                        var currentInsertTicks = basePlayheadTicks + accumulatedTicks;
-                        pTime.ticks = String(currentInsertTicks);
-                        logToDowP("Subclip " + s + " inserting at ticks: " + currentInsertTicks, "info");
-
-                        // Para el primer subclip, encontrar la pista. Para los siguientes, reutilizar.
-                        if (s === 0) {
-                            var avDetection = detectAVviaXMP(subclipItem);
-                            if (avDetection.video && avDetection.audio) {
-                                // Buscar par AV, pero usando duración real del subclip
-                                targetVideoTrackIndex = findAvailableAVPairWithDuration(project.activeSequence, pTime, outPt - inPt);
-                                if (targetVideoTrackIndex >= 0) {
-                                    logToDowP("Subclips: Pista AV seleccionada = V" + (targetVideoTrackIndex + 1), "info");
-                                    project.activeSequence.videoTracks[targetVideoTrackIndex].overwriteClip(subclipItem, pTime);
-                                } else {
-                                    // Crear pista nueva
-                                    handleMixedClipInsert(project.activeSequence, pTime, subclipItem);
-                                    // Averiguar en qué pista quedó
-                                    targetVideoTrackIndex = findTrackContainingClipAt(project.activeSequence, pTime);
-                                    logToDowP("Subclips: Pista AV nueva = V" + (targetVideoTrackIndex + 1), "info");
-                                }
-                            } else if (avDetection.video) {
-                                var vTrack = findAvailableVideoTrack(project.activeSequence, pTime, subclipItem);
-                                if (vTrack) {
-                                    vTrack.overwriteClip(subclipItem, pTime);
-                                    for (var ti = 0; ti < project.activeSequence.videoTracks.numTracks; ti++) {
-                                        if (project.activeSequence.videoTracks[ti] === vTrack) { targetVideoTrackIndex = ti; break; }
-                                    }
-                                }
-                            } else if (avDetection.audio) {
-                                var aTrack = findAvailableAudioTrack(project.activeSequence, pTime, subclipItem);
-                                if (aTrack) {
-                                    aTrack.overwriteClip(subclipItem, pTime);
-                                    for (var ti = 0; ti < project.activeSequence.audioTracks.numTracks; ti++) {
-                                        if (project.activeSequence.audioTracks[ti] === aTrack) { targetAudioTrackIndex = ti; break; }
-                                    }
-                                }
-                            }
-                        } else {
-                            // Subclips posteriores: usar la misma pista
-                            if (targetVideoTrackIndex >= 0 && project.activeSequence.videoTracks[targetVideoTrackIndex]) {
-                                logToDowP("Subclip " + s + " -> misma pista V" + (targetVideoTrackIndex + 1), "info");
-                                project.activeSequence.videoTracks[targetVideoTrackIndex].overwriteClip(subclipItem, pTime);
-                            } else if (targetAudioTrackIndex >= 0 && project.activeSequence.audioTracks[targetAudioTrackIndex]) {
-                                logToDowP("Subclip " + s + " -> misma pista A" + (targetAudioTrackIndex + 1), "info");
-                                project.activeSequence.audioTracks[targetAudioTrackIndex].overwriteClip(subclipItem, pTime);
-                            } else {
-                                // Fallback: buscar pista como antes
-                                handleMixedClipInsert(project.activeSequence, pTime, subclipItem);
-                            }
-                        }
-                    }
-                }
-            } catch (errSub) {
-                try {
-                    importedMainItem.setInPoint(inPt, 4);
-                    importedMainItem.setOutPoint(outPt, 4);
-                    if (addToTimeline && project.activeSequence) {
-                        var pTime = new Time();
-                        var currentInsertTicks = basePlayheadTicks + accumulatedTicks;
-                        pTime.ticks = String(currentInsertTicks);
-                        logToDowP("Subclip " + s + " (fallback) inserting at ticks: " + currentInsertTicks, "info");
-
-                        if (s === 0) {
-                            var avDetection = detectAVviaXMP(importedMainItem);
-                            if (avDetection.video && avDetection.audio) {
-                                targetVideoTrackIndex = findAvailableAVPairWithDuration(project.activeSequence, pTime, outPt - inPt);
-                                if (targetVideoTrackIndex >= 0) {
-                                    logToDowP("Subclips (fallback): Pista AV seleccionada = V" + (targetVideoTrackIndex + 1), "info");
-                                    project.activeSequence.videoTracks[targetVideoTrackIndex].overwriteClip(importedMainItem, pTime);
-                                } else {
-                                    handleMixedClipInsert(project.activeSequence, pTime, importedMainItem);
-                                    targetVideoTrackIndex = findTrackContainingClipAt(project.activeSequence, pTime);
-                                    logToDowP("Subclips (fallback): Pista AV nueva = V" + (targetVideoTrackIndex + 1), "info");
-                                }
-                            } else if (avDetection.video) {
-                                var vTrack = findAvailableVideoTrack(project.activeSequence, pTime, importedMainItem);
-                                if (vTrack) {
-                                    vTrack.overwriteClip(importedMainItem, pTime);
-                                    for (var ti = 0; ti < project.activeSequence.videoTracks.numTracks; ti++) {
-                                        if (project.activeSequence.videoTracks[ti] === vTrack) { targetVideoTrackIndex = ti; break; }
-                                    }
-                                }
-                            } else if (avDetection.audio) {
-                                var aTrack = findAvailableAudioTrack(project.activeSequence, pTime, importedMainItem);
-                                if (aTrack) {
-                                    aTrack.overwriteClip(importedMainItem, pTime);
-                                    for (var ti = 0; ti < project.activeSequence.audioTracks.numTracks; ti++) {
-                                        if (project.activeSequence.audioTracks[ti] === aTrack) { targetAudioTrackIndex = ti; break; }
-                                    }
-                                }
-                            }
-                        } else {
-                            if (targetVideoTrackIndex >= 0 && project.activeSequence.videoTracks[targetVideoTrackIndex]) {
-                                logToDowP("Subclip " + s + " (fallback) -> misma pista V" + (targetVideoTrackIndex + 1), "info");
-                                project.activeSequence.videoTracks[targetVideoTrackIndex].overwriteClip(importedMainItem, pTime);
-                            } else if (targetAudioTrackIndex >= 0 && project.activeSequence.audioTracks[targetAudioTrackIndex]) {
-                                logToDowP("Subclip " + s + " (fallback) -> misma pista A" + (targetAudioTrackIndex + 1), "info");
-                                project.activeSequence.audioTracks[targetAudioTrackIndex].overwriteClip(importedMainItem, pTime);
-                            } else {
-                                handleMixedClipInsert(project.activeSequence, pTime, importedMainItem);
-                            }
-                        }
-                    }
-                    createdCount++;
-                } catch (e2) { }
-            }
-            
-            var addedTicks = Math.round((outPt - inPt) * TICKS_PER_SECOND);
-            if (subclipItem) {
-                try {
-                    var iT = subclipItem.getInPoint();
-                    var oT = subclipItem.getOutPoint();
-                    if (iT && oT) addedTicks = parseInt(oT.ticks, 10) - parseInt(iT.ticks, 10);
-                } catch(e) {}
-            } else if (importedMainItem) {
-                try {
-                    var iT2 = importedMainItem.getInPoint();
-                    var oT2 = importedMainItem.getOutPoint();
-                    if (iT2 && oT2) addedTicks = parseInt(oT2.ticks, 10) - parseInt(iT2.ticks, 10);
-                } catch(e) {}
-            }
-            logToDowP("Subclip " + s + " addedTicks: " + addedTicks, "info");
-            accumulatedTicks += addedTicks;
-        }
-
-        // ── Limpieza post-inserción: eliminar fotogramas fantasma ──
-        if (addToTimeline && project.activeSequence && targetVideoTrackIndex >= 0) {
-            try {
-                var expectedEndTicks = basePlayheadTicks + accumulatedTicks;
+    // ── Limpieza post-inserción: eliminar fotogramas fantasma ──
+    if (sequence && job.done.target.video >= 0) {
+        try {
+            insist(function () {
+                var expectedEndTicks = basePlayheadTicks + job.done.ticks;
                 var expectedEndSeconds = expectedEndTicks / TICKS_PER_SECOND;
-                var cleanupTrack = project.activeSequence.videoTracks[targetVideoTrackIndex];
+                var cleanupTrack = sequence.videoTracks[job.done.target.video];
                 var FRAME_THRESHOLD = 0.12; // ~3 fotogramas a 29.97fps
 
-                logToDowP("Limpieza: Buscando fantasmas después de " + expectedEndSeconds + "s en V" + (targetVideoTrackIndex + 1), "info");
+                logToDowP("Limpieza: Buscando fantasmas después de " + expectedEndSeconds + "s en V" + (job.done.target.video + 1), "info");
 
                 // Recorrer clips del track de atrás hacia adelante para poder eliminar sin romper índices
                 for (var c = cleanupTrack.clips.numItems - 1; c >= 0; c--) {
@@ -898,8 +758,8 @@ function importSubclipsForPremiere(filePath, subclipsJSON, addToTimeline, playhe
                 }
 
                 // También limpiar la pista de audio correspondiente
-                if (targetVideoTrackIndex < project.activeSequence.audioTracks.numTracks) {
-                    var cleanupAudioTrack = project.activeSequence.audioTracks[targetVideoTrackIndex];
+                if (job.done.target.video < sequence.audioTracks.numTracks) {
+                    var cleanupAudioTrack = sequence.audioTracks[job.done.target.video];
                     for (var c = cleanupAudioTrack.clips.numItems - 1; c >= 0; c--) {
                         var tlClip = cleanupAudioTrack.clips[c];
                         var clipStart = tlClip.start.seconds;
@@ -911,460 +771,368 @@ function importSubclipsForPremiere(filePath, subclipsJSON, addToTimeline, playhe
                         }
                     }
                 }
-            } catch (cleanupErr) {
-                logToDowP("Limpieza: Error - " + cleanupErr.toString(), "error");
-            }
+            });
+        } catch (cleanupErr) {
+            logToDowP("Limpieza: Error - " + cleanupErr.toString(), "error");
         }
-
-        return "success";
-    } catch (err) {
-        return "Error creando subclips en Premiere: " + err.toString();
     }
+
+    return "success";
 }
 
-function getTrackIndex(trackCollection, track) {
-    try {
-        for (var i = 0; i < trackCollection.numTracks; i++) {
-            if (trackCollection[i] === track) {
-                return i;
-            }
+function placeSubclip(job, sequence, time, item, seconds) {
+    var target = job.done.target, isFirst = job.done.next === 0;
+    var track = null;
+    if (isFirst) {
+        var av = detectAVviaXMP(item);
+        if (av.video && av.audio) {
+            var pair = findAvailableAVPairWithDuration(sequence, time, seconds);
+            if (pair >= 0) track = sequence.videoTracks[pair];
+            else handleMixedClipInsert(sequence, time, item, job);
+        } else if (av.video) {
+            track = findAvailableVideoTrack(sequence, time, item);
+        } else if (av.audio) {
+            track = findAvailableAudioTrack(sequence, time, item);
         }
-    } catch (e) {
+    } else if (target.video >= 0) {
+        track = sequence.videoTracks[target.video];
+    } else if (target.audio >= 0) {
+        track = sequence.audioTracks[target.audio];
+    } else {
+        handleMixedClipInsert(sequence, time, item, job);
     }
-    return -1;
+    if (track) track.overwriteClip(item, time);
+}
+
+// Lo que lleva hecho la importacion en curso. El panel llama a runJob con el mismo id si un error
+// ajeno corto el script entero, y entonces sigue donde iba.
+var currentJob = {};
+
+function runJob(id, start) {
+    if (currentJob.id !== id) currentJob = { id: id };
+    return start();
 }
 
 function importForPremiere(filePaths, addToTimeline, playheadTime, importImagesToTimeline, targetBinName, ready) {
+    var job = currentJob;
     try {
-        if (!app.project) return "Error: No hay un proyecto abierto en Premiere Pro.";
-
-        var project = app.project;
-        var mainBinName = importBinName();
-        var mainBin = null;
-
-        for (var i = 0; i < project.rootItem.children.numItems; i++) {
-            var item = project.rootItem.children[i];
-            if (item.name === mainBinName && item.type === ProjectItemType.BIN) {
-                mainBin = item;
-                break;
-            }
-        }
-
-        if (mainBin === null) {
-            mainBin = project.rootItem.createBin(mainBinName);
-        }
-
-        var targetBin = mainBin;
-
-        // Ignoramos targetBinName para evitar carpetas redundantes
-
-        var importSucceeded = false;
-        var maxRetries = 3;
-        var retryDelay = 750; // 0.75 segundos de espera entre reintentos
-
-        // Guardar los UIDs *antes* de cualquier intento
-        var uidsBeforeImport = getItemUIDs(targetBin);
-
-        for (var attempt = 1; attempt <= maxRetries; attempt++) {
-            try {
-                // Pausa preventiva. Aumenta en cada intento.
-                // Intento 1: 500ms (para sumar al cooldown de Python)
-                // Intento 2: 750ms
-                // Intento 3: 1500ms
-                var currentDelay = (attempt === 1) ? (ready ? 0 : 500) : (retryDelay * (attempt - 1));
-                $.sleep(currentDelay);
-
-                $.writeln("[Premiere] Intento de importación en lote " + attempt + "/" + maxRetries + " (Pausa: " + currentDelay + "ms)");
-
-                // El comando de importación en lote (el que queremos conservar)
-                project.importFiles(filePaths, true, targetBin, false);
-
-                // Si no lanzó una excepción, ¡éxito!
-                importSucceeded = true;
-                $.writeln("[Premiere] ¡Importación en lote exitosa en el intento " + attempt + "!");
-                break; // Salir del bucle de reintento
-
-            } catch (e) {
-                $.writeln("[Premiere ERROR] Intento " + attempt + " falló: " + e.toString());
-                if (attempt === maxRetries) {
-                    // Si fallan todos los reintentos, lanzamos el error
-                    throw new Error("Fallaron todos los reintentos de importación. Error: " + e.toString());
-                }
-                // Si no es el último intento, el bucle continuará y reintentará.
-            }
-        }
-
-        if (!importSucceeded) {
-            return "Error: La importación en lote falló después de " + maxRetries + " intentos.";
-        }
-
-        // 1. Identificar nuevos elementos importados
-        var newItems = [];
-        for (var k = 0; k < targetBin.children.numItems; k++) {
-            var item = targetBin.children[k];
-            if (!uidsBeforeImport.hasOwnProperty(item.nodeId)) {
-                newItems.push(item);
-            }
-        }
-
-        // 2. Insertar en Timeline (si se solicitó)
-        if (addToTimeline && newItems.length > 0) {
-            var sequence = app.project.activeSequence;
-            if (sequence) {
-                var playheadTimeObject = new Time();
-                playheadTimeObject.seconds = playheadTime || 0;
-
-                for (var n = 0; n < newItems.length; n++) {
-                    var currentItem = newItems[n];
-                    var avDetection = detectAVviaXMP(currentItem);
-
-                    var mediaPath = "";
-                    try { mediaPath = currentItem.getMediaPath().toLowerCase(); } catch (e) { mediaPath = ""; }
-                    var isAudioFile = /\.(mp3|m4a|wav|flac|aac|ogg|opus|weba)$/i.test(mediaPath);
-                    var isImage = /\.(jpg|jpeg|png|gif|bmp|tiff|tif|svg|webp)$/i.test(mediaPath);
-
-                    if (avDetection.video && avDetection.audio) {
-                        handleMixedClipInsert(sequence, playheadTimeObject, currentItem);
-                    } else if (avDetection.video && !avDetection.audio) {
-                        if (!importImagesToTimeline && isImage) {
-                            continue;
-                        }
-                        var vTrack = findAvailableVideoTrack(sequence, playheadTimeObject, currentItem);
-                        if (vTrack) {
-                            vTrack.insertClip(currentItem, playheadTimeObject);
-                        }
-                    } else if (!avDetection.video && avDetection.audio) {
-                        var aTrack = findAvailableAudioTrack(sequence, playheadTimeObject, currentItem);
-                        if (aTrack) {
-                            aTrack.insertClip(currentItem, playheadTimeObject);
-                        }
-                    } else if (!avDetection.video && !avDetection.audio) {
-                        if (isAudioFile) {
-                            var aTrack = findAvailableAudioTrack(sequence, playheadTimeObject, currentItem);
-                            if (aTrack) {
-                                aTrack.insertClip(currentItem, playheadTimeObject);
-                            }
-                        } else if (!isImage) {
-                            var vTrack = findAvailableVideoTrack(sequence, playheadTimeObject, currentItem);
-                            if (vTrack) {
-                                vTrack.insertClip(currentItem, playheadTimeObject);
-                            } else {
-                                var aTrack2 = findAvailableAudioTrack(sequence, playheadTimeObject, currentItem);
-                                if (aTrack2) {
-                                    aTrack2.insertClip(currentItem, playheadTimeObject);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 3. Organizar en subcarpetas inteligentes directamente en la raíz de DowP
-        for (var m = 0; m < newItems.length; m++) {
-            var itemToMove = newItems[m];
-            var type = "Video";
-            var av = detectAVviaXMP(itemToMove);
-
-            var mPath = "";
-            try { mPath = itemToMove.getMediaPath().toLowerCase(); } catch (e) { mPath = ""; }
-
-            var isImageFile = /\.(jpg|jpeg|png|gif|bmp|tiff|tif|svg|webp)$/i.test(mPath);
-            var isAudioExt = /\.(mp3|m4a|wav|flac|aac|ogg|opus|weba)$/i.test(mPath);
-
-            if (isImageFile) {
-                type = "Imágenes";
-            } else if (isAudioExt || (av.audio && !av.video)) {
-                type = "Audio";
-            } else if (av.video) {
-                type = "Video";
-            }
-
-            var subBin = getOrCreateSubBin(mainBin, type);
-            if (subBin && subBin !== itemToMove.parentBin) {
-                itemToMove.moveBin(subBin);
-            }
-        }
-
-        return "success";
+        // Pausa preventiva: al terminar una descarga, el archivo puede seguir ocupado
+        if (!ready) $.sleep(500);
+    } catch (e) {}
+    try {
+        return insist(function () {
+            return runImportJob(job, filePaths, addToTimeline, playheadTime, importImagesToTimeline);
+        });
     } catch (error) {
         return "Error en importForPremiere: " + error.toString();
     }
 }
 
-function findAvailableVideoTrack(sequence, playheadTimeObject, mediaItem) {
-    try {
-        var clipDuration = getClipDuration(mediaItem);
-        var clipEndTime = playheadTimeObject.seconds + clipDuration;
+// job recuerda lo ya hecho, para poder llamarla otra vez si algo la corta
+function runImportJob(job, filePaths, addToTimeline, playheadTime, importImagesToTimeline) {
+    var project = app.project;
+    if (!project) return "Error: No hay un proyecto abierto en Premiere Pro.";
 
-        for (var i = 0; i < sequence.videoTracks.numTracks; i++) {
-            var currentTrack = sequence.videoTracks[i];
-            var isRangeFree = true;
-            for (var j = 0; j < currentTrack.clips.numItems; j++) {
-                var currentClip = currentTrack.clips[j];
-                var EPSILON = 0.04; // Aumentado a 40ms (1 fotograma)
-                if (!(clipEndTime <= currentClip.start.seconds + EPSILON || playheadTimeObject.seconds >= currentClip.end.seconds - EPSILON)) {
-                    logToDowP("Colisión Video V" + (i + 1) + " con clip '" + currentClip.name + "'. (Playhead: " + playheadTimeObject.seconds + ", End: " + currentClip.end.seconds + ")", "info");
-                    isRangeFree = false;
-                    break;
-                }
-            }
-            if (isRangeFree) {
-                logToDowP("findAvailableVideoTrack: Asignando a pista V" + (i + 1), "info");
-                return currentTrack;
-            } else {
-                logToDowP("findAvailableVideoTrack: Pista V" + (i + 1) + " ocupada por colisión.", "info");
-            }
-        }
+    var newItems = importIntoBin(job, project, filePaths);
+    if (job.error) return job.error;
 
-        var qeSequence = qe.project.getActiveSequence();
-        if (qeSequence) {
-            var currentVideoTrackCount = sequence.videoTracks.numTracks;
-            qeSequence.addTracks(1, currentVideoTrackCount, 0, 0, 0);
-            app.project.activeSequence = app.project.activeSequence;
-            return sequence.videoTracks[currentVideoTrackCount];
+    var sequence = addToTimeline ? project.activeSequence : null;
+    if (sequence && !job.placed) {
+        var time = new Time();
+        time.seconds = playheadTime || 0;
+        var retrying = job.placing;
+        job.placing = true;
+        for (var n = 0; n < newItems.length; n++) {
+            if (retrying && isPlaced(newItems[n], time)) continue;
+            insertNewItem(job, sequence, time, newItems[n], importImagesToTimeline);
+            job.newIndex = undefined;
         }
-    } catch (e) {
-        return null;
+        job.placed = true;
     }
 
+    // Organizar en subcarpetas dentro de la de DowP
+    for (job.filed = job.filed || 0; job.filed < newItems.length; job.filed++) {
+        fileNewItem(job, newItems[job.filed]);
+    }
+    return "success";
+}
+
+// Importa a la carpeta de DowP y devuelve los elementos nuevos
+function importIntoBin(job, project, filePaths) {
+    if (job.items || job.error) return job.items || [];
+    if (!job.bin) {
+        var mainBinName = importBinName();
+        job.bin = findBin(project.rootItem, mainBinName) || createBinIn(project.rootItem, mainBinName);
+    }
+    if (!job.before) job.before = getItemUIDs(job.bin);
+
+    for (var attempt = 0; !newItemIn(job.bin, job.before); attempt++) {
+        if (attempt > 0) $.sleep(750 * attempt);
+        try {
+            project.importFiles(filePaths, true, job.bin, false);
+            break;
+        } catch (e) {
+            if (attempt === 2) { job.error = "Error: Premiere no pudo importar el archivo: " + e.toString(); break; }
+        }
+    }
+
+    var found = [];
+    for (var k = 0; k < job.bin.children.numItems; k++) {
+        var item = job.bin.children[k];
+        if (!job.before.hasOwnProperty(item.nodeId)) found.push(item);
+    }
+    // Si no puede con el archivo, Premiere avisa en una ventana suya y sigue como si nada
+    if (!found.length && !job.error) job.error = "Error: Premiere no importó el archivo.";
+    job.items = found;
+    return found;
+}
+
+// Coloca en la linea de tiempo un elemento recien importado
+function insertNewItem(job, sequence, time, item, importImagesToTimeline) {
+    var av = detectAVviaXMP(item);
+    var mediaPath = mediaPathOf(item);
+    var isAudioFile = /\.(mp3|m4a|wav|flac|aac|ogg|opus|weba)$/i.test(mediaPath);
+    var isImage = /\.(jpg|jpeg|png|gif|bmp|tiff|tif|svg|webp)$/i.test(mediaPath);
+
+    if (av.video && av.audio) {
+        handleMixedClipInsert(sequence, time, item, job);
+        return;
+    }
+    // Sin datos en el XMP decide la extension; una imagen sin datos no se coloca
+    if (!av.video && !av.audio && isImage) return;
+    if (av.video && isImage && !importImagesToTimeline) return;
+
+    var track = null;
+    if (!av.audio && !(isAudioFile && !av.video)) track = findAvailableVideoTrack(sequence, time, item);
+    if (!track && !av.video) track = findAvailableAudioTrack(sequence, time, item);
+    if (track) track.insertClip(item, time);
+}
+
+// Lo mueve a su subcarpeta: Video, Audio o Imágenes
+function fileNewItem(job, itemToMove) {
+    var type = "Video";
+    var av = detectAVviaXMP(itemToMove);
+    var mPath = mediaPathOf(itemToMove);
+
+    var isImageFile = /\.(jpg|jpeg|png|gif|bmp|tiff|tif|svg|webp)$/i.test(mPath);
+    var isAudioExt = /\.(mp3|m4a|wav|flac|aac|ogg|opus|weba)$/i.test(mPath);
+
+    if (isImageFile) {
+        type = "Imágenes";
+    } else if (isAudioExt || (av.audio && !av.video)) {
+        type = "Audio";
+    } else if (av.video) {
+        type = "Video";
+    }
+
+    var subBin = findBin(job.bin, type) || createBinIn(job.bin, type);
+    if (job.moving === job.filed && getItemUIDs(subBin).hasOwnProperty(itemToMove.nodeId)) return;
+    job.moving = job.filed;
+    itemToMove.moveBin(subBin);
+}
+
+function findAvailableVideoTrack(sequence, playheadTimeObject, mediaItem) {
+    var clipDuration = getClipDuration(mediaItem);
+    var clipEndTime = playheadTimeObject.seconds + clipDuration;
+
+    for (var i = 0; i < sequence.videoTracks.numTracks; i++) {
+        var currentTrack = sequence.videoTracks[i];
+        var isRangeFree = true;
+        for (var j = 0; j < currentTrack.clips.numItems; j++) {
+            var currentClip = currentTrack.clips[j];
+            var EPSILON = 0.04; // Aumentado a 40ms (1 fotograma)
+            if (!(clipEndTime <= currentClip.start.seconds + EPSILON || playheadTimeObject.seconds >= currentClip.end.seconds - EPSILON)) {
+                logToDowP("Colisión Video V" + (i + 1) + " con clip '" + currentClip.name + "'. (Playhead: " + playheadTimeObject.seconds + ", End: " + currentClip.end.seconds + ")", "info");
+                isRangeFree = false;
+                break;
+            }
+        }
+        if (isRangeFree) {
+            logToDowP("findAvailableVideoTrack: Asignando a pista V" + (i + 1), "info");
+            return currentTrack;
+        } else {
+            logToDowP("findAvailableVideoTrack: Pista V" + (i + 1) + " ocupada por colisión.", "info");
+        }
+    }
+
+    app.enableQE();
+    var qeSequence = qe.project.getActiveSequence();
+    if (qeSequence) {
+        var currentVideoTrackCount = sequence.videoTracks.numTracks;
+        qeSequence.addTracks(1, currentVideoTrackCount, 0, 0, 0);
+        app.project.activeSequence = app.project.activeSequence;
+        return sequence.videoTracks[currentVideoTrackCount];
+    }
     return null;
 }
 
 function findAvailableAVPairWithDuration(sequence, playheadTimeObject, durationSeconds) {
-    try {
-        var clipEndTime = playheadTimeObject.seconds + durationSeconds;
-        var numV = sequence.videoTracks.numTracks;
-        var numA = sequence.audioTracks.numTracks;
-        var maxPairs = Math.min(numV, numA);
+    var clipEndTime = playheadTimeObject.seconds + durationSeconds;
+    var numV = sequence.videoTracks.numTracks;
+    var numA = sequence.audioTracks.numTracks;
+    var maxPairs = Math.min(numV, numA);
 
-        for (var i = 0; i < maxPairs; i++) {
-            var vTrack = sequence.videoTracks[i];
-            var videoFree = true;
-            for (var j = 0; j < vTrack.clips.numItems; j++) {
-                var vClip = vTrack.clips[j];
+    for (var i = 0; i < maxPairs; i++) {
+        var vTrack = sequence.videoTracks[i];
+        var videoFree = true;
+        for (var j = 0; j < vTrack.clips.numItems; j++) {
+            var vClip = vTrack.clips[j];
+            var EPSILON = 0.04;
+            if (!(clipEndTime <= vClip.start.seconds + EPSILON || playheadTimeObject.seconds >= vClip.end.seconds - EPSILON)) {
+                logToDowP("findAVPairWD: Colisión V" + (i + 1) + " con '" + vClip.name + "' (ClipEnd:" + clipEndTime + " vs ClipStart:" + vClip.start.seconds + ", Playhead:" + playheadTimeObject.seconds + " vs ClipEnd:" + vClip.end.seconds + ")", "info");
+                videoFree = false;
+                break;
+            }
+        }
+        if (!videoFree) continue;
+
+        var aTrack = sequence.audioTracks[i];
+        var audioFree = true;
+        if (aTrack) {
+            for (var k = 0; k < aTrack.clips.numItems; k++) {
+                var aClip = aTrack.clips[k];
                 var EPSILON = 0.04;
-                if (!(clipEndTime <= vClip.start.seconds + EPSILON || playheadTimeObject.seconds >= vClip.end.seconds - EPSILON)) {
-                    logToDowP("findAVPairWD: Colisión V" + (i + 1) + " con '" + vClip.name + "' (ClipEnd:" + clipEndTime + " vs ClipStart:" + vClip.start.seconds + ", Playhead:" + playheadTimeObject.seconds + " vs ClipEnd:" + vClip.end.seconds + ")", "info");
-                    videoFree = false;
+                if (!(clipEndTime <= aClip.start.seconds + EPSILON || playheadTimeObject.seconds >= aClip.end.seconds - EPSILON)) {
+                    logToDowP("findAVPairWD: Colisión A" + (i + 1) + " con '" + aClip.name + "'", "info");
+                    audioFree = false;
                     break;
                 }
             }
-            if (!videoFree) continue;
-
-            var aTrack = sequence.audioTracks[i];
-            var audioFree = true;
-            if (aTrack) {
-                for (var k = 0; k < aTrack.clips.numItems; k++) {
-                    var aClip = aTrack.clips[k];
-                    var EPSILON = 0.04;
-                    if (!(clipEndTime <= aClip.start.seconds + EPSILON || playheadTimeObject.seconds >= aClip.end.seconds - EPSILON)) {
-                        logToDowP("findAVPairWD: Colisión A" + (i + 1) + " con '" + aClip.name + "'", "info");
-                        audioFree = false;
-                        break;
-                    }
-                }
-            }
-            if (audioFree) {
-                logToDowP("findAVPairWD: Par libre en V" + (i + 1) + "/A" + (i + 1), "info");
-                return i;
-            }
         }
-    } catch (e) {
-        logToDowP("findAVPairWD: Error - " + e.toString(), "error");
-        return -1;
+        if (audioFree) {
+            logToDowP("findAVPairWD: Par libre en V" + (i + 1) + "/A" + (i + 1), "info");
+            return i;
+        }
     }
     logToDowP("findAVPairWD: No se encontró par libre.", "info");
     return -1;
 }
 
-function findTrackContainingClipAt(sequence, playheadTimeObject) {
-    try {
-        var EPSILON = 0.04;
-        for (var i = sequence.videoTracks.numTracks - 1; i >= 0; i--) {
-            var track = sequence.videoTracks[i];
-            for (var j = 0; j < track.clips.numItems; j++) {
-                var clip = track.clips[j];
-                if (Math.abs(clip.start.seconds - playheadTimeObject.seconds) < EPSILON) {
-                    return i;
-                }
-            }
-        }
-    } catch (e) {}
-    return 0;
-}
-
 function detectNeededAudioTracks(projectItem) {
-    try {
-        var xmp = projectItem.getProjectMetadata() || "";
-        var m = xmp.match(/(\d+)\s*(?:canal(es)?|channels?)/i);
-        if (m && m[1]) {
-            var count = parseInt(m[1], 10);
-            if (!isNaN(count) && count > 0) {
-                return (count <= 2) ? 1 : Math.ceil(count / 2);
-            }
-        }
-        if (/stereo|estéreo|estereo/i.test(xmp)) return 1;
-        if (/mono/i.test(xmp)) return 1;
-        if (/5\.1|5.1/i.test(xmp)) return 1;
-    } catch (e) {
-    }
-    return 1;
+    var xmp = metadataOf(projectItem);
+    var m = xmp.match(/(\d+)\s*(?:canal(es)?|channels?)/i);
+    var count = m ? parseInt(m[1], 10) : 0;
+    return count > 2 ? Math.ceil(count / 2) : 1;
 }
 
 function findAvailableAVPair(sequence, playheadTimeObject, mediaItem) {
-    try {
-        var clipDuration = getClipDuration(mediaItem);
-        var clipEndTime = playheadTimeObject.seconds + clipDuration;
+    var clipDuration = getClipDuration(mediaItem);
+    var clipEndTime = playheadTimeObject.seconds + clipDuration;
 
-        var numV = sequence.videoTracks.numTracks;
-        var numA = sequence.audioTracks.numTracks;
-        var neededAudioTracks = detectNeededAudioTracks(mediaItem);
+    var numV = sequence.videoTracks.numTracks;
+    var numA = sequence.audioTracks.numTracks;
+    var neededAudioTracks = detectNeededAudioTracks(mediaItem);
 
-        var maxPairs = Math.min(numV, Math.max(0, numA - (neededAudioTracks - 1)));
+    var maxPairs = Math.min(numV, Math.max(0, numA - (neededAudioTracks - 1)));
 
-        for (var i = 0; i < maxPairs; i++) {
-            var vTrack = sequence.videoTracks[i];
-            var videoFree = true;
-            for (var j = 0; j < vTrack.clips.numItems; j++) {
-                var vClip = vTrack.clips[j];
-                var EPSILON = 0.04;
-                if (!(clipEndTime <= vClip.start.seconds + EPSILON || playheadTimeObject.seconds >= vClip.end.seconds - EPSILON)) {
-                    logToDowP("Colisión AV-Video V" + (i + 1) + " con clip '" + vClip.name + "'. (Playhead: " + playheadTimeObject.seconds + ", End: " + vClip.end.seconds + ")", "info");
-                    videoFree = false;
-                    break;
-                }
+    for (var i = 0; i < maxPairs; i++) {
+        var vTrack = sequence.videoTracks[i];
+        var videoFree = true;
+        for (var j = 0; j < vTrack.clips.numItems; j++) {
+            var vClip = vTrack.clips[j];
+            var EPSILON = 0.04;
+            if (!(clipEndTime <= vClip.start.seconds + EPSILON || playheadTimeObject.seconds >= vClip.end.seconds - EPSILON)) {
+                logToDowP("Colisión AV-Video V" + (i + 1) + " con clip '" + vClip.name + "'. (Playhead: " + playheadTimeObject.seconds + ", End: " + vClip.end.seconds + ")", "info");
+                videoFree = false;
+                break;
             }
-            if (!videoFree) continue;
+        }
+        if (!videoFree) continue;
 
-            var audioOk = true;
-            for (var aOff = 0; aOff < neededAudioTracks; aOff++) {
-                var ai = i + aOff;
-                var aTrack = sequence.audioTracks[ai];
-                if (!aTrack) {
+        var audioOk = true;
+        for (var aOff = 0; aOff < neededAudioTracks; aOff++) {
+            var ai = i + aOff;
+            var aTrack = sequence.audioTracks[ai];
+            if (!aTrack) {
+                audioOk = false;
+                break;
+            }
+            for (var k = 0; k < aTrack.clips.numItems; k++) {
+                var aClip = aTrack.clips[k];
+                var EPSILON = 0.04;
+                if (!(clipEndTime <= aClip.start.seconds + EPSILON || playheadTimeObject.seconds >= aClip.end.seconds - EPSILON)) {
+                    logToDowP("Colisión AV-Audio A" + (ai + 1) + " con clip '" + aClip.name + "'. (Playhead: " + playheadTimeObject.seconds + ", End: " + aClip.end.seconds + ")", "info");
                     audioOk = false;
                     break;
                 }
-                for (var k = 0; k < aTrack.clips.numItems; k++) {
-                    var aClip = aTrack.clips[k];
-                    var EPSILON = 0.04;
-                    if (!(clipEndTime <= aClip.start.seconds + EPSILON || playheadTimeObject.seconds >= aClip.end.seconds - EPSILON)) {
-                        logToDowP("Colisión AV-Audio A" + (ai + 1) + " con clip '" + aClip.name + "'. (Playhead: " + playheadTimeObject.seconds + ", End: " + aClip.end.seconds + ")", "info");
-                        audioOk = false;
-                        break;
-                    }
-                }
-                if (!audioOk) {
-                    logToDowP("findAvailableAVPair: Par AV (V" + (i + 1) + ") ocupado en pistas de audio.", "info");
-                    break;
-                }
             }
-            if (audioOk) {
-                logToDowP("findAvailableAVPair: Asignando par AV en V" + (i + 1), "info");
-                return i;
+            if (!audioOk) {
+                logToDowP("findAvailableAVPair: Par AV (V" + (i + 1) + ") ocupado en pistas de audio.", "info");
+                break;
             }
         }
-    } catch (e) {
-        logToDowP("findAvailableAVPair: Error interno - " + e.toString(), "error");
-        return -1;
+        if (audioOk) {
+            logToDowP("findAvailableAVPair: Asignando par AV en V" + (i + 1), "info");
+            return i;
+        }
     }
-
     logToDowP("findAvailableAVPair: No se encontró par libre, se crearán pistas.", "info");
     return -1;
 }
 
-function handleMixedClipInsert(sequence, playheadTimeObject, mediaItem) {
-    try {
-        var qeSequence = null;
-        try {
-            qeSequence = qe.project.getActiveSequence();
-        } catch (e) {
-            qeSequence = null;
-        }
-
-        var neededAudioTracks = detectNeededAudioTracks(mediaItem);
-        var freeIndex = findAvailableAVPair(sequence, playheadTimeObject, mediaItem);
-
-        if (freeIndex >= 0) {
-            sequence.videoTracks[freeIndex].insertClip(mediaItem, playheadTimeObject);
-            return;
-        }
-
+function handleMixedClipInsert(sequence, playheadTimeObject, mediaItem, job) {
+    var freeIndex = findAvailableAVPair(sequence, playheadTimeObject, mediaItem);
+    if (freeIndex < 0) {
+        // Se decide una vez: si el trabajo se repite, puede haber ya parte de las pistas nuevas
+        if (job.newIndex === undefined) job.newIndex = Math.max(sequence.videoTracks.numTracks, sequence.audioTracks.numTracks);
+        freeIndex = job.newIndex;
+        app.enableQE();
+        var qeSequence = qe.project.getActiveSequence();
         var numV = sequence.videoTracks.numTracks;
-        var numA = sequence.audioTracks.numTracks;
-        var desiredIndex = Math.max(numV, numA);
-
-        var needVideoToAdd = Math.max(0, (desiredIndex + 1) - numV);
-        var needAudioToAdd = Math.max(0, (desiredIndex + neededAudioTracks) - numA);
-
-        if (qeSequence) {
-            if (needVideoToAdd > 0) {
-                qeSequence.addTracks(needVideoToAdd, numV, 0, 0, 0);
-            }
-            if (needAudioToAdd > 0) {
-                var baseType = 1;
-                var currentAudioCount = sequence.audioTracks.numTracks;
-                qeSequence.addTracks(0, 0, needAudioToAdd, baseType, currentAudioCount);
-            }
-            app.project.activeSequence = app.project.activeSequence;
-        }
-
-        var newVIndex = Math.max(desiredIndex, sequence.videoTracks.numTracks - 1);
-        sequence.videoTracks[newVIndex].insertClip(mediaItem, playheadTimeObject);
-    } catch (e) {
+        if (numV <= freeIndex) qeSequence.addTracks(freeIndex + 1 - numV, numV, 0, 0, 0);
+        var numA = sequence.audioTracks.numTracks, needA = freeIndex + detectNeededAudioTracks(mediaItem);
+        if (numA < needA) qeSequence.addTracks(0, 0, needA - numA, 1, numA);
+        app.project.activeSequence = app.project.activeSequence;
     }
+    sequence.videoTracks[freeIndex].insertClip(mediaItem, playheadTimeObject);
 }
 
 function findAvailableAudioTrack(sequence, playheadTimeObject, mediaItem) {
-    try {
-        var clipDuration = getClipDuration(mediaItem);
-        var clipEndTime = playheadTimeObject.seconds + clipDuration;
+    var clipDuration = getClipDuration(mediaItem);
+    var clipEndTime = playheadTimeObject.seconds + clipDuration;
 
-        for (var i = 0; i < sequence.audioTracks.numTracks; i++) {
-            var currentTrack = sequence.audioTracks[i];
-            var isRangeFree = true;
-            for (var j = 0; j < currentTrack.clips.numItems; j++) {
-                var currentClip = currentTrack.clips[j];
-                var EPSILON = 0.04;
-                if (!(clipEndTime <= currentClip.start.seconds + EPSILON || playheadTimeObject.seconds >= currentClip.end.seconds - EPSILON)) {
-                    logToDowP("Colisión Audio A" + (i + 1) + " con clip '" + currentClip.name + "'. (Playhead: " + playheadTimeObject.seconds + ", End: " + currentClip.end.seconds + ")", "info");
-                    isRangeFree = false;
-                    break;
-                }
-            }
-            if (isRangeFree) {
-                logToDowP("findAvailableAudioTrack: Asignando a pista A" + (i + 1), "info");
-                return currentTrack;
-            } else {
-                logToDowP("findAvailableAudioTrack: Pista A" + (i + 1) + " ocupada por colisión.", "info");
+    for (var i = 0; i < sequence.audioTracks.numTracks; i++) {
+        var currentTrack = sequence.audioTracks[i];
+        var isRangeFree = true;
+        for (var j = 0; j < currentTrack.clips.numItems; j++) {
+            var currentClip = currentTrack.clips[j];
+            var EPSILON = 0.04;
+            if (!(clipEndTime <= currentClip.start.seconds + EPSILON || playheadTimeObject.seconds >= currentClip.end.seconds - EPSILON)) {
+                logToDowP("Colisión Audio A" + (i + 1) + " con clip '" + currentClip.name + "'. (Playhead: " + playheadTimeObject.seconds + ", End: " + currentClip.end.seconds + ")", "info");
+                isRangeFree = false;
+                break;
             }
         }
-
-        var qeSequence = qe.project.getActiveSequence();
-        if (qeSequence) {
-            var firstTrack = sequence.audioTracks[0];
-            var baseType = firstTrack.audioTrackType;
-
-            var audioTypeMap = {
-                "Mono": 0,
-                "Stereo": 1,
-                "5.1": 2,
-                "Adaptive": 3
-            };
-
-            var audioType = audioTypeMap[baseType] !== undefined ? audioTypeMap[baseType] : 1;
-
-            var vCount = sequence.videoTracks.numTracks;
-            var aCount = sequence.audioTracks.numTracks;
-
-            qeSequence.addTracks(0, vCount, 1, audioType, aCount);
-
-            return sequence.audioTracks[sequence.audioTracks.numTracks - 1];
+        if (isRangeFree) {
+            logToDowP("findAvailableAudioTrack: Asignando a pista A" + (i + 1), "info");
+            return currentTrack;
+        } else {
+            logToDowP("findAvailableAudioTrack: Pista A" + (i + 1) + " ocupada por colisión.", "info");
         }
-    } catch (e) {
-        return null;
     }
 
+    app.enableQE();
+    var qeSequence = qe.project.getActiveSequence();
+    if (qeSequence) {
+        var firstTrack = sequence.audioTracks[0];
+        var baseType = firstTrack.audioTrackType;
+
+        var audioTypeMap = {
+            "Mono": 0,
+            "Stereo": 1,
+            "5.1": 2,
+            "Adaptive": 3
+        };
+
+        var audioType = audioTypeMap[baseType] !== undefined ? audioTypeMap[baseType] : 1;
+
+        var vCount = sequence.videoTracks.numTracks;
+        var aCount = sequence.audioTracks.numTracks;
+
+        qeSequence.addTracks(0, vCount, 1, audioType, aCount);
+
+        return sequence.audioTracks[sequence.audioTracks.numTracks - 1];
+    }
     return null;
 }
 
@@ -1537,67 +1305,35 @@ function importForAfterEffects(filePaths, addToTimeline, playheadTime, importIma
 }
 
 function getClipDuration(mediaItem) {
-    try {
-        if (mediaItem.getOutPoint && mediaItem.getInPoint) {
-            return mediaItem.getOutPoint().seconds - mediaItem.getInPoint().seconds;
-        }
-        if (mediaItem.duration) {
-            return mediaItem.duration.seconds;
-        }
-        return 10.0;
-    } catch (e) {
-        return 10.0;
-    }
+    return orElse(10.0, function () { return mediaItem.getOutPoint().seconds - mediaItem.getInPoint().seconds; });
 }
 
 function getItemUIDs(bin) {
     var uids = {};
-    try {
-        for (var i = 0; i < bin.children.numItems; i++) {
-            uids[bin.children[i].nodeId] = true;
-        }
-    } catch (e) {
+    for (var i = 0; i < bin.children.numItems; i++) {
+        uids[bin.children[i].nodeId] = true;
     }
     return uids;
 }
 
-function detectAVviaXMP(projectItem) {
-    var hasVideo = false;
-    var hasAudio = false;
-
-    try {
-        var xmp = projectItem.getProjectMetadata();
-
-        if (xmp) {
-            if (xmp.indexOf("VideoInfo") !== -1 ||
-                xmp.indexOf("vcodec") !== -1 ||
-                xmp.indexOf("width") !== -1 ||
-                xmp.indexOf("height") !== -1) {
-                hasVideo = true;
-            }
-
-            if (xmp.indexOf("AudioInfo") !== -1 ||
-                xmp.indexOf("acodec") !== -1 ||
-                xmp.indexOf("channels") !== -1 ||
-                xmp.indexOf("audio") !== -1) {
-                hasAudio = true;
-            }
-
-            $.writeln("DEBUG detectAVviaXMP:");
-            $.writeln("  - hasVideo: " + hasVideo);
-            $.writeln("  - hasAudio: " + hasAudio);
-            $.writeln("  - XMP length: " + xmp.length);
-            if (xmp.length > 0 && xmp.length < 500) {
-                $.writeln("  - XMP content: " + xmp);
-            }
-        } else {
-            $.writeln("DEBUG: No XMP metadata found for " + projectItem.name);
-        }
-    } catch (e) {
-        $.writeln("ERROR in detectAVviaXMP: " + e.toString());
+function newItemIn(bin, uidsBefore) {
+    for (var i = 0; i < bin.children.numItems; i++) {
+        if (!uidsBefore.hasOwnProperty(bin.children[i].nodeId)) return bin.children[i];
     }
+    return null;
+}
 
-    return { video: hasVideo, audio: hasAudio };
+function metadataOf(projectItem) {
+    return orElse("", function () { return projectItem.getProjectMetadata(); }) || "";
+}
+
+function mediaPathOf(projectItem) {
+    return String(orElse("", function () { return projectItem.getMediaPath(); })).toLowerCase();
+}
+
+function detectAVviaXMP(projectItem) {
+    var xmp = metadataOf(projectItem);
+    return { video: /VideoInfo|vcodec|width|height/.test(xmp), audio: /AudioInfo|acodec|channels|audio/.test(xmp) };
 }
 
 function getConfigFilePath() {
@@ -2241,19 +1977,63 @@ function debugProjectSelection() {
     }
 }
 
-function getOrCreateSubBin(parentBin, binName) {
-    try {
-        if (!parentBin || !parentBin.children) return null;
-        for (var i = 0; i < parentBin.children.numItems; i++) {
-            var item = parentBin.children[i];
-            if (item.name === binName && item.type === ProjectItemType.BIN) {
-                return item;
+// Los eventos de otros paneles (app.bind) corren en medio de nuestro codigo, y si fallan, su error
+// sale en cualquier linea, haya hecho Premiere lo pedido o no. Por eso un trabajo se repite entero
+// hasta que termina: lo que vaya en insist() tiene que mirar que quedo hecho para no duplicarlo, y
+// las funciones que usa no deben callarse los errores.
+function insist(job) {
+    var failure = null;
+    for (var attempt = 1; ; attempt++) {
+        try {
+            if (attempt === 2) logToDowP("Se repite un paso (posible error de otro panel): " + failure, "warning");
+            return job();
+        } catch (e) {
+            failure = e; // nada mas aqui: otro error dentro del catch ya no se atraparia
+        }
+        if (attempt >= 20) throw failure;
+    }
+}
+
+// Para datos que Premiere puede no dar: fallback solo si falla tres veces seguidas
+function orElse(fallback, read) {
+    for (var attempt = 1; attempt <= 3; attempt++) {
+        try { return read(); } catch (e) {}
+    }
+    return fallback;
+}
+
+function findBin(parentBin, binName) {
+    for (var i = 0; i < parentBin.children.numItems; i++) {
+        var child = parentBin.children[i];
+        if (child.name === binName && child.type === ProjectItemType.BIN) return child;
+    }
+    return null;
+}
+
+function createBinIn(parentBin, binName) {
+    parentBin.createBin(binName);
+    return findBin(parentBin, binName);
+}
+
+// En que pista empieza un elemento en ese momento: { video, audio }, -1 en la que no este
+function placeOf(item, time) {
+    var sequence = app.project.activeSequence, all = [sequence.videoTracks, sequence.audioTracks];
+    for (var a = 0; a < all.length; a++) {
+        for (var t = 0; t < all[a].numTracks; t++) {
+            var clips = all[a][t].clips;
+            for (var i = 0; i < clips.numItems; i++) {
+                if (Math.abs(clips[i].start.seconds - time.seconds) < 0.04 &&
+                    clips[i].projectItem && clips[i].projectItem.nodeId === item.nodeId) {
+                    return { video: a === 0 ? t : -1, audio: a === 0 ? -1 : t };
+                }
             }
         }
-        return parentBin.createBin(binName);
-    } catch (e) {
-        return parentBin;
     }
+    return null;
+}
+
+function isPlaced(item, time) {
+    return placeOf(item, time) !== null;
 }
 
 function getOrCreateSubFolder(parentFolder, folderName) {
@@ -2272,3 +2052,29 @@ function getOrCreateSubFolder(parentFolder, folderName) {
         return parentFolder;
     }
 }
+
+$.global.DowPHost = {
+    getHostAppName: getHostAppName,
+    selectDowPExecutable: selectDowPExecutable,
+    executeDowP: executeDowP,
+    bindSequenceEvents: bindSequenceEvents,
+    getActiveTimelineInfo: getActiveTimelineInfo,
+    runJob: runJob,
+    importFiles: importFiles,
+    importSubclips: importSubclips,
+    saveConfig: saveConfig,
+    loadConfig: loadConfig,
+    loadAllConfig: loadAllConfig,
+    getProjectPlace: getProjectPlace,
+    chooseFolder: chooseFolder,
+    findDowPExecutable: findDowPExecutable,
+    getSelectionForDowP: getSelectionForDowP,
+    listEffectsForDowP: listEffectsForDowP,
+    countSelectedForDowP: countSelectedForDowP,
+    historyForDowP: historyForDowP,
+    exportSequenceForDowP: exportSequenceForDowP,
+    applyEffectForDowP: applyEffectForDowP,
+    applyTransitionForDowP: applyTransitionForDowP,
+    debugProjectSelection: debugProjectSelection
+};
+})();

@@ -1,5 +1,8 @@
 window.onload = function () {
     const csInterface = new CSInterface();
+    // extendscript.js publica sus funciones en DowPHost y no sueltas (ver alli el porque).
+    const evalHost = csInterface.evalScript.bind(csInterface);
+    csInterface.evalScript = (script, callback) => evalHost('$.global.DowPHost.' + script, callback);
     const CURRENT_EXTENSION_VERSION = "1.9.6-beta.2";
     const serverUrl = "http://127.0.0.1:7788";
     let thisAppName = "Desconocido";
@@ -617,7 +620,11 @@ window.onload = function () {
         let settled = false;
         const button = pasting ? btnPaste : btnLink;
         pulse(button, 'busy');
-        csInterface.evalScript(script, (result) => {
+        const job = `runJob("${Date.now()}", function () { return $.global.DowPHost.${script}; })`;
+        const run = (attempt) => csInterface.evalScript(job, (result) => {
+            // En Premiere, el error de otro panel puede cortar el script: se retoma donde iba
+            const cut = /^(EvalScript error|Error en importForPremiere|Error creando subclips en Premiere)/.test(result);
+            if (cut && thisAppIdentifier === 'premiere' && attempt < 4) { run(attempt + 1); return; }
             pulse(button, result === 'success' ? 'done' : 'fail');
             if (!settled) {
                 settled = true;
@@ -625,6 +632,7 @@ window.onload = function () {
             }
             callback(result);
         });
+        run(1);
     }
 
     function importFileToProject(filePackage) {
