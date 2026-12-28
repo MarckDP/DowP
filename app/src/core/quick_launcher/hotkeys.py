@@ -1,10 +1,13 @@
 """Atajo global editable. Windows: RegisterHotKey. macOS: RegisterEventHotKey (Carbon), que
-no pide permiso de Accesibilidad. Ninguno lee el teclado: el sistema avisa solo de esa
+no pide permiso de Accesibilidad. Linux: XGrabKey, solo en sesiones X11; en Wayland ningún programa puede poner uno
+por su cuenta, y se asigna en los ajustes del sistema (ver by_hand). Ninguno lee el teclado: el sistema avisa solo de esa
 combinación.
 
 Un atajo es {"mods": [...], "code": int, "key": "D"}. `code` es el código nativo de la tecla
 y los modificadores son los físicos: ctrl, alt, shift, win (Windows) o cmd (macOS)."""
 import ctypes
+import os
+import select
 import sys
 import threading
 import time
@@ -12,12 +15,12 @@ import time
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QObject, Qt, Signal
 from PySide6.QtGui import QKeySequence
 
-MAC = sys.platform == "darwin"
-DEFAULT = {"mods": ["ctrl", "alt"], "code": 2 if MAC else 0x44, "key": "D"}
+MAC, LINUX = sys.platform == "darwin", sys.platform.startswith("linux")
+DEFAULT = {"mods": ["ctrl", "alt"], "code": 2 if MAC else 0x64 if LINUX else 0x44, "key": "D"}  # en Linux, el keysym
 ORDER = ("ctrl", "alt", "shift", "cmd", "win")
 translate = QCoreApplication.translate  # con este nombre lo encuentra lupdate
 NAMES = {"ctrl": "Control", "alt": QT_TRANSLATE_NOOP("Launcher", "Opción"), "shift": QT_TRANSLATE_NOOP("Launcher", "Mayús"), "cmd": "Cmd"} if MAC else \
-        {"ctrl": "Ctrl", "alt": "Alt", "shift": QT_TRANSLATE_NOOP("Launcher", "Mayús"), "win": "Win"}
+        {"ctrl": "Ctrl", "alt": "Alt", "shift": QT_TRANSLATE_NOOP("Launcher", "Mayús"), "win": "Super" if LINUX else "Win"}
 MODIFIER_KEYS = {Qt.Key.Key_Control, Qt.Key.Key_Alt, Qt.Key.Key_Shift, Qt.Key.Key_Meta,
                  Qt.Key.Key_AltGr, Qt.Key.Key_CapsLock, Qt.Key.Key_unknown}
 
@@ -70,7 +73,7 @@ def problem(spec) -> str:
         return translate("Launcher", "Alt+F4 cierra ventanas. Prueba otro.")
     if not function_key and not (main and (len(spec["mods"]) >= 2 or qt == Qt.Key.Key_Space)):
         return translate("Launcher", "Usa dos modificadores, como Ctrl+Alt.")
-    if not MAC and {"ctrl", "alt"} <= set(spec["mods"]) and "win" not in spec["mods"]:
+    if os.name == "nt" and {"ctrl", "alt"} <= set(spec["mods"]) and "win" not in spec["mods"]:
         char = _altgr_char(spec["code"], "shift" in spec["mods"])
         if char:
             return translate("Launcher", "Con AltGr escribe «{}». Prueba otro.").format(char)
@@ -192,7 +195,128 @@ class _MacHotkey(QObject):
         self.set(None)
 
 
-GlobalHotkey = _MacHotkey if MAC else _WinHotkey
+class _XKey(ctypes.Structure):
+    _fields_ = [("type", ctypes.c_int), ("serial", ctypes.c_ulong), ("sent", ctypes.c_int), ("display", ctypes.c_void_p),
+                ("window", ctypes.c_ulong), ("root", ctypes.c_ulong), ("child", ctypes.c_ulong), ("time", ctypes.c_ulong),
+                ("at", ctypes.c_int * 4), ("state", ctypes.c_uint), ("keycode", ctypes.c_uint), ("same", ctypes.c_int)]
+
+
+class _XEvent(ctypes.Union):
+    _fields_ = [("type", ctypes.c_int), ("key", _XKey), ("pad", ctypes.c_long * 24)]
+
+
+def x11():
+    """libX11, o None si no hay servidor X."""
+    try:
+        x = ctypes.CDLL("libX11.so.6")
+    except OSError:
+        return None
+    p, ulong, integer = ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int
+    x.XOpenDisplay.argtypes, x.XOpenDisplay.restype = [ctypes.c_char_p], p
+    x.XDefaultRootWindow.argtypes, x.XDefaultRootWindow.restype = [p], ulong
+    x.XKeysymToKeycode.argtypes, x.XKeysymToKeycode.restype = [p, ulong], ctypes.c_ubyte
+    x.XGrabKey.argtypes = [p, integer, ctypes.c_uint, ulong, integer, integer, integer]
+    x.XUngrabKey.argtypes = [p, integer, ctypes.c_uint, ulong]
+    x.XkbSetDetectableAutoRepeat.argtypes = [p, integer, p]
+    x.XNextEvent.argtypes = [p, p]
+    x.XSync.argtypes = [p, integer]
+    x.XSetErrorHandler.argtypes, x.XSetErrorHandler.restype = [p], p
+    for name in ("XPending", "XConnectionNumber", "XCloseDisplay"):
+        getattr(x, name).argtypes = [p]
+    x.XQueryPointer.argtypes = [p, ulong] + [p] * 7
+    return x
+
+
+class _LinuxHotkey(QObject):
+    """Con su propia conexión al servidor X, en un hilo: Qt no deja pasar las teclas de la ventana raíz."""
+    pressed = Signal(float)
+    MODS = {"shift": 1, "ctrl": 4, "alt": 8, "win": 64}
+    LOCKS = (0, 2, 16, 18)  # Bloq Mayús y Bloq Num cuentan como modificadores
+
+    def __init__(self):
+        super().__init__()
+        self._x = None if by_hand() else x11()
+        self._display = self._x and self._x.XOpenDisplay(None)
+        self._order, self._ok, self._done, self._thread = None, False, threading.Event(), None
+        if self._display:
+            self._read, self._write = os.pipe()
+            self._thread = threading.Thread(target=self._run, daemon=True)
+            self._thread.start()
+
+    def _run(self):
+        x, display, grabbed, held = self._x, self._display, None, False
+        root, event = x.XDefaultRootWindow(display), _XEvent()
+        x.XkbSetDetectableAutoRepeat(display, 1, None)  # si no, mantenerla pulsada serían muchas pulsaciones
+        while True:
+            while x.XPending(display):
+                x.XNextEvent(display, ctypes.byref(event))
+                if event.type == 2 and not held:
+                    held = True
+                    self.pressed.emit(time.perf_counter())
+                elif event.type == 3:
+                    held = False
+            if self._read not in select.select([x.XConnectionNumber(display), self._read], [], [])[0]:
+                continue
+            order = os.read(self._read, 1)
+            for lock in self.LOCKS if grabbed else ():
+                x.XUngrabKey(display, grabbed[0], grabbed[1] | lock, root)
+            x.XSync(display, 0)
+            grabbed, held, self._ok = None, False, False
+            if order == b"q":
+                x.XCloseDisplay(display)
+                self._done.set()
+                return
+            if self._order:
+                grabbed = (x.XKeysymToKeycode(display, self._order["code"]), sum(self.MODS.get(m, 0) for m in self._order["mods"]))
+                self._ok = bool(grabbed[0]) and self._grab(root, *grabbed)
+            self._done.set()
+
+    def _grab(self, root, code, mods) -> bool:
+        """Si ya la tiene otro programa, X lo dice con un error, que sin esto cerraría el lanzador."""
+        failed = []
+        handler = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)(lambda *_: failed.append(1) or 0)
+        before = self._x.XSetErrorHandler(ctypes.cast(handler, ctypes.c_void_p))
+        for lock in self.LOCKS:
+            self._x.XGrabKey(self._display, code, mods | lock, root, 0, 1, 1)
+        self._x.XSync(self._display, 0)
+        self._x.XSetErrorHandler(before)
+        return not failed
+
+    def _tell(self, order):
+        self._done.clear()
+        os.write(self._write, order)
+        self._done.wait(3)
+
+    def set(self, spec) -> bool:
+        if not self._thread:
+            return False
+        self._order = spec
+        self._tell(b"s")
+        return self._ok
+
+    def simulate(self):
+        self.pressed.emit(time.perf_counter())
+
+    def stop(self):
+        if self._thread:
+            self._tell(b"q")
+            self._thread.join(2)
+            self._thread = None
+            os.close(self._read)
+            os.close(self._write)
+
+
+def by_hand() -> bool:
+    """Si el atajo solo se puede asignar en los ajustes del sistema: en Linux con Wayland."""
+    return LINUX and (os.environ.get("XDG_SESSION_TYPE") == "wayland" or bool(os.environ.get("WAYLAND_DISPLAY")))
+
+
+def how_by_hand() -> str:
+    from core.quick_launcher import control
+    return translate("Launcher", "En este escritorio el atajo se asigna en los ajustes de teclado del sistema, con este comando: {}").format(control._exe())
+
+
+GlobalHotkey = _MacHotkey if MAC else _LinuxHotkey if LINUX else _WinHotkey
 
 
 def is_free(spec) -> bool:

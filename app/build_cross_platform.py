@@ -277,10 +277,11 @@ def build_quick_launcher(dist_root, work_root):
     import filecmp
     import shutil
 
-    exe_name = f"{LAUNCHER_NAME}.exe"
+    exe_name = f"{LAUNCHER_NAME}.exe" if IS_WINDOWS else LAUNCHER_NAME
     print(f"\nCompilando {exe_name} (lanzador)...")
     work = os.path.join(work_root, "quick_launcher")
-    os.environ["DOWP_QUICK_VERSION_FILE"] = write_windows_version_file(
+    if IS_WINDOWS:
+        os.environ["DOWP_QUICK_VERSION_FILE"] = write_windows_version_file(
         os.path.join(work, "version_info.txt"), APP_VERSION,
         "DowP Quick", LAUNCHER_NAME, exe_name)
     PyInstaller.__main__.run([
@@ -545,11 +546,10 @@ if os.path.exists(final_target):
     # macOS se actualiza con el .dmg: su bundle no lleva helper.
     if not IS_MACOS:
         build_updater_helper(helper_dist_root, BUILD_DIR)
-    # En Linux no hay lanzador: ni atajo global ni Premiere.
-    if IS_WINDOWS:
-        build_quick_launcher(helper_dist_root, BUILD_DIR)
-    elif IS_MACOS:
+    if IS_MACOS:
         build_quick_launcher_mac(final_target, BUILD_DIR)
+    else:
+        build_quick_launcher(helper_dist_root, BUILD_DIR)
 
     # Firmar SIEMPRE despues de que el helper ya este dentro del bundle: la
     # firma del .app cubre todo su contenido, incluido el helper.

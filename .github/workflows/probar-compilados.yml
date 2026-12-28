@@ -53,7 +53,8 @@ jobs:
           sudo apt-get install -y libegl1 libgl1 libdbus-1-3 libnss3 libpulse-mainloop-glib0 \
             libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
             libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xfixes0 \
-            libxcb-xinerama0 libva2 libva-drm2 libva-x11-2
+            libxcb-xinerama0 libva2 libva-drm2 libva-x11-2 \
+            xvfb openbox xdotool imagemagick desktop-file-utils
 
       - name: Instalar dependencias
         run: |
@@ -93,11 +94,14 @@ jobs:
           retention-days: 5
 
       - name: Probar
-        env:
-          QT_QPA_PLATFORM: ${{ runner.os == 'Linux' && 'offscreen' || '' }}
+        # Linux, en una pantalla virtual con su gestor de ventanas: asi se ven y se pulsa el atajo de verdad.
         run: |
-          [ -n "$QT_QPA_PLATFORM" ] || unset QT_QPA_PLATFORM
-          python tools/ci/probar_compilado.py ${{ matrix.dowp }} resultados
+          PRUEBA="python tools/ci/probar_compilado.py ${{ matrix.dowp }} resultados"
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -s "-screen 0 1920x1080x24" dbus-run-session -- bash -c "openbox & sleep 2; $PRUEBA"
+          else
+            $PRUEBA
+          fi
 
       - name: Guardar capturas y registros
         if: always()

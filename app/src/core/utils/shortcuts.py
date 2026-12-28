@@ -212,7 +212,7 @@ def set_hotkey(spec: dict) -> str:
     """Cambia el atajo global del lanzador. Devuelve el motivo si no se puede, o ""."""
     current = launcher_settings.load_hotkey()
     if hotkeys.portable(spec) != hotkeys.portable(current):
-        reason = hotkeys.problem(spec)
+        reason = hotkeys.how_by_hand() if hotkeys.by_hand() else hotkeys.problem(spec)
         if reason:
             return reason
         if not hotkeys.is_free(spec):
@@ -222,6 +222,12 @@ def set_hotkey(spec: dict) -> str:
         tell_launcher()
         registry.changed.emit("launcher.open")
     return ""
+
+
+def applies(action_id: str) -> bool:
+    """Si esa acción sirve en este sistema: las de Premiere, en Linux no."""
+    from core.quick_launcher import selection
+    return selection.ADOBE or action_id not in ("launcher.only", "launcher.alone")
 
 
 def find_conflict(section: str, key: str, exclude_id: str | None = None) -> str | None:

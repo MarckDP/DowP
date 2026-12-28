@@ -215,7 +215,7 @@ class ShortcutsPage(QWidget):
             lbl.setObjectName("settingsSectionTitle")
             layout.addWidget(lbl)
             for act in shortcuts.ACTIONS:
-                if act.section == section_id:
+                if act.section == section_id and shortcuts.applies(act.id):
                     row = ShortcutRow(act, self)
                     self._rows.append(row)
                     layout.addWidget(row)

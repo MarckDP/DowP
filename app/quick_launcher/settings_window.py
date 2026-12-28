@@ -8,7 +8,7 @@ from PySide6.QtGui import QColor, QKeySequence, QPainter, QPen
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton,
                                QStackedWidget, QVBoxLayout, QWidget)
 
-from core.quick_launcher import hotkeys, settings, startup
+from core.quick_launcher import hotkeys, selection, settings, startup
 from core.utils import shortcuts
 
 from actions_page import ActionsPage
@@ -209,7 +209,7 @@ class SettingsWindow(QWidget):
         grid.setColumnStretch(0, 1)
         grid.setHorizontalSpacing(6)
         grid.setVerticalSpacing(5)
-        mine = [a for a in shortcuts.ACTIONS if a.section == shortcuts.SECTION_LAUNCHER]
+        mine = [a for a in shortcuts.ACTIONS if a.section == shortcuts.SECTION_LAUNCHER and shortcuts.applies(a.id)]
         editable = [a for a in mine if a.editable]
         grid.addWidget(self._heading(translate("Launcher", "Atajos")), 0, 0, 1, 4)
         for row, action in enumerate(editable, 1):
@@ -237,6 +237,9 @@ class SettingsWindow(QWidget):
         self.actions = ActionsPage(bar, key, self._button, icon, tinted)
         self._pages.addWidget(self.actions)
         self.tabs[0].click()
+        if not selection.ADOBE:
+            for widget in (self.tabs[1], effects, self._crossing, self._factory):
+                widget.hide()
         shortcuts.registry.changed.connect(self.refresh)
         self.refresh()
 
@@ -291,7 +294,7 @@ class SettingsWindow(QWidget):
         self._rows.append((action, keys, reset))
 
     def _help(self):
-        self._note.setText(translate("Launcher", "Clic en una tecla para cambiarla · Retroceso la quita · Esc cancela"))
+        self._note.setText(hotkeys.how_by_hand() if hotkeys.by_hand() else translate("Launcher", "Clic en una tecla para cambiarla · Retroceso la quita · Esc cancela"))
 
     def _say(self, problem):
         self._note.setText(problem) if problem else self._help()

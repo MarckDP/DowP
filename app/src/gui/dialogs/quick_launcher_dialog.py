@@ -232,6 +232,10 @@ class QuickLauncherDialog(QDialog):
         if not opened:
             self._say(self.tr("No se pudo abrir"), self.tr("Vuelve a intentarlo en Ajustes > General."), self.tr("Cerrar"))
             return
+        if hotkeys.by_hand():
+            self.scene.set_stage("done")
+            self._say(self.tr("Falta el atajo"), hotkeys.how_by_hand(), self.tr("Entendido"))
+            return
         self.scene.set_stage("try")
         self._look.start()
         set_button_variant(self.activate, "secondary")

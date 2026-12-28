@@ -29,8 +29,8 @@ def _exe() -> str:
 
 
 def is_shipped() -> bool:
-    """Si este DowP trae el lanzador. Desde el código, siempre; en Linux no hay."""
-    return not sys.platform.startswith("linux") and (not getattr(sys, "frozen", False) or os.path.isfile(_exe()))
+    """Si este DowP trae el lanzador. Desde el código, siempre."""
+    return not getattr(sys, "frozen", False) or os.path.isfile(_exe())
 
 
 def connect(order: dict) -> QLocalSocket | None:

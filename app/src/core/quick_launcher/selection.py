@@ -7,6 +7,7 @@ import sys
 import threading
 
 MAC = sys.platform == "darwin"
+ADOBE = MAC or os.name == "nt"  # en Linux no hay Premiere: ni sus efectos, ni acciones, ni curvas
 
 
 def grab(late, wait=0.15) -> list:
@@ -74,7 +75,21 @@ def button_down() -> bool:
         graphics = ctypes.CDLL("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
         graphics.CGEventSourceButtonState.restype = ctypes.c_bool
         return graphics.CGEventSourceButtonState(0, 0)
-    return False
+    return _x11_button()
+
+
+def _x11_button() -> bool:
+    from core.quick_launcher.hotkeys import x11
+    x = x11()
+    display = x and x.XOpenDisplay(None)
+    if not display:
+        return False
+    try:
+        skip, state = (ctypes.c_ulong * 6)(), ctypes.c_uint()
+        x.XQueryPointer(display, x.XDefaultRootWindow(display), *[ctypes.byref(skip, i * ctypes.sizeof(ctypes.c_ulong)) for i in range(6)], ctypes.byref(state))
+        return bool(state.value & 0x100)
+    finally:
+        x.XCloseDisplay(display)
 
 
 def come_forward(window) -> None:

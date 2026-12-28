@@ -1,4 +1,4 @@
-"""El lanzador de DowP (Windows y macOS). Ver LEEME.txt.
+"""El lanzador de DowP. Ver LEEME.txt.
 
 Descarga enlaces con el motor de DowP en un proceso aparte (downloads.py y
 DowP --quick-worker) y busca en los medios del usuario (media.py). Solo LEE la configuración
@@ -26,6 +26,8 @@ FROZEN = getattr(sys, "frozen", False)
 HERE = os.path.dirname(os.path.abspath(sys.executable if FROZEN else __file__))
 if not FROZEN:
     sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "src")))
+if sys.platform.startswith("linux"):  # en Wayland una ventana no puede colocarse ni quedarse encima; por XWayland, sí
+    os.environ.setdefault("QT_QPA_PLATFORM", "xcb;wayland")
 
 from core.updater.guard import leave_if_updating
 leave_if_updating()  # antes de Qt: con DowP a medio actualizar no cargaría
@@ -2559,9 +2561,9 @@ class QuickWindow(QWidget):
 
 
 def memory_mb() -> dict:
-    if hotkeys.MAC:
+    if os.name != "nt":
         import resource
-        return {"pico_residente_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20, 1)}
+        return {"pico_residente_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (2**20 if hotkeys.MAC else 2**10), 1)}
     from ctypes import wintypes
 
     class Counters(ctypes.Structure):
@@ -2730,6 +2732,8 @@ def main() -> int:
         pass  # se abre solo (con el sistema, con DowP o tras actualizar): no hay nada que contar
     elif hotkey_ok:
         tray.showMessage(translate("Launcher", "DowP rápido"), translate("Launcher", "Pulsa {} para abrirlo.").format(hotkeys.label(spec)), icon, 4000)
+    elif hotkeys.by_hand():
+        tray.showMessage(translate("Launcher", "DowP rápido"), hotkeys.how_by_hand(), icon, 10000)
     else:
         tray.showMessage(translate("Launcher", "DowP rápido"), translate("Launcher", "{} ya lo usa otro programa. Ábrelo desde este icono.").format(hotkeys.label(spec)), icon, 6000)
 

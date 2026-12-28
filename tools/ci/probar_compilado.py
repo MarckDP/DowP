@@ -44,7 +44,7 @@ if WINDOWS:
 elif MAC:
     launcher = os.path.join(os.path.dirname(os.path.dirname(dowp)), "Helpers", "DowP Quick.app", "Contents", "MacOS", "DowP_Quick")
 else:
-    launcher = ""  # en Linux no hay
+    launcher = os.path.join(os.path.dirname(dowp), "DowP_Quick")
 failed = []
 
 
@@ -62,6 +62,8 @@ def shot(name):
         elif WINDOWS:
             from PIL import ImageGrab
             ImageGrab.grab().save(path)
+        else:
+            subprocess.run(["import", "-window", "root", path], check=False, timeout=30)
     except Exception as e:
         print("sin captura:", repr(e), flush=True)
 
@@ -158,7 +160,13 @@ def window():
             check("lanzador: arranca y contesta", bool(answer), str(answer or f"codigo {process.poll()}"))
             if not answer:
                 return
-            check("lanzador: orden de mostrarse", control.tell({"show": True}))
+            if WINDOWS or MAC:
+                check("lanzador: orden de mostrarse", control.tell({"show": True}))
+            else:  # aqui se puede pulsar de verdad, con xdotool
+                other = hotkeys.GlobalHotkey()
+                check("atajo global: se nota que ya lo tiene otro", not other.set(hotkeys.DEFAULT))
+                other.stop()
+                subprocess.run(["xdotool", "key", "ctrl+alt+d"], check=True)
             time.sleep(4)
             shot("lanzador")
             state = control.ask({"status": True}) or {}
@@ -177,13 +185,13 @@ def hotkey():
 
 
 def with_system():
-    """El inicio con el sistema en Mac, con el archivo que escribiria el DowP compilado."""
+    """El inicio con el sistema en Mac y Linux, con el archivo que escribiria el DowP compilado."""
     before, sys.executable = sys.executable, dowp
     try:
         check("inicio: DowP encuentra su lanzador", control._exe() == launcher and os.path.isfile(launcher), control._exe())
         startup.set_with_system(True)
-        lint = subprocess.run(["plutil", "-lint", startup._agent()], capture_output=True, text=True)
-        check("inicio: el archivo de LaunchAgents es valido", lint.returncode == 0 and startup._agent_exe() == launcher, lint.stdout.strip())
+        lint = subprocess.run([*(["plutil", "-lint"] if MAC else ["desktop-file-validate"]), startup._agent()], capture_output=True, text=True)
+        check("inicio: el archivo que lo abre es valido", lint.returncode == 0 and startup._agent_exe() == launcher, lint.stdout.strip())
         startup.set_with_system(False)
         check("inicio: se quita", not startup.with_system() and not os.path.exists(startup._agent()))
     finally:
@@ -298,9 +306,11 @@ def link():
             stop(process)
 
 
-steps = [prepare, opens, engine]
-if launcher:
-    steps += [window, hotkey, presets, link] + ([with_system] if MAC else [])
+steps = [prepare, opens, engine, window, hotkey]
+if WINDOWS or MAC:  # en Linux no hay Premiere
+    steps += [presets, link]
+if not WINDOWS:
+    steps += [with_system]
 for step in steps:
     try:
         step()
