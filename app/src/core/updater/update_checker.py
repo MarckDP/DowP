@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 
 from core.version import APP_VERSION, MIN_UPDATABLE_VERSION
 from core.updater.hash_tree import hash_tree
-from core.updater.platform_key import get_platform_key
+from core.updater.platform_key import get_platform_key, manifest_key
 
 SUPPORTED_FORMAT = 2
 
@@ -108,7 +108,7 @@ def compute_diff(manifest: dict, install_dir: str | None = None,
     # firma, y reemplazarlo archivo por archivo lo rompe. Linux lo usa si la version
     # no trae sus chunks. Windows sigue exigiendo que su plataforma este publicada.
     installer_only = platform_key.startswith("macos")
-    plat_data = None if installer_only else manifest.get("platforms", {}).get(platform_key)
+    plat_data = None if installer_only else manifest.get("platforms", {}).get(manifest_key(platform_key))
     if installer_only or (plat_data is None and platform_key.startswith("linux")):
         return UpdateInfo(
             available=True, must_full_install=True,

@@ -116,8 +116,6 @@ def set_with_system(on: bool) -> bool:
 def _open(*args) -> bool:
     from core.updater.launcher import spawn_detached
     try:
-        if _LINUX and not os.access(control._exe(), os.X_OK):
-            os.chmod(control._exe(), 0o755)  # la actualización por partes no conserva el permiso
         spawn_detached(control._exe(), list(args))
         return True
     except (OSError, subprocess.SubprocessError) as e:

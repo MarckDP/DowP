@@ -95,15 +95,21 @@ def main() -> int:
 
     logger.info(f"Updater helper: relanzando {relaunch_exe}...")
     window.opening()
-    new_pid = launcher.spawn_detached(relaunch_exe, [])
-    seen = wait_startup(new_pid, window, STARTUP_CHECK_SECONDS)
+    try:
+        new_pid = launcher.spawn_detached(relaunch_exe, [])
+    except OSError as e:
+        logger.error(f"Updater helper: no se pudo abrir {relaunch_exe}: {e}")
+        if not applied:
+            return 1
+        new_pid = 0
+    seen = bool(new_pid) and wait_startup(new_pid, window, STARTUP_CHECK_SECONDS)
 
     if applied:
-        broken = launcher.shows_startup_error(new_pid)
+        broken = bool(new_pid) and launcher.shows_startup_error(new_pid)
         if broken:
             os.kill(new_pid, signal.SIGTERM)  # si no, sus archivos no se pueden devolver a su sitio
             launcher.wait_for_pid_exit(new_pid, timeout=10)
-        if not broken and launcher.is_process_alive(new_pid):
+        if new_pid and not broken and launcher.is_process_alive(new_pid):
             logger.info("Updater helper: la nueva version sigue viva -- swap confirmado.")
             swap_executor.purge_backups(state_dir)
             swap_executor.purge_staging(journal)

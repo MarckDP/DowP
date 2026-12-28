@@ -306,7 +306,102 @@ def link():
             stop(process)
 
 
+def updates():
+    """Una actualizacion por partes de verdad, sobre una copia: con la version buena, y con una que no abre."""
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    from types import SimpleNamespace
+    sys.path.insert(0, os.path.join(REPO, "tools", "updater"))
+    import objectstore
+    from core.updater import downloader, journal, launcher as swap
+    from core.updater.hash_tree import hash_file
+    folder = os.path.join(results, "actualizar")
+    installed, state, staging, chunks = (os.path.join(folder, n) for n in ("DowP", "estado", "update_staging", "partes"))
+    shutil.copytree(os.path.dirname(dowp), installed, symlinks=True)
+    exe, quick = os.path.join(installed, os.path.basename(dowp)), os.path.join(installed, os.path.basename(launcher))
+    with open(exe, "ab") as f:  # la version instalada es otra, y aun no trae el lanzador
+        f.write(b"\0")
+    old = hash_file(exe)
+    os.remove(quick)
+    os.makedirs(chunks)
+
+    class Quiet(SimpleHTTPRequestHandler):
+        def __init__(self, *args):
+            super().__init__(*args, directory=chunks)
+
+        def log_message(self, *args):
+            pass
+
+    def running():
+        if WINDOWS:
+            return [pid for pid, path in swap._processes_in(installed) if path.lower() == exe.lower()]
+        found = []
+        for pid in filter(str.isdigit, os.listdir("/proc")):
+            try:
+                if os.readlink(f"/proc/{pid}/exe") == exe:
+                    found.append(int(pid))
+            except OSError:
+                pass
+        return found
+
+    def stop():
+        for pid in running():
+            try:
+                os.kill(pid, 9)
+            except OSError:
+                pass
+        time.sleep(1)
+
+    def update(number, files):
+        """files: {ruta en la instalacion: archivo nuevo}. -> como quedo el journal (None = confirmado)"""
+        hashes = {rel: hash_file(path) for rel, path in files.items()}
+        path, size = objectstore.stage_chunk({hashes[rel]: files[rel] for rel in files}, str(number) * 64, chunks)
+        info = SimpleNamespace(
+            files_to_download={rel: {"hash": hashes[rel], "size": 0, "chunk": "a"} for rel in files},
+            chunks_to_download={"a": {"url": f"http://127.0.0.1:{server.server_port}/{os.path.basename(path)}", "compressed_size": size}},
+            extra_local_files=[], remote_version="99.0.0")
+        check("actualizar: descarga las partes", downloader.download_update(info, staging).ok)
+        journal.write_journal(journal.build_journal(info, installed, staging, state, exe), state)
+        ended = subprocess.Popen([sys.executable, "-c", ""])
+        ended.wait()
+        swap.hand_off_to_helper(state, installed, ended.pid, exe)
+        end = time.monotonic() + 90
+        while time.monotonic() < end:
+            time.sleep(1)
+            try:
+                left = journal.read_journal(state)
+            except (OSError, ValueError):
+                continue
+            if left is None or left["status"] == journal.STATUS_ROLLED_BACK:
+                break
+        time.sleep(5)
+        return left and left["status"]
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Quiet)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        good = {os.path.basename(dowp): dowp, os.path.basename(launcher): launcher}
+        status = update(1, good)
+        check("actualizar: la version nueva se confirma", status is None, status)
+        check("actualizar: queda la nueva, y se puede abrir",
+              all(hash_file(p) == hash_file(o) and os.access(p, os.X_OK) for p, o in ((exe, dowp), (quick, launcher))))
+        check("actualizar: DowP se abre solo", bool(running()))
+        stop()
+        broken = os.path.join(folder, "roto")
+        with open(broken, "wb") as f:
+            f.write(b"roto" if WINDOWS else b"#!/bin/sh\nexit 1\n")
+        status = update(2, {os.path.basename(dowp): broken})
+        check("actualizar: si la nueva no abre, vuelve la anterior", status == journal.STATUS_ROLLED_BACK
+              and hash_file(exe) == hash_file(dowp) != old and os.access(exe, os.X_OK), status)
+        check("actualizar: y la anterior se abre", bool(running()))
+    finally:
+        stop()
+        server.shutdown()
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 steps = [prepare, opens, engine, window, hotkey]
+if not MAC:  # en Mac se actualiza con el .dmg
+    steps += [updates]
 if WINDOWS or MAC:  # en Linux no hay Premiere
     steps += [presets, link]
 if not WINDOWS:

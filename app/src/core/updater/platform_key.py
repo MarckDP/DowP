@@ -24,3 +24,9 @@ def get_platform_key() -> str:
         return "linux-arm64" if is_arm else "linux-x64"
 
     raise RuntimeError(f"Sistema operativo no soportado por el updater: {system}")
+
+
+def manifest_key(platform_key: str) -> str:
+    """Con que nombre va esa plataforma en el manifiesto. Linux cambio de nombre a proposito: hasta la 1.9.6-beta.1
+    el actualizador dejaba DowP sin permiso de ejecucion. Esas versiones no encuentran su nombre y ofrecen el .tar.gz."""
+    return "linux-x64-2" if platform_key == "linux-x64" else platform_key

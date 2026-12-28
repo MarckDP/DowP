@@ -64,6 +64,11 @@ def is_process_alive(pid: int) -> bool:
             ctypes.windll.kernel32.CloseHandle(handle)
 
     try:
+        if os.waitpid(pid, os.WNOHANG)[0] == pid:  # lo lanzamos nosotros y ya termino: sin esto seguiria "vivo"
+            return False
+    except ChildProcessError:
+        pass
+    try:
         os.kill(pid, 0)
         return True
     except ProcessLookupError:

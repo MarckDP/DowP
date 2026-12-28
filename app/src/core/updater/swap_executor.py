@@ -55,9 +55,19 @@ def _move(source: str, dest: str) -> None:
     shutil.move(source, dest)  # ultimo intento: si sigue bloqueado, que llegue a quien llama
 
 
+def _make_executable(path: str) -> None:
+    """El staging se escribe sin permiso de ejecucion: en Linux, DowP no podria abrirse tras actualizar."""
+    if os.name == "nt":
+        return
+    with open(path, "rb") as f:
+        start = f.read(4)
+    if start == b"\x7fELF" or start[:2] == b"#!":
+        os.chmod(path, 0o755)
+
+
 def _move_to_backup(dest: str, backup: str) -> None:
     os.makedirs(os.path.dirname(backup), exist_ok=True)
-    if os.path.exists(backup):
+    if os.path.lexists(backup):
         os.remove(backup)  # backup de un intento anterior a medias
     _move(dest, backup)
 
@@ -68,7 +78,7 @@ def _apply_one(op: dict, install_dir: str) -> None:
     archivo nuevo, hash que no coincide), rollback_journal igual sabe que el
     original quedo en backup y lo restaura."""
     dest = os.path.join(install_dir, op["relpath"].replace("/", os.sep))
-    has_backup = os.path.exists(op["backup"])
+    has_backup = os.path.lexists(op["backup"])  # lexists: en Linux puede ser un enlace, que aqui no apunta a nada
 
     if op["action"] == "replace":
         if os.path.exists(dest) and hash_file(dest) == op["hash"]:
@@ -80,7 +90,7 @@ def _apply_one(op: dict, install_dir: str) -> None:
             else:
                 op["result"] = RESULT_NOOP if op.get("existed", True) else RESULT_CREATED
             return
-        if os.path.exists(dest):
+        if os.path.lexists(dest):
             _move_to_backup(dest, op["backup"])
             op["result"] = RESULT_REPLACED
         elif has_backup:
@@ -88,13 +98,14 @@ def _apply_one(op: dict, install_dir: str) -> None:
         else:
             op["result"] = RESULT_CREATED
         os.makedirs(os.path.dirname(dest), exist_ok=True)
+        _make_executable(op["source"])
         _move(op["source"], dest)
         if hash_file(dest) != op["hash"]:
             raise SwapError(f"Hash no coincide tras colocar {op['relpath']}")
         return
 
     # action == "delete"
-    if os.path.exists(dest):
+    if os.path.lexists(dest):
         _move_to_backup(dest, op["backup"])
         op["result"] = RESULT_DELETED
     elif has_backup:
@@ -110,7 +121,7 @@ def apply_journal(journal: dict, state_dir: str, progress=None) -> None:
     for op in journal["operations"]:
         if not op["done"] and "existed" not in op:
             dest = os.path.join(install_dir, op["relpath"].replace("/", os.sep))
-            op["existed"] = os.path.exists(dest) or os.path.exists(op["backup"])
+            op["existed"] = os.path.lexists(dest) or os.path.lexists(op["backup"])
 
     journal["status"] = STATUS_SWAPPING
     write_journal(journal, state_dir)
@@ -142,15 +153,15 @@ def _rollback_one(op: dict, install_dir: str) -> None:
         # Journal escrito por una version que no guardaba "result": no se sabe si el
         # archivo existia antes. Regla segura -- nunca borrar sin tener con que
         # reponerlo: solo se deshace si hay backup.
-        if not os.path.exists(op["backup"]):
+        if not os.path.lexists(op["backup"]):
             return
         result = RESULT_REPLACED
 
-    if result in (RESULT_CREATED, RESULT_REPLACED) and os.path.exists(dest):
+    if result in (RESULT_CREATED, RESULT_REPLACED) and os.path.lexists(dest):
         os.remove(dest)
-    if result in (RESULT_REPLACED, RESULT_DELETED) and os.path.exists(op["backup"]):
+    if result in (RESULT_REPLACED, RESULT_DELETED) and os.path.lexists(op["backup"]):
         os.makedirs(os.path.dirname(dest), exist_ok=True)
-        if os.path.exists(dest):
+        if os.path.lexists(dest):
             os.remove(dest)
         shutil.move(op["backup"], dest)
 

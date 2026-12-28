@@ -62,7 +62,7 @@ MAX_CONCURRENT_UPLOADS = 15
 # publicador y el diff que calcula el cliente hablen el mismo idioma.
 sys.path.insert(0, os.path.join(REPO_ROOT, "app", "src"))
 from core.updater.chunking import chunk_id_for, compute_chunk_hash  # noqa: E402
-from core.updater.platform_key import get_platform_key  # noqa: E402
+from core.updater.platform_key import get_platform_key, manifest_key  # noqa: E402
 from core.updater.public_key import UPDATER_PUBLIC_KEY_PEM  # noqa: E402
 
 
@@ -260,7 +260,7 @@ def main():
 
     check_private_key_matches_client(args.private_key)
 
-    platform_key = args.platform or get_platform_key()
+    platform_key = manifest_key(args.platform or get_platform_key())
     if platform_key.startswith("macos"):
         print("ERROR: macOS se actualiza con el .dmg, no con chunks: reemplazar un bundle "
               "archivo por archivo lo rompe. Sube solo el .dmg al release.")

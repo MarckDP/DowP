@@ -18487,174 +18487,219 @@ only needed if you&apos;re going to export to that format.</translation>
 <context>
     <name>WhatsNewContent</name>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="282"/>
+        <location filename="../../core/updater/whats_new_content.py" line="290"/>
         <source>Estás probando una Beta</source>
         <translation>You&apos;re testing a Beta</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="283"/>
+        <location filename="../../core/updater/whats_new_content.py" line="291"/>
         <source>Esta es una versión de prueba, previa al lanzamiento oficial de DowP 2.0.0 -- puede tener errores todavía sin detectar. Vas a recibir actualizaciones seguidas mientras se termina de pulir, sin que tengas que reinstalar nada.</source>
         <translation>This is a test version, ahead of the official release of DowP 2.0.0 -- it may still have undetected bugs. You&apos;ll receive frequent updates while it&apos;s being polished, without having to reinstall anything.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="305"/>
+        <location filename="../../core/updater/whats_new_content.py" line="313"/>
         <source>Herramientas de Imagen mejoradas</source>
         <translation>Improved Image Tools</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="322"/>
+        <location filename="../../core/updater/whats_new_content.py" line="330"/>
         <source>Nueva ventana para organizar archivos, cortar fragmentos y buscar medios en Wikimedia, Freesound, Pexels y Pixabay.</source>
         <translation>New window to organize files, cut clips and search for media on Wikimedia, Freesound, Pexels and Pixabay.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="325"/>
+        <location filename="../../core/updater/whats_new_content.py" line="333"/>
         <source>Buscador integrado</source>
         <translation>Built-in search</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="326"/>
+        <location filename="../../core/updater/whats_new_content.py" line="334"/>
         <source>Busca videos, canales y listas de reproducción de YouTube y SoundCloud sin salir de DowP.</source>
         <translation>Search for YouTube and SoundCloud videos, channels and playlists without leaving DowP.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="329"/>
+        <location filename="../../core/updater/whats_new_content.py" line="337"/>
         <source>Historial de descargas</source>
         <translation>Download history</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="330"/>
+        <location filename="../../core/updater/whats_new_content.py" line="338"/>
         <source>Consulta todo lo que has descargado desde un solo lugar.</source>
         <translation>See everything you have downloaded in one place.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="341"/>
+        <location filename="../../core/updater/whats_new_content.py" line="349"/>
         <source>Nuevos idiomas</source>
         <translation>New languages</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="342"/>
+        <location filename="../../core/updater/whats_new_content.py" line="350"/>
         <source>La aplicación ahora está completamente traducida al inglés y al portugués (Brasil).</source>
         <translation>The app is now fully translated into English and Portuguese (Brazil).</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="293"/>
+        <location filename="../../core/updater/whats_new_content.py" line="301"/>
         <source>Interfaz renovada</source>
         <translation>Redesigned interface</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="210"/>
+        <location filename="../../core/updater/whats_new_content.py" line="47"/>
+        <source>Pulsa Ctrl+Alt+D en cualquier programa (Control+Opción+D en Mac) para descargar, recortar, convertir o buscar en tus medios sin abrir DowP. En Windows, Mac y Linux.</source>
+        <translation>Press Ctrl+Alt+D in any program (Control+Option+D on Mac) to download, trim, convert or search your media without opening DowP. On Windows, Mac and Linux.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="50"/>
+        <source>Efectos y presets de Premiere</source>
+        <translation>Premiere effects and presets</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="51"/>
+        <source>Abre DowP Quick desde Premiere, escribe el nombre de un efecto, una transición o uno de tus presets, de video o de audio, y pulsa Enter para aplicarlo a los clips seleccionados. Con el panel DowP Importer abierto; los presets, desde Premiere 25.6 y tras reiniciarlo una vez.</source>
+        <translation>Open DowP Quick from Premiere, type the name of an effect, a transition or one of your presets, video or audio, and press Enter to apply it to the selected clips. Keep the DowP Importer panel open; presets need Premiere 25.6 or later and one restart.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="54"/>
+        <source>Acciones: varios pasos de una vez</source>
+        <translation>Actions: several steps at once</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="55"/>
+        <source>Junta efectos, transiciones, presets y curvas en una acción y aplícala desde DowP Quick. En Windows también puedes darle su propio atajo. Se crean en la configuración de DowP Quick.</source>
+        <translation>Combine effects, transitions, presets and curves into one action and apply it from DowP Quick. On Windows you can also give it its own shortcut. Create them in the DowP Quick settings.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="58"/>
+        <source>Editor de curvas para Premiere</source>
+        <translation>Curve editor for Premiere</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="59"/>
+        <source>Dale forma a la animación entre dos fotogramas clave y guarda tus curvas favoritas. Escribe «curvas» en DowP Quick desde Premiere.</source>
+        <translation>Shape the animation between two keyframes and save your favorite curves. Type "curves" in DowP Quick from Premiere.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="62"/>
+        <source>Ayúdanos a probar Premiere</source>
+        <translation>Help us test Premiere</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="63"/>
+        <source>Lo hemos probado en Premiere 2026 y 2027 para Windows. Si usas Mac u otra versión, cuéntanos cómo te va.</source>
+        <translation>We&apos;ve tested it in Premiere 2026 and 2027 for Windows. If you use a Mac or another version, tell us how it goes.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="79"/>
+        <source>Si la versión nueva no abre, DowP vuelve solo a la anterior. En Linux, actualizar ya no puede dejar DowP sin abrir.</source>
+        <translation>If the new version doesn&apos;t open, DowP goes back to the previous one by itself. On Linux, updating can no longer leave DowP unable to open.</translation>
+    </message>
+    <message>
+        <location filename="../../core/updater/whats_new_content.py" line="218"/>
         <source>Temas con modo claro y oscuro</source>
         <translation>Themes with light and dark mode</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="211"/>
+        <location filename="../../core/updater/whats_new_content.py" line="219"/>
         <source>Cada tema trae su modo claro y su modo oscuro: elige Oscuro, Claro o Según el sistema en Ajustes &gt; General. El modo claro se revisó en toda la app y el cambio se aplica al momento, sin reiniciar.</source>
         <translation>Every theme comes with a light and a dark mode: choose Dark, Light or Follow system in Settings &gt; General. Light mode was reviewed across the whole app, and the change applies instantly, without restarting.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="214"/>
+        <location filename="../../core/updater/whats_new_content.py" line="222"/>
         <source>Cuatro temas nuevos</source>
         <translation>Four new themes</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="215"/>
+        <location filename="../../core/updater/whats_new_content.py" line="223"/>
         <source>Tokyo Night, Café Noir, Rubí y Nórdico, cada uno con su modo claro y oscuro. Elígelos en Ajustes &gt; General &gt; Tema visual.</source>
         <translation>Tokyo Night, Café Noir, Rubí and Nórdico, each with its light and dark mode. Pick them in Settings &gt; General &gt; Visual theme.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="218"/>
+        <location filename="../../core/updater/whats_new_content.py" line="226"/>
         <source>Crea e importa tus temas</source>
         <translation>Create and import your themes</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="219"/>
+        <location filename="../../core/updater/whats_new_content.py" line="227"/>
         <source>Con el botón junto a Tema visual puedes importar, exportar y eliminar temas. Un tema define colores, esquinas, bordes y tamaño de letra, y los temas de DowP 1 se convierten solos al importarlos.</source>
         <translation>With the button next to Visual theme you can import, export and delete themes. A theme defines colors, corners, borders and text size, and DowP 1 themes are converted automatically when imported.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="135"/>
-        <location filename="../../core/updater/whats_new_content.py" line="196"/>
-        <location filename="../../core/updater/whats_new_content.py" line="238"/>
+        <location filename="../../core/updater/whats_new_content.py" line="143"/>
+        <location filename="../../core/updater/whats_new_content.py" line="204"/>
+        <location filename="../../core/updater/whats_new_content.py" line="246"/>
         <source>Problema conocido: subtítulos de YouTube</source>
         <translation>Known issue: YouTube subtitles</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="47"/>
-        <source>Pulsa Ctrl+Alt+D en cualquier programa para descargar, recortar, convertir o buscar en tus medios sin abrir DowP. De momento, en Windows.</source>
-        <translation>Press Ctrl+Alt+D in any program to download, trim, convert or search your media without opening DowP. On Windows for now.</translation>
-    </message>
-    <message>
-        <location filename="../../core/updater/whats_new_content.py" line="91"/>
+        <location filename="../../core/updater/whats_new_content.py" line="99"/>
         <source>Los editores que desinstalaste ya no aparecen, y &quot;Comprimir&quot; responde al primer clic. El Gestor de Medios sigue cargando resultados aunque quepan todos en pantalla.</source>
         <translation>Editors you uninstalled no longer appear, and &quot;Compress&quot; responds to the first click. The Media Manager keeps loading results even when they all fit on screen.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="136"/>
-        <location filename="../../core/updater/whats_new_content.py" line="197"/>
-        <location filename="../../core/updater/whats_new_content.py" line="239"/>
+        <location filename="../../core/updater/whats_new_content.py" line="144"/>
+        <location filename="../../core/updater/whats_new_content.py" line="205"/>
+        <location filename="../../core/updater/whats_new_content.py" line="247"/>
         <source>Sin cookies, YouTube a veces limita la descarga de subtítulos (error 429) y eso cancela toda la descarga, no solo los subtítulos. Mientras lo solucionamos: espera unos minutos antes de reintentar, usa las cookies de tu navegador (Ajustes &gt; Cookies), o descarga el video sin subtítulos y bájalos después con el botón &quot;Descargar subtítulos&quot;.</source>
         <translation>Without cookies, YouTube sometimes rate-limits subtitle downloads (error 429), and that cancels the whole download, not just the subtitles. While we fix it: wait a few minutes before retrying, use your browser&apos;s cookies (Settings &gt; Cookies), or download the video without subtitles and get them later with the &quot;Download subtitles&quot; button.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="247"/>
+        <location filename="../../core/updater/whats_new_content.py" line="255"/>
         <source>Sonido al terminar</source>
         <translation>Sound when finished</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="248"/>
+        <location filename="../../core/updater/whats_new_content.py" line="256"/>
         <source>Un sonido avisa cuando termina una descarga o un proceso, y otro distinto si algo falla. Puedes elegir tus propios sonidos en Ajustes &gt; General.</source>
         <translation>A sound lets you know when a download or process finishes, and a different one if something fails. You can pick your own sounds in Settings &gt; General.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="251"/>
+        <location filename="../../core/updater/whats_new_content.py" line="259"/>
         <source>Colas independientes</source>
         <translation>Independent queues</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="252"/>
+        <location filename="../../core/updater/whats_new_content.py" line="260"/>
         <source>Cada pestaña maneja su propia cola: analizar en Proceso Avanzado ya no empieza a descargar mientras el Modo Rápido procesa otra cosa.</source>
         <translation>Each tab handles its own queue: analyzing in Advanced Process no longer starts downloading while Quick Mode is processing something else.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="255"/>
+        <location filename="../../core/updater/whats_new_content.py" line="263"/>
         <source>Crear preajustes desde Posprocesar</source>
         <translation>Create presets from Post-process</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="256"/>
+        <location filename="../../core/updater/whats_new_content.py" line="264"/>
         <source>Nueva opción &quot;+ Crear preajuste...&quot; en los menús de Posprocesar, que te lleva directo a crearlo en Herramientas Multimedia.</source>
         <translation>New &quot;+ Create preset...&quot; option in the Post-process menus, which takes you straight to creating it in Media Tools.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="259"/>
+        <location filename="../../core/updater/whats_new_content.py" line="267"/>
         <source>Etiquetas más compactas</source>
         <translation>More compact labels</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="263"/>
+        <location filename="../../core/updater/whats_new_content.py" line="271"/>
         <source>Búsqueda más precisa</source>
         <translation>More precise search</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="264"/>
+        <location filename="../../core/updater/whats_new_content.py" line="272"/>
         <source>En la ventana de búsqueda ya no se marcan resultados por accidente al mover el ratón mientras haces clic.</source>
         <translation>In the search window, results are no longer selected by accident when the mouse moves while you click.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="267"/>
+        <location filename="../../core/updater/whats_new_content.py" line="275"/>
         <source>Créditos y apoyo</source>
         <translation>Credits and support</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="268"/>
+        <location filename="../../core/updater/whats_new_content.py" line="276"/>
         <source>Nueva sección en Ajustes &gt; Acerca de con agradecimientos, créditos y licencias, y formas de apoyar DowP.</source>
         <translation>New section in Settings &gt; About with acknowledgements, credits and licenses, and ways to support DowP.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="90"/>
-        <location filename="../../core/updater/whats_new_content.py" line="192"/>
-        <location filename="../../core/updater/whats_new_content.py" line="234"/>
-        <location filename="../../core/updater/whats_new_content.py" line="271"/>
+        <location filename="../../core/updater/whats_new_content.py" line="98"/>
+        <location filename="../../core/updater/whats_new_content.py" line="200"/>
+        <location filename="../../core/updater/whats_new_content.py" line="242"/>
+        <location filename="../../core/updater/whats_new_content.py" line="279"/>
         <source>Correcciones</source>
         <translation>Fixes</translation>
     </message>
@@ -18674,467 +18719,442 @@ only needed if you&apos;re going to export to that format.</translation>
         <translation>DowP Quick, the quick launcher</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="50"/>
-        <source>Efectos y transiciones de Premiere</source>
-        <translation>Premiere effects and transitions</translation>
-    </message>
-    <message>
-        <location filename="../../core/updater/whats_new_content.py" line="51"/>
-        <source>Abre DowP Quick desde Premiere, escribe el nombre y pulsa Enter para aplicarlo a los clips seleccionados. Necesita el panel DowP Importer abierto. Probado en Premiere 2027 para Windows: si usas otra versión, cuéntanos cómo te va.</source>
-        <translation>Open DowP Quick from Premiere, type the name and press Enter to apply it to the selected clips. The DowP Importer panel must be open. Tested in Premiere 2027 for Windows: if you use another version, let us know how it goes.</translation>
-    </message>
-    <message>
-        <location filename="../../core/updater/whats_new_content.py" line="54"/>
-        <source>Tus presets de Premiere</source>
-        <translation>Your Premiere presets</translation>
-    </message>
-    <message>
-        <location filename="../../core/updater/whats_new_content.py" line="55"/>
-        <source>DowP Quick también encuentra y aplica tus ajustes preestablecidos de video, con sus fotogramas clave y a varios clips a la vez. Desde Premiere 2027, con DowP Importer instalado: reinicia Premiere una vez.</source>
-        <translation>DowP Quick also finds and applies your video presets, with their keyframes and to several clips at once. From Premiere 2027 on, with DowP Importer installed: restart Premiere once.</translation>
-    </message>
-    <message>
-        <location filename="../../core/updater/whats_new_content.py" line="58"/>
+        <location filename="../../core/updater/whats_new_content.py" line="66"/>
         <source>Pega imágenes en tu editor</source>
         <translation>Paste images into your editor</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="59"/>
+        <location filename="../../core/updater/whats_new_content.py" line="67"/>
         <source>El panel de Adobe y el de VEGAS importan la imagen o los archivos que copiaste. También estrenan diseño y ajustes. Reinstálalos en Ajustes &gt; Integraciones.</source>
         <translation>The Adobe and VEGAS panels import the image or files you copied. They also have a new design and settings. Reinstall them in Settings &gt; Integrations.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="62"/>
+        <location filename="../../core/updater/whats_new_content.py" line="70"/>
         <source>Cortes con la calidad del original</source>
         <translation>Cuts with the original quality</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="63"/>
+        <location filename="../../core/updater/whats_new_content.py" line="71"/>
         <source>Los cortes exactos ya no pierden calidad, también con GPU NVIDIA.</source>
         <translation>Precise cuts no longer lose quality, with NVIDIA GPUs too.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="66"/>
+        <location filename="../../core/updater/whats_new_content.py" line="74"/>
         <source>Los subtítulos ya no cancelan la descarga</source>
         <translation>Subtitles no longer cancel the download</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="67"/>
+        <location filename="../../core/updater/whats_new_content.py" line="75"/>
         <source>Si YouTube rechaza los subtítulos, el video se baja igual y DowP te avisa de que faltan.</source>
         <translation>If YouTube rejects the subtitles, the video still downloads and DowP tells you they&apos;re missing.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="70"/>
+        <location filename="../../core/updater/whats_new_content.py" line="78"/>
         <source>Actualizaciones más seguras</source>
         <translation>Safer updates</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="71"/>
-        <source>Si la versión nueva no abre, DowP vuelve solo a la anterior.</source>
-        <translation>If the new version won&apos;t open, DowP goes back to the previous one by itself.</translation>
-    </message>
-    <message>
-        <location filename="../../core/updater/whats_new_content.py" line="74"/>
+        <location filename="../../core/updater/whats_new_content.py" line="82"/>
         <source>MP3 en la calidad que elijas</source>
         <translation>MP3 in the quality you choose</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="75"/>
+        <location filename="../../core/updater/whats_new_content.py" line="83"/>
         <source>El MP3 sale ahora con los kbps que elegiste, y no siempre a 128.</source>
         <translation>MP3s now come out at the kbps you chose, not always at 128.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="78"/>
+        <location filename="../../core/updater/whats_new_content.py" line="86"/>
         <source>Mejor con VEGAS Pro</source>
         <translation>Better with VEGAS Pro</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="79"/>
+        <location filename="../../core/updater/whats_new_content.py" line="87"/>
         <source>Con VEGAS conectado, el audio en &quot;Mejor compatible&quot; se baja en WAV. Y si VEGAS no puede abrir un archivo, DowP te avisa.</source>
         <translation>With VEGAS connected, &quot;Best compatible&quot; audio downloads as WAV. And if VEGAS can&apos;t open a file, DowP tells you.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="82"/>
+        <location filename="../../core/updater/whats_new_content.py" line="90"/>
         <source>Búsqueda más rápida</source>
         <translation>Faster search</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="83"/>
+        <location filename="../../core/updater/whats_new_content.py" line="91"/>
         <source>La lupa enseña los primeros resultados en cuanto llegan, y al bajar ya no vuelve a empezar.</source>
         <translation>The search window shows the first results as soon as they arrive, and scrolling down no longer starts over.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="86"/>
+        <location filename="../../core/updater/whats_new_content.py" line="94"/>
         <source>FFmpeg en Mac con Intel</source>
         <translation>FFmpeg on Intel Macs</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="87"/>
+        <location filename="../../core/updater/whats_new_content.py" line="95"/>
         <source>DowP ya puede instalarlo, aunque su servidor rechace la primera descarga.</source>
         <translation>DowP can now install it, even if its server rejects the first download.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="99"/>
+        <location filename="../../core/updater/whats_new_content.py" line="107"/>
         <source>Ordena tus colas</source>
         <translation>Sort your queues</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="100"/>
+        <location filename="../../core/updater/whats_new_content.py" line="108"/>
         <source>En Herramientas de Imagen, Herramientas Multimedia y Herramientas IA puedes arrastrar los archivos para cambiar su orden. Con clic derecho también puedes ordenarlos por nombre, fecha, tamaño o tipo, o invertir el orden, en toda la lista o solo en lo que selecciones.</source>
         <translation>In Image Tools, Media Tools and AI Tools you can drag files to change their order. You can also right-click to sort them by name, date, size or type, or reverse the order, for the whole list or just your selection.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="103"/>
+        <location filename="../../core/updater/whats_new_content.py" line="111"/>
         <source>Los archivos entran en orden</source>
         <translation>Files are added in order</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="104"/>
+        <location filename="../../core/updater/whats_new_content.py" line="112"/>
         <source>Al agregar capturas, fotos o páginas numeradas, DowP respeta su secuencia: la 2 va antes que la 10. El contenido de las carpetas también entra ordenado.</source>
         <translation>When you add numbered screenshots, photos or pages, DowP keeps their sequence: 2 comes before 10. Folder contents are added in order too.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="107"/>
+        <location filename="../../core/updater/whats_new_content.py" line="115"/>
         <source>Agrega archivos mientras se procesa un lote</source>
         <translation>Add files while a batch is running</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="108"/>
+        <location filename="../../core/updater/whats_new_content.py" line="116"/>
         <source>Lo que agregues a la cola queda marcado como &quot;En espera (próximo lote)&quot;, y puedes mover o quitar filas sin afectar el lote en curso.</source>
         <translation>Anything you add to the queue is marked &quot;Waiting (next batch)&quot;, and you can move or remove rows without affecting the current batch.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="111"/>
+        <location filename="../../core/updater/whats_new_content.py" line="119"/>
         <source>DowP recuerda tu volumen</source>
         <translation>DowP remembers your volume</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="112"/>
+        <location filename="../../core/updater/whats_new_content.py" line="120"/>
         <source>El volumen y el silencio de los reproductores se conservan al cerrar DowP. La vista previa, el buscador y el editor de fragmentos guardan cada uno el suyo.</source>
         <translation>The players&apos; volume and mute state are kept when you close DowP. The preview, the search window and the fragment editor each keep their own.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="115"/>
+        <location filename="../../core/updater/whats_new_content.py" line="123"/>
         <source>Instalación de componentes más confiable</source>
         <translation>More reliable component installation</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="116"/>
+        <location filename="../../core/updater/whats_new_content.py" line="124"/>
         <source>Si GitHub limita las consultas o no responde, algo común en redes compartidas o con VPN, DowP usa otra vía para encontrar yt-dlp, FFmpeg y sus propias actualizaciones.</source>
         <translation>If GitHub limits requests or doesn&apos;t respond, which is common on shared networks or VPNs, DowP uses another route to find yt-dlp, FFmpeg and its own updates.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="119"/>
+        <location filename="../../core/updater/whats_new_content.py" line="127"/>
         <source>Actualiza sin entrar a Ajustes</source>
         <translation>Update without opening Settings</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="120"/>
+        <location filename="../../core/updater/whats_new_content.py" line="128"/>
         <source>Un aviso junto al engranaje te dice cuándo hay una versión nueva, la descarga con un clic y te pregunta antes de reiniciar. Las próximas actualizaciones también se instalan más rápido.</source>
         <translation>A notice next to the gear tells you when there&apos;s a new version, downloads it with one click and asks before restarting. Future updates also install faster.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="123"/>
+        <location filename="../../core/updater/whats_new_content.py" line="131"/>
         <source>Instalador de respaldo</source>
         <translation>Backup installer</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="124"/>
+        <location filename="../../core/updater/whats_new_content.py" line="132"/>
         <source>Si una actualización automática falla, DowP te ofrece descargar el instalador completo. En Mac, las actualizaciones ahora se instalan siempre con el .dmg.</source>
         <translation>If an automatic update fails, DowP offers to download the full installer. On Mac, updates are now always installed with the .dmg.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="127"/>
+        <location filename="../../core/updater/whats_new_content.py" line="135"/>
         <source>DowP abre de nuevo en inglés y portugués</source>
         <translation>DowP opens again in English and Portuguese</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="128"/>
+        <location filename="../../core/updater/whats_new_content.py" line="136"/>
         <source>Al pasar a la 1.9.4 en uno de estos idiomas, DowP podía no abrirse. Ya está corregido.</source>
         <translation>After updating to 1.9.4 in one of these languages, DowP could fail to open. This is now fixed.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="131"/>
+        <location filename="../../core/updater/whats_new_content.py" line="139"/>
         <source>Avisos más claros al buscar en la web</source>
         <translation>Clearer messages when searching the web</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="132"/>
+        <location filename="../../core/updater/whats_new_content.py" line="140"/>
         <source>Cuando un servicio limita las búsquedas o está caído, DowP te lo dice, en lugar de mostrar un error de red que parecía un problema de tu conexión.</source>
         <translation>When a service limits searches or is down, DowP tells you so, instead of showing a network error that looked like a problem with your connection.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="144"/>
+        <location filename="../../core/updater/whats_new_content.py" line="152"/>
         <source>Nueva pestaña Herramientas IA</source>
         <translation>New AI Tools tab</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="145"/>
+        <location filename="../../core/updater/whats_new_content.py" line="153"/>
         <source>Reescalado, profundidad, normales y transcripción de video en su propia pestaña, con vista previa y recorte de tramos como en el Gestor de Medios. Los procesos de IA esperan su turno para no competir por la GPU con otras tareas.</source>
         <translation>Upscaling, depth, normals and video transcription in their own tab, with a preview and range trimming like in the Media Manager. AI jobs wait their turn so they don&apos;t compete with other tasks for the GPU.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="148"/>
+        <location filename="../../core/updater/whats_new_content.py" line="156"/>
         <source>Transcripción con IA</source>
         <translation>AI transcription</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="149"/>
+        <location filename="../../core/updater/whats_new_content.py" line="157"/>
         <source>Convierte el audio de un video en subtítulos o texto, directamente en tu equipo: SRT, VTT, ASS, LRC, TXT, Markdown, JSON o CSV, como archivo, como pista o quemados en el video. Aprovecha tu GPU y puede saltarse los silencios. En Proceso Avanzado también puedes crear los subtítulos con IA al descargar.</source>
         <translation>Turn a video&apos;s audio into subtitles or text, right on your computer: SRT, VTT, ASS, LRC, TXT, Markdown, JSON or CSV, as a file, as a track or burned into the video. It uses your GPU and can skip silences. In Advanced Process you can also create subtitles with AI while downloading.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="152"/>
+        <location filename="../../core/updater/whats_new_content.py" line="160"/>
         <source>Nueva página Apariencia</source>
         <translation>New Appearance page</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="153"/>
+        <location filename="../../core/updater/whats_new_content.py" line="161"/>
         <source>Todo el aspecto de DowP en un solo lugar: tus temas en una galería, una vista previa al momento y un botón Aplicar que junta todos los cambios en una sola recarga.</source>
         <translation>All of DowP&apos;s look in one place: your themes in a gallery, an instant preview and an Apply button that groups every change into a single reload.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="156"/>
+        <location filename="../../core/updater/whats_new_content.py" line="164"/>
         <source>Crea tus propios temas</source>
         <translation>Create your own themes</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="157"/>
+        <location filename="../../core/updater/whats_new_content.py" line="165"/>
         <source>Crea un tema a partir de una imagen: DowP saca sus colores y te propone variantes para revisar antes de aplicar. También puedes cambiar cualquier color a mano, desde los básicos hasta la lista completa, y ajustar la redondez de la interfaz.</source>
         <translation>Create a theme from an image: DowP extracts its colors and suggests variants to review before applying. You can also change any color by hand, from the basics to the full list, and adjust the interface&apos;s roundness.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="160"/>
+        <location filename="../../core/updater/whats_new_content.py" line="168"/>
         <source>Guarda y comparte tu apariencia</source>
         <translation>Save and share your look</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="161"/>
+        <location filename="../../core/updater/whats_new_content.py" line="169"/>
         <source>Guarda colores, imágenes, opacidades, letra y redondez en un tema, y vuelve a todo eligiéndolo en la galería. Exporta el tema completo, solo sus colores o un paquete .dthmp con sus imágenes y fuentes. Aplicar guarda todo en tu tema y Guardar como crea otro con el nombre que elijas.</source>
         <translation>Save colors, images, opacities, font and roundness in a theme, and get everything back by choosing it in the gallery. Export the full theme, only its colors or a .dthmp package with its images and fonts. Apply saves everything in your theme, and Save as creates another with the name you choose.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="164"/>
+        <location filename="../../core/updater/whats_new_content.py" line="172"/>
         <source>Imagen de fondo</source>
         <translation>Background image</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="165"/>
+        <location filename="../../core/updater/whats_new_content.py" line="173"/>
         <source>Pon una imagen tuya detrás de la ventana, con paneles translúcidos y vidrio en los menús. También puedes elegir otra para las vistas previas vacías.</source>
         <translation>Put your own image behind the window, with translucent panels and glass menus. You can also choose another one for empty previews.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="168"/>
+        <location filename="../../core/updater/whats_new_content.py" line="176"/>
         <source>PDF más livianos</source>
         <translation>Lighter PDFs</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="169"/>
+        <location filename="../../core/updater/whats_new_content.py" line="177"/>
         <source>Nueva opción Compresión al convertir a PDF: Baja, Recomendada, Extrema o Personalizado. Un documento escaneado puede pesar hasta 10 veces menos, sin tocar el texto ni la transparencia. También puedes elegir el tamaño de página (A4, Carta u Oficio), y un PDF convertido a PDF conserva todas sus páginas.</source>
         <translation>New Compression option when converting to PDF: Low, Recommended, Extreme or Custom. A scanned document can become up to 10 times smaller without touching the text or transparency. You can also choose the page size (A4, Letter or Legal), and a PDF converted to PDF keeps all its pages.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="172"/>
+        <location filename="../../core/updater/whats_new_content.py" line="180"/>
         <source>Arranque mucho más rápido</source>
         <translation>Much faster startup</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="173"/>
+        <location filename="../../core/updater/whats_new_content.py" line="181"/>
         <source>DowP abre en un par de segundos: las pestañas y las páginas de Ajustes se cargan cuando hacen falta.</source>
         <translation>DowP opens in a couple of seconds: tabs and Settings pages load when they&apos;re needed.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="176"/>
+        <location filename="../../core/updater/whats_new_content.py" line="184"/>
         <source>Ajustes &gt; Modelos renovado</source>
         <translation>Settings &gt; Models redesigned</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="177"/>
+        <location filename="../../core/updater/whats_new_content.py" line="185"/>
         <source>Los modelos van agrupados en secciones plegables, con buscador y filtro de descargados. Los modelos importados ya no se copian, y al eliminarlos eliges si quitarlos de la lista o mandarlos a la Papelera. Si a un preajuste le falta su modelo, DowP te ofrece descargarlo.</source>
         <translation>Models are grouped in collapsible sections, with search and a downloaded filter. Imported models are no longer copied, and when removing one you choose whether to remove it from the list or send it to the Trash. If a preset is missing its model, DowP offers to download it.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="180"/>
+        <location filename="../../core/updater/whats_new_content.py" line="188"/>
         <source>Potencia del reescalado</source>
         <translation>Upscaling power</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="181"/>
+        <location filename="../../core/updater/whats_new_content.py" line="189"/>
         <source>Automático ajusta el reescalado a tu GPU, Bajo consumo es para equipos con poca memoria de video, y Personalizado permite elegir los hilos a mano. Si no hay una GPU compatible, DowP te lo dice claramente.</source>
         <translation>Automatic adjusts upscaling to your GPU, Low power is for computers with little video memory, and Custom lets you set the threads by hand. If there&apos;s no compatible GPU, DowP tells you clearly.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="184"/>
+        <location filename="../../core/updater/whats_new_content.py" line="192"/>
         <source>Subtítulos de YouTube sin líneas repetidas</source>
         <translation>YouTube subtitles without repeated lines</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="185"/>
+        <location filename="../../core/updater/whats_new_content.py" line="193"/>
         <source>La opción &quot;Limpiar y convertir a SRT&quot; quita las líneas duplicadas que traen algunos subtítulos con estilo, sin borrar diálogos reales. Si prefieres el archivo original, desmárcala: DowP recuerda tu elección.</source>
         <translation>The &quot;Clean up and convert to SRT&quot; option removes the duplicated lines that some styled subtitles have, without deleting real dialogue. If you prefer the original file, uncheck it: DowP remembers your choice.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="188"/>
+        <location filename="../../core/updater/whats_new_content.py" line="196"/>
         <source>Correcciones en Mac</source>
         <translation>Fixes on Mac</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="189"/>
+        <location filename="../../core/updater/whats_new_content.py" line="197"/>
         <source>Los fragmentos ya no fallan al cortarlos, desaparecen las líneas raras de la interfaz, y DowP ya no se cierra de golpe al recodificar por GPU.</source>
         <translation>Fragments no longer fail when cutting them, the strange lines in the interface are gone, and DowP no longer crashes when re-encoding with the GPU.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="193"/>
+        <location filename="../../core/updater/whats_new_content.py" line="201"/>
         <source>Recodificar un video con carátula ya no falla. En Proceso Avanzado, la recodificación y la IA después de descargar un solo video vuelven a funcionar. Arrastrar una descarga o abrirla desde el historial ya no mezcla archivos de otras descargas. Al exportar la consola o un preajuste, DowP propone tu carpeta de descargas o tu carpeta personal.</source>
         <translation>Re-encoding a video with cover art no longer fails. In Advanced Process, re-encoding and AI after downloading a single video work again. Dragging a download or opening it from the history no longer mixes in files from other downloads. When exporting the console or a preset, DowP suggests your downloads folder or your home folder.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="206"/>
+        <location filename="../../core/updater/whats_new_content.py" line="214"/>
         <source>Integración con VEGAS Pro</source>
         <translation>VEGAS Pro Integration</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="207"/>
+        <location filename="../../core/updater/whats_new_content.py" line="215"/>
         <source>Nueva extensión acoplable para VEGAS Pro (versiones 14 a 22). Envía tus descargas, fragmentos y subclips directamente a la línea de tiempo o al depósito de medios de Vegas con un solo clic. Configúrala desde Ajustes &gt; Integraciones.</source>
         <translation>New dockable extension for VEGAS Pro (versions 14 to 22). Send your downloads, fragments, and subclips directly to the Vegas timeline or media bin with a single click. Configure it in Settings &gt; Integrations.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="222"/>
+        <location filename="../../core/updater/whats_new_content.py" line="230"/>
         <source>Elige dónde guardar los modelos de IA</source>
         <translation>Choose where to store the AI models</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="223"/>
+        <location filename="../../core/updater/whats_new_content.py" line="231"/>
         <source>Los modelos pueden ocupar varios GB: ahora puedes guardarlos en otro disco desde Ajustes &gt; Modelos, y DowP mueve los que ya tienes descargados.</source>
         <translation>Models can take up several GB: you can now store them on another drive from Settings &gt; Models, and DowP moves the ones you already downloaded.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="226"/>
+        <location filename="../../core/updater/whats_new_content.py" line="234"/>
         <source>RMBG 2.0 con tu cuenta de Hugging Face</source>
         <translation>RMBG 2.0 with your Hugging Face account</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="227"/>
+        <location filename="../../core/updater/whats_new_content.py" line="235"/>
         <source>Conecta tu cuenta de Hugging Face para descargar desde DowP los modelos de RMBG 2.0, o descárgalos a mano y DowP los instala. Nuevo modelo recomendado: Q4F16, el más liviano y con resultados excelentes. Además, las listas de modelos ahora van ordenadas de mejor a más antiguo.</source>
         <translation>Connect your Hugging Face account to download the RMBG 2.0 models from DowP, or download them manually and DowP installs them. New recommended model: Q4F16, the lightest one, with excellent results. Model lists are now also ordered from best to oldest.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="230"/>
+        <location filename="../../core/updater/whats_new_content.py" line="238"/>
         <source>Combinar imágenes en un PDF, mucho más rápido</source>
         <translation>Combine images into a PDF, much faster</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="231"/>
+        <location filename="../../core/updater/whats_new_content.py" line="239"/>
         <source>Combinar fotos en un PDF pasa de casi un minuto a menos de un segundo, sin perder calidad ni congelar la app. Las páginas de PDF conservan el texto seleccionable, y al importar un TIFF o un AI de varias páginas eliges cuáles quieres.</source>
         <translation>Combining photos into a PDF goes from almost a minute to under a second, without losing quality or freezing the app. PDF pages keep their selectable text, and when importing a multi-page TIFF or AI you choose which pages you want.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="235"/>
+        <location filename="../../core/updater/whats_new_content.py" line="243"/>
         <source>Ya puedes cortar un solo fragmento sin pulsar &quot;+&quot;. La miniatura &quot;junto al medio&quot; se guarda en JPG. La consola ya no salta al final mientras la lees. Añadir un medio a una colección ya no te saca de donde estabas, y la vista previa del Gestor de Medios ya no crece sin límite.</source>
         <translation>You can now cut a single fragment without pressing &quot;+&quot;. The &quot;next to the media&quot; thumbnail is saved as JPG. The console no longer jumps to the end while you read it. Adding media to a collection no longer takes you away from where you were, and the Media Manager preview no longer grows without limit.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="260"/>
+        <location filename="../../core/updater/whats_new_content.py" line="268"/>
         <source>Los menús de etiquetas ocupan menos espacio, y Herramientas de Imagen ahora también tiene etiquetas.</source>
         <translation>Tag menus take up less space, and Image Tools now has tags too.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="272"/>
+        <location filename="../../core/updater/whats_new_content.py" line="280"/>
         <source>DowP ya no termina con un error al cerrarse (en Mac aparecía el aviso de cierre inesperado), y se corrigió un fallo del Gestor de Medios con los favoritos web.</source>
         <translation>DowP no longer ends with an error when it closes (on Mac, the unexpected quit warning appeared), and a Media Manager bug with web favorites was fixed.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="294"/>
+        <location filename="../../core/updater/whats_new_content.py" line="302"/>
         <source>Rediseño visual completo de la aplicación.</source>
         <translation>Complete visual redesign of the application.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="297"/>
+        <location filename="../../core/updater/whats_new_content.py" line="305"/>
         <source>Modo Rápido</source>
         <translation>Quick Mode</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="298"/>
+        <location filename="../../core/updater/whats_new_content.py" line="306"/>
         <source>Nueva forma de descargar en segundos, sin pasar por el proceso avanzado.</source>
         <translation>A new way to download in seconds, without going through the advanced process.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="301"/>
+        <location filename="../../core/updater/whats_new_content.py" line="309"/>
         <source>Proceso Avanzado unificado</source>
         <translation>Unified Advanced Process</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="302"/>
+        <location filename="../../core/updater/whats_new_content.py" line="310"/>
         <source>Proceso único y proceso por lotes ahora viven en una sola pestaña.</source>
         <translation>Single process and batch process now live in a single tab.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="306"/>
+        <location filename="../../core/updater/whats_new_content.py" line="314"/>
         <source>Interfaz renovada para las herramientas de imagen.</source>
         <translation>Redesigned interface for the image tools.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="309"/>
+        <location filename="../../core/updater/whats_new_content.py" line="317"/>
         <source>Herramientas de IA</source>
         <translation>AI tools</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="310"/>
+        <location filename="../../core/updater/whats_new_content.py" line="318"/>
         <source>Mapas de profundidad y mapas de normales para imágenes y videos, con varios modelos a elegir, y reescalado de video con IA.</source>
         <translation>Depth maps and normal maps for images and videos, with several models to choose from, plus AI video upscaling.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="313"/>
+        <location filename="../../core/updater/whats_new_content.py" line="321"/>
         <source>Más conversiones de imagen</source>
         <translation>More image conversions</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="314"/>
+        <location filename="../../core/updater/whats_new_content.py" line="322"/>
         <source>Convierte PDF a imágenes y vectoriza imágenes a SVG.</source>
         <translation>Convert PDFs to images and vectorize images to SVG.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="317"/>
+        <location filename="../../core/updater/whats_new_content.py" line="325"/>
         <source>Recodificación mejorada</source>
         <translation>Improved re-encoding</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="318"/>
+        <location filename="../../core/updater/whats_new_content.py" line="326"/>
         <source>Proceso de recodificación con su propia pestaña dentro de Herramientas Multimedia.</source>
         <translation>Re-encoding process with its own tab inside Media Tools.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="321"/>
+        <location filename="../../core/updater/whats_new_content.py" line="329"/>
         <source>Organizador de medios</source>
         <translation>Media organizer</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="333"/>
+        <location filename="../../core/updater/whats_new_content.py" line="341"/>
         <source>Envío a editores mejorado</source>
         <translation>Improved editor handoff</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="334"/>
+        <location filename="../../core/updater/whats_new_content.py" line="342"/>
         <source>Sistema mejorado para mandar medios a los editores compatibles (Premiere, After Effects, DaVinci...).</source>
         <translation>Improved system for sending media to compatible editors (Premiere, After Effects, DaVinci...).</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="337"/>
+        <location filename="../../core/updater/whats_new_content.py" line="345"/>
         <source>Arrastre universal</source>
         <translation>Universal drag and drop</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="338"/>
+        <location filename="../../core/updater/whats_new_content.py" line="346"/>
         <source>Arrastra fragmentos, medios locales o descargas directamente a cualquier editor, como si arrastraras desde una carpeta.</source>
         <translation>Drag clips, local media, or downloads straight into any editor, just like dragging from a folder.</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="345"/>
+        <location filename="../../core/updater/whats_new_content.py" line="353"/>
         <source>Multiplataforma</source>
         <translation>Cross-platform</translation>
     </message>
     <message>
-        <location filename="../../core/updater/whats_new_content.py" line="346"/>
+        <location filename="../../core/updater/whats_new_content.py" line="354"/>
         <source>Ahora compatible con macOS, y en teoría con Linux.</source>
         <translation>Now compatible with macOS, and in theory with Linux.</translation>
     </message>

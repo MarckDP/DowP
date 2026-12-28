@@ -174,7 +174,7 @@ jobs:
         run: |
           VERSION=$(cd app && python -c "import sys; sys.path.insert(0,'src'); from core.version import APP_VERSION; print(APP_VERSION)")
           curl -sL "https://github.com/${{ github.repository }}/releases/download/v$VERSION/manifest.json" \
-            | python -c "import json,sys; m=json.load(sys.stdin); p=sorted(m['platforms']); print(m['app_version'], p); sys.exit(0 if 'linux-x64' in p else 1)"
+            | python -c "import json,sys; m=json.load(sys.stdin); p=sorted(m['platforms']); print(m['app_version'], p); sys.exit(0 if 'linux-x64-2' in p else 1)"
 
       - name: Resultado de las pruebas
         if: ${{ steps.arranque.outcome != 'success' }}

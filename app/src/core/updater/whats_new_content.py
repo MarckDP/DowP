@@ -44,15 +44,23 @@ def get_whats_new_items(version: str) -> list:
         return [
             (
                 QCoreApplication.translate("WhatsNewContent", "DowP Quick, el lanzador rápido"),
-                QCoreApplication.translate("WhatsNewContent", "Pulsa Ctrl+Alt+D en cualquier programa para descargar, recortar, convertir o buscar en tus medios sin abrir DowP. De momento, en Windows."),
+                QCoreApplication.translate("WhatsNewContent", "Pulsa Ctrl+Alt+D en cualquier programa (Control+Opción+D en Mac) para descargar, recortar, convertir o buscar en tus medios sin abrir DowP. En Windows, Mac y Linux."),
             ),
             (
-                QCoreApplication.translate("WhatsNewContent", "Efectos y transiciones de Premiere"),
-                QCoreApplication.translate("WhatsNewContent", "Abre DowP Quick desde Premiere, escribe el nombre y pulsa Enter para aplicarlo a los clips seleccionados. Necesita el panel DowP Importer abierto. Probado en Premiere 2027 para Windows: si usas otra versión, cuéntanos cómo te va."),
+                QCoreApplication.translate("WhatsNewContent", "Efectos y presets de Premiere"),
+                QCoreApplication.translate("WhatsNewContent", "Abre DowP Quick desde Premiere, escribe el nombre de un efecto, una transición o uno de tus presets, de video o de audio, y pulsa Enter para aplicarlo a los clips seleccionados. Con el panel DowP Importer abierto; los presets, desde Premiere 25.6 y tras reiniciarlo una vez."),
             ),
             (
-                QCoreApplication.translate("WhatsNewContent", "Tus presets de Premiere"),
-                QCoreApplication.translate("WhatsNewContent", "DowP Quick también encuentra y aplica tus ajustes preestablecidos de video, con sus fotogramas clave y a varios clips a la vez. Desde Premiere 2027, con DowP Importer instalado: reinicia Premiere una vez."),
+                QCoreApplication.translate("WhatsNewContent", "Acciones: varios pasos de una vez"),
+                QCoreApplication.translate("WhatsNewContent", "Junta efectos, transiciones, presets y curvas en una acción y aplícala desde DowP Quick. En Windows también puedes darle su propio atajo. Se crean en la configuración de DowP Quick."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Editor de curvas para Premiere"),
+                QCoreApplication.translate("WhatsNewContent", "Dale forma a la animación entre dos fotogramas clave y guarda tus curvas favoritas. Escribe «curvas» en DowP Quick desde Premiere."),
+            ),
+            (
+                QCoreApplication.translate("WhatsNewContent", "Ayúdanos a probar Premiere"),
+                QCoreApplication.translate("WhatsNewContent", "Lo hemos probado en Premiere 2026 y 2027 para Windows. Si usas Mac u otra versión, cuéntanos cómo te va."),
             ),
             (
                 QCoreApplication.translate("WhatsNewContent", "Pega imágenes en tu editor"),
@@ -68,7 +76,7 @@ def get_whats_new_items(version: str) -> list:
             ),
             (
                 QCoreApplication.translate("WhatsNewContent", "Actualizaciones más seguras"),
-                QCoreApplication.translate("WhatsNewContent", "Si la versión nueva no abre, DowP vuelve solo a la anterior."),
+                QCoreApplication.translate("WhatsNewContent", "Si la versión nueva no abre, DowP vuelve solo a la anterior. En Linux, actualizar ya no puede dejar DowP sin abrir."),
             ),
             (
                 QCoreApplication.translate("WhatsNewContent", "MP3 en la calidad que elijas"),
